@@ -1,5 +1,7 @@
-﻿node_modules
+node_modules
 .next
 out
 .env*.local
 node_modules/
+FRONTEND_AUDIT.md
+AGENTS.md

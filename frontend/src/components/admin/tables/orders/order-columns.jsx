@@ -15,7 +15,7 @@ import { compareOrderCustomers, compareOrderTotals } from "./order-utils";
  * @param {(orderId: string, status: string) => void} options.onStatusChange Change an order's status.
  * @returns {Array<Object>}
  */
-export function getOrderColumns({ compact, onView, onStatusChange }) {
+export function getOrderColumns({ compact, onView, onInvoice, onStatusChange }) {
   return [
     {
       key: "orderNumber",
@@ -83,7 +83,7 @@ export function getOrderColumns({ compact, onView, onStatusChange }) {
       className: "th-order-details",
       cellClassName: "cell-order-details",
       hide: compact,
-      render: (order) => <OrderRowActions order={order} onView={onView} />,
+      render: (order) => <OrderRowActions order={order} onView={onView} onInvoice={onInvoice} />,
     },
   ];
 }

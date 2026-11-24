@@ -5,7 +5,6 @@ import { Loader2 } from "lucide-react";
  * "Place Order"/"Pay Now" with the total (or a spinner while placing).
  * @param {object} props
  * @param {"address"|"payment"} props.step Current checkout step.
- * @param {string} props.paymentMethod "cash_on_delivery" or "payu".
  * @param {number} props.total Order total.
  * @param {boolean} props.submitting An order is being placed.
  * @param {boolean} props.disabled Disables the button.
@@ -13,7 +12,6 @@ import { Loader2 } from "lucide-react";
  */
 export function CheckoutSubmitButton({
   step,
-  paymentMethod,
   total,
   submitting,
   disabled,
@@ -34,7 +32,7 @@ export function CheckoutSubmitButton({
           Placing your order…
         </>
       ) : (
-        <span>{paymentMethod === "payu" ? "Pay Now" : "Place Order"} · ₹{total.toFixed(2)}</span>
+        <span>Pay Now · ₹{total.toFixed(2)}</span>
       )}
     </button>
   );

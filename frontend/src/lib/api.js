@@ -134,12 +134,6 @@ export async function fetchCartFromBackend(sessionId) {
 /* Orders, payments, returns                                           */
 /* ------------------------------------------------------------------ */
 
-/** Place a cash-on-delivery order. @returns {Promise<object>} The created order. */
-export async function createOrder(payload) {
-  const result = await apiPost("/orders", payload);
-  return result.order;
-}
-
 /** Start a PayU hosted checkout. @returns {Promise<object>} Order and PayU form fields. */
 export const createPayuCheckout = (payload) =>
   apiPost("/orders", { ...payload, paymentMethod: "payu" });

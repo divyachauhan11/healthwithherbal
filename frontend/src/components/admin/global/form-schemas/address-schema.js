@@ -16,6 +16,10 @@ export function buildAddressSchema({ isEditing }) {
         label: "Full Name",
         type: "text",
         required: true,
+        minLength: 2,
+        maxLength: 100,
+        pattern: "(?=.*[A-Za-z])[A-Za-z .'-]+",
+        title: "Enter a name using letters, spaces, apostrophes, periods, or hyphens.",
         placeholder: "Recipient Full Name (e.g. Aarav Sharma)",
       },
       {
@@ -23,6 +27,10 @@ export function buildAddressSchema({ isEditing }) {
         label: "Phone Number",
         type: "tel",
         required: true,
+        inputMode: "tel",
+        maxLength: 16,
+        pattern: "(?:\\+?91[ -]?)?[6-9][0-9]{9}",
+        title: "Enter a valid 10-digit Indian mobile number, optionally with +91.",
         placeholder: "10-digit mobile number",
       },
       {
@@ -57,6 +65,10 @@ export function buildAddressSchema({ isEditing }) {
         type: "text",
         span: "wide",
         required: true,
+        minLength: 5,
+        maxLength: 200,
+        pattern: "(?=.*[A-Za-z0-9])[A-Za-z0-9 .,#/'-]+",
+        title: "Enter a valid street address using letters, numbers, and common punctuation.",
         placeholder: "House / Flat No., Apartment, Building, Street",
       },
       {
@@ -64,6 +76,9 @@ export function buildAddressSchema({ isEditing }) {
         label: "Address Line 2 (Optional)",
         type: "text",
         span: "wide",
+        maxLength: 200,
+        pattern: "(?=.*[A-Za-z0-9])[A-Za-z0-9 .,#/'-]+",
+        title: "Enter a valid address using letters, numbers, and common punctuation.",
         placeholder: "Area, Landmark, Sector, Colony",
       },
       {
@@ -71,12 +86,20 @@ export function buildAddressSchema({ isEditing }) {
         label: "City",
         type: "text",
         required: true,
+        minLength: 2,
+        maxLength: 80,
+        pattern: "(?=.*[A-Za-z])[A-Za-z .'-]+",
+        title: "Enter a city using letters, spaces, apostrophes, periods, or hyphens.",
         placeholder: "City / District",
       },
       {
         name: "state",
         label: "State / Province",
         type: "text",
+        minLength: 2,
+        maxLength: 80,
+        pattern: "(?=.*[A-Za-z])[A-Za-z .'-]+",
+        title: "Enter a state using letters, spaces, apostrophes, periods, or hyphens.",
         placeholder: "State / Province",
       },
       {
@@ -84,6 +107,12 @@ export function buildAddressSchema({ isEditing }) {
         label: "Postal Code (PIN)",
         type: "text",
         required: true,
+        inputMode: "numeric",
+        maxLength: 10,
+        pattern: (form) => form.country === "India"
+          ? "[1-9][0-9]{5}"
+          : "[A-Za-z0-9][A-Za-z0-9 -]{1,9}",
+        title: "Enter a 6-digit PIN code for India, or a valid postal code for the selected country.",
         placeholder: "e.g. 110001",
       },
       {

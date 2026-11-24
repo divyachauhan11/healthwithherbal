@@ -11,8 +11,8 @@ export function PaymentRecordSection({ payment, order }) {
       <PaymentDetailSectionTitle index="03" title="Payment record" description="Method, gateway reference, and audit timeline" />
       <div className="payment-detail-facts payment-detail-payment-facts">
         <article><span>Payment ID</span><strong>{payment._id || "—"}</strong></article>
-        <article><span>Payment method</span><strong className="capitalize">{String(payment.method || order.paymentMethod || "—").replaceAll("_", " ")}</strong></article>
-        <article><span>Gateway</span><strong>{payment.gateway || "Cash on delivery"}</strong></article>
+        <article><span>Payment method</span><strong>{payment.method === "payu" || order.paymentMethod === "payu" ? "PayU" : "—"}</strong></article>
+        <article><span>Gateway</span><strong>{payment.gateway || "—"}</strong></article>
         <article><span>Transaction reference</span><strong>{payment.gatewayTxnId || "Not assigned"}</strong></article>
         <article><span>Recorded amount</span><strong>{currency(payment.amount, payment.currency || "INR")}</strong></article>
         <article><span>Currency</span><strong>{payment.currency || "INR"}</strong></article>

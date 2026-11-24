@@ -77,7 +77,7 @@ export default function AdminPortal() {
           setQuery={setQuery}
           sidebarOpen={navigation.sidebarOpen}
           setSidebarOpen={navigation.setSidebarOpen}
-          pendingOrders={stats.pendingOrders || 0}
+          orderCount={(pageData.data.Orders || []).length}
           pendingReturns={countPendingReturns(pageData.data)}
           allowedPages={getAllowedAdminPages(user)}
         />

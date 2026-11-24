@@ -27,6 +27,7 @@ const shopProductId = (product) => product.id || product._id;
  * @param {(view: string) => void} [props.openCatalog]
  * @param {Array<object>} [props.products]
  * @param {Array<object>} [props.categories]
+ * @param {Array<object>} [props.navigationCategories]
  * @param {Array<object>} [props.brands]
  */
 export function ShopPage({
@@ -40,6 +41,7 @@ export function ShopPage({
   openCatalog,
   products: productsProp = [],
   categories: categoriesProp = [],
+  navigationCategories = [],
   brands: brandsProp = [],
 }) {
   const catalog = useShopCatalog({
@@ -47,7 +49,7 @@ export function ShopPage({
     categories: categoriesProp,
     brands: brandsProp,
   });
-  const filters = useShopFilters({ view, initialTerm, ...catalog });
+  const filters = useShopFilters({ view, initialTerm, navigationCategories, ...catalog });
 
   return (
     <main className="shop-page page-width">

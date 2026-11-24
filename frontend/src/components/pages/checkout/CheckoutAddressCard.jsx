@@ -69,11 +69,6 @@ export function CheckoutAddressCard({
           </div>
         )}
 
-        <div className="checkout-address-cod-row">
-          <span className="checkout-cod-bullet">•</span> Pay on Delivery
-          available
-        </div>
-
         <div className="checkout-address-actions">
           <button
             type="button"

@@ -77,5 +77,5 @@ export function FormModalField({
       />
     );
   }
-  return <TextInputField field={field} isWide={isWide} value={value} onChange={onChange} />;
+  return <TextInputField field={field} isWide={isWide} value={value} onChange={onChange} form={form} />;
 }

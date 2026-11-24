@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import {
   countFilterMatches,
   filterShopProducts,
+  getCategoryViewNames,
   getBrandOptions,
   getConcernOptions,
   getFormCategoryOptions,
@@ -24,7 +25,7 @@ import {
  *   options (`activeBrands`, `activeAyurvedicSubs`, `activeConcernSubs`),
  *   `filterCounts`, `filtered`, `sorted`, `activeFilterLabel` and `hasActiveFilters`.
  */
-export function useShopFilters({ view, initialTerm, products, categories, brands }) {
+export function useShopFilters({ view, initialTerm, products, categories, brands, navigationCategories = [] }) {
   const [sort, setSort] = useState("Featured");
   const [term, setTerm] = useState(initialTerm || "");
   const [selectedFacet, setSelectedFacet] = useState("");
@@ -48,9 +49,14 @@ export function useShopFilters({ view, initialTerm, products, categories, brands
   );
 
   const content = useMemo(() => getShopHeading(view), [view]);
+  const categoryViewNames = useMemo(
+    () => getCategoryViewNames(view, navigationCategories),
+    [view, navigationCategories],
+  );
 
   const filtered = filterShopProducts(products, {
     view,
+    categoryViewNames,
     selectedFacet,
     selectedCategories,
     selectedConcerns,

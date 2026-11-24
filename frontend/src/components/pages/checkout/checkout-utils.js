@@ -282,7 +282,7 @@ export const hasDeliveryAddress = (selectedAddressId, formData) =>
   );
 
 /**
- * Order API payload (shared by cash on delivery and PayU).
+ * Order API payload for PayU checkout.
  * @param {object} options
  * @param {object} options.formData Checkout form data.
  * @param {object|null} options.currentUser

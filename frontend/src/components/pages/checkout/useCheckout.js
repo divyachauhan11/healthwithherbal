@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createOrder, createPayuCheckout, fetchPayuStatus } from "@/lib/api";
+import { useEffect, useMemo, useState } from "react";
+import { createPayuCheckout, fetchPayuStatus } from "@/lib/api";
 import { saveLastOrder } from "@/lib/session";
 import { shippingCostFor } from "@/components/pages/cart/cart-utils";
 import {
@@ -45,14 +45,12 @@ function submitPayuForm(payment) {
 /**
  * Checkout page state: the address → payment step, PayU availability,
  * line items and totals (coupon via {@link useCheckoutCoupon}, addresses via
- * {@link useCheckoutAddresses}), address validation and order placement
- * (cash on delivery, or a redirect to PayU).
+ * {@link useCheckoutAddresses}), address validation and PayU order placement.
  * @param {object} options
  * @param {Array<string|number>} options.cart Cart product IDs, one per unit.
  * @param {object[]} options.products Store products.
  * @param {object|null} options.currentUser Signed-in customer.
  * @param {{method?: string, name?: string, price?: number}} options.shippingOption Selected shipping option.
- * @param {(order: object) => void} options.onComplete Called with the placed cash-on-delivery order.
  * @returns {{
  *   step: "address"|"payment", backToAddress: () => void, error: string, submitting: boolean,
  *   lineItems: object[],
@@ -62,13 +60,10 @@ function submitPayuForm(payment) {
  *   placeOrder: (event: Event) => Promise<void>, submitDisabled: boolean, submitStep: () => void,
  * }}
  */
-export function useCheckout({ cart, products, currentUser, shippingOption, onComplete }) {
+export function useCheckout({ cart, products, currentUser, shippingOption, initialCoupon, onCouponChange }) {
   const [checkoutStep, setCheckoutStep] = useState("address");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("cash_on_delivery");
-  // Read at submit time: the PayU button sets it and submits in one click.
-  const paymentMethodRef = useRef("cash_on_delivery");
   const [payuAvailable, setPayuAvailable] = useState(false);
 
   useEffect(() => {
@@ -97,7 +92,7 @@ export function useCheckout({ cart, products, currentUser, shippingOption, onCom
   const totalMrp = useMemo(() => checkoutMrpTotal(lineItems), [lineItems]);
   const mrpSavings = Math.max(0, totalMrp - rawSubtotal);
 
-  const coupon = useCheckoutCoupon({ subtotal: rawSubtotal });
+  const coupon = useCheckoutCoupon({ subtotal: rawSubtotal, initialCoupon, onCouponChange });
   const addresses = useCheckoutAddresses({ currentUser });
   const { selectedAddressId, formData } = addresses;
   const { appliedCoupon, discountAmount } = coupon;
@@ -123,9 +118,12 @@ export function useCheckout({ cart, products, currentUser, shippingOption, onCom
   const placeOrder = async (event) => {
     event.preventDefault();
     if (checkoutStep !== "payment") return;
-    const selectedPaymentMethod = paymentMethodRef.current;
     if (!hasDeliveryAddress(selectedAddressId, formData)) {
       setError(MISSING_ADDRESS_MESSAGE);
+      return;
+    }
+    if (!payuAvailable) {
+      setError("Online payments are temporarily unavailable. Please try again later.");
       return;
     }
     setSubmitting(true);
@@ -140,20 +138,14 @@ export function useCheckout({ cart, products, currentUser, shippingOption, onCom
         appliedCoupon,
         shippingOption: deliveryShippingOption,
       });
-      if (selectedPaymentMethod === "payu") {
-        const checkout = await createPayuCheckout(orderPayload);
-        try {
-          saveLastOrder(checkout.order);
-        } catch {}
-        submitPayuForm(checkout.payment);
-        leavingForPayu = true;
-        // If the browser never leaves (navigation stopped or blocked), let the
-        // customer try again after a grace period instead of staying stuck.
-        window.setTimeout(() => setSubmitting(false), PAYU_REDIRECT_GRACE_MS);
-        return;
-      }
-      const order = await createOrder(orderPayload);
-      onComplete(order);
+      const checkout = await createPayuCheckout(orderPayload);
+      try {
+        saveLastOrder(checkout.order);
+      } catch {}
+      submitPayuForm(checkout.payment);
+      leavingForPayu = true;
+      // If the browser never leaves, let the customer retry after a short delay.
+      window.setTimeout(() => setSubmitting(false), PAYU_REDIRECT_GRACE_MS);
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -167,15 +159,7 @@ export function useCheckout({ cart, products, currentUser, shippingOption, onCom
     }
   };
 
-  const selectCashOnDelivery = () => {
-    paymentMethodRef.current = "cash_on_delivery";
-    setPaymentMethod("cash_on_delivery");
-    setError("");
-  };
-
   const payWithPayu = () => {
-    paymentMethodRef.current = "payu";
-    setPaymentMethod("payu");
     setError("");
     requestCheckoutSubmit();
   };
@@ -198,12 +182,13 @@ export function useCheckout({ cart, products, currentUser, shippingOption, onCom
     shippingOption: deliveryShippingOption,
     coupon,
     addresses,
-    payment: { method: paymentMethod, payuAvailable, selectCashOnDelivery, payWithPayu },
+    payment: { method: "payu", payuAvailable, payWithPayu },
     placeOrder,
     submitDisabled:
       submitting ||
       lineItems.length === 0 ||
-      (checkoutStep === "address" && !selectedAddressId),
+      (checkoutStep === "address" && !selectedAddressId) ||
+      (checkoutStep === "payment" && !payuAvailable),
     submitStep,
   };
 }

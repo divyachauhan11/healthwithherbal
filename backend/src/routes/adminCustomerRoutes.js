@@ -7,7 +7,7 @@ function registerAdminCustomerRoutes({ router, asyncHandler, Order, User, Paymen
     "/payments",
     asyncHandler(async (_req, res) => {
       const payments = await Payment.find().sort({ createdAt: -1 }).lean();
-      const orderIds = [...new Set(payments.map((payment) => String(payment.orderId)).filter(Boolean))];
+      const orderIds = [...new Set(payments.map((payment) => payment.orderId ? String(payment.orderId) : null).filter(Boolean))];
       const orders = orderIds.length
         ? await Order.find({ _id: { $in: orderIds } }).lean()
         : [];
@@ -16,10 +16,10 @@ function registerAdminCustomerRoutes({ router, asyncHandler, Order, User, Paymen
         const order = ordersById.get(String(payment.orderId));
         return {
           ...payment,
-          orderNumber: order?.orderNumber || "—",
+          orderNumber: order?.orderNumber || payment.checkoutOrderNumber || "—",
           orderStatus: order?.status || "—",
-          orderTotal: order?.total ?? null,
-          customer: order?.customer || null,
+          orderTotal: order?.total ?? payment.amount ?? null,
+          customer: order?.customer || payment.checkoutData?.customer || null,
           order: order || null,
         };
       });
@@ -45,6 +45,9 @@ function registerAdminCustomerRoutes({ router, asyncHandler, Order, User, Paymen
     ) return res.status(400).json({ error: "Enter valid payment details." });
     const existingPayment = await Payment.findById(req.params.id).select("gateway status");
     if (!existingPayment) return res.status(404).json({ error: "Payment not found." });
+    if (status !== existingPayment.status) {
+      return res.status(409).json({ error: "Payment status is fixed and can only be updated by the payment provider." });
+    }
     if (existingPayment.gateway === "payu") {
       return res.status(409).json({ error: "PayU payment records are managed by verified PayU responses." });
     }

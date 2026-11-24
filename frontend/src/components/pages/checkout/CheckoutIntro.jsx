@@ -18,7 +18,7 @@ export function CheckoutIntro({ step }) {
       <p className="checkout-subtitle">
         {step === "address"
           ? "Confirm your delivery address to continue with your herbal order."
-          : "Choose how you would like to pay for your herbal order."}
+          : "Pay securely online to complete your herbal order."}
       </p>
     </>
   );

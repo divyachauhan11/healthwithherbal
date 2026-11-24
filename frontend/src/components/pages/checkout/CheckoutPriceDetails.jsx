@@ -33,7 +33,7 @@ export function CheckoutPriceDetails({
       </div>
 
       <div className="summary-line-row coupon-discount-row">
-        <span>Coupon Discount</span>
+        <span>{appliedCoupon ? `Coupon Discount (${appliedCoupon.code})` : "Coupon Discount"}</span>
         {appliedCoupon ? (
           <b>
             {discountAmount > 0

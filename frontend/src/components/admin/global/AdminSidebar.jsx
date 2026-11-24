@@ -3,7 +3,7 @@ import { AdminSidebarBrand, AdminSidebarNavItem, getVisibleNavigation } from "./
 
 /**
  * Admin navigation sidebar (slides in on mobile): logo and the pages the staff
- * member may open, with pending order/return counts. Choosing a page clears
+ * member may open, with order/return counts. Choosing a page clears
  * the search and closes the mobile sidebar.
  * @param {object} props
  * @param {string} props.page Active page.
@@ -12,7 +12,7 @@ import { AdminSidebarBrand, AdminSidebarNavItem, getVisibleNavigation } from "./
  * @param {(query: string) => void} props.setQuery
  * @param {boolean} props.sidebarOpen
  * @param {(open: boolean) => void} props.setSidebarOpen
- * @param {number} props.pendingOrders
+ * @param {number} props.orderCount
  * @param {number} [props.pendingReturns=0]
  * @param {string[]} [props.allowedPages] Undefined shows every page.
  * @param {boolean} [props.returnExchangeEnabled=true]
@@ -23,7 +23,7 @@ export function AdminSidebar({
   setQuery,
   sidebarOpen,
   setSidebarOpen,
-  pendingOrders,
+  orderCount,
   pendingReturns = 0,
   allowedPages,
   returnExchangeEnabled = true,
@@ -49,7 +49,7 @@ export function AdminSidebar({
             active={page === label}
             badge={
               label === ADMIN_PAGE_IDS.ORDERS
-                ? pendingOrders
+                ? orderCount
                 : label === ADMIN_PAGE_IDS.RETURNS_EXCHANGES
                   ? pendingReturns
                   : 0

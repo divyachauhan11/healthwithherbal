@@ -56,7 +56,7 @@ function registerAdminDashboardRoutes({
             id: `payment-${payment._id}`,
             type: "payment",
             page: ADMIN_PAGE_BY_PATH.payments,
-            query: String(payment.orderId || ""),
+            query: String(payment.orderId || payment.checkoutOrderNumber || ""),
             title: label,
             message: `${String(payment.method || "Payment").replaceAll("_", " ")} · ${new Intl.NumberFormat("en-IN", { style: "currency", currency: payment.currency || "INR" }).format(Number(payment.amount) || 0)}`,
             createdAt: payment.updatedAt || payment.createdAt,

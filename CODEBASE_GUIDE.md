@@ -22,7 +22,7 @@ you change the architecture.
 An online store for Ayurvedic and herbal wellness products, made of:
 
 - **Storefront** (`/`): home, shop with filters, product pages, cart drawer,
-  checkout (cash on delivery or PayU), order confirmation with live status,
+  checkout (PayU online payments only), order confirmation with live status,
   customer account (orders, addresses, returns/exchanges, reviews), wishlist,
   blog (likes, comments), and static content pages. Customers sign in with an
   emailed one-time code (OTP) or Google.
@@ -100,24 +100,24 @@ printed to the API console and the sign-in code is returned to the browser as a
 
 ### Configuration reference
 
-| Variable | Where | Purpose |
-|---|---|---|
-| `MONGODB_URI` | backend | **Required.** MongoDB connection string. |
-| `PORT` | backend | API port (default 4000). |
-| `NODE_ENV` | backend | `production` disables the localhost CORS origins. |
-| `WEB_ORIGIN` | backend | Comma-separated allowed browser origins (CORS). |
-| `ADMIN_SESSION_SECRET` | backend | **Required (32+ chars).** Signs admin and customer session tokens. |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | backend | Root admin credentials. |
-| `STORE_TIME_ZONE` | backend | Business time zone for reports (default `Asia/Kolkata`). |
-| `GOOGLE_CLIENT_ID` | backend | Enables Google sign-in verification. |
-| `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME` | backend | Transactional email. Unset = simulation mode. |
-| `CONTACT_EMAIL` | backend | Inbox for contact-form and return/exchange emails. |
-| `PAYU_KEY`, `PAYU_SALT`, `PAYU_ENVIRONMENT`, `PAYU_CALLBACK_URL` | backend | PayU hosted checkout (see `backend/README.md`). |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER` | backend | Image uploads. Required for uploads. |
-| `API_SERVER_URL` | frontend (build + server) | Where Next.js proxies `/api/*`. |
-| `NEXT_PUBLIC_API_URL` | frontend (browser) | API base URL used by the browser (default `/api`). |
-| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | frontend | Shows the Google sign-in button. |
-| `NEXT_PUBLIC_STORE_TIME_ZONE` | frontend | Time zone for admin date formatting. |
+| Variable                                                                                    | Where                     | Purpose                                                            |
+| ------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------ |
+| `MONGODB_URI`                                                                               | backend                   | **Required.** MongoDB connection string.                           |
+| `PORT`                                                                                      | backend                   | API port (default 4000).                                           |
+| `NODE_ENV`                                                                                  | backend                   | `production` disables the localhost CORS origins.                  |
+| `WEB_ORIGIN`                                                                                | backend                   | Comma-separated allowed browser origins (CORS).                    |
+| `ADMIN_SESSION_SECRET`                                                                      | backend                   | **Required (32+ chars).** Signs admin and customer session tokens. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`                                                             | backend                   | Root admin credentials.                                            |
+| `STORE_TIME_ZONE`                                                                           | backend                   | Business time zone for reports (default `Asia/Kolkata`).           |
+| `GOOGLE_CLIENT_ID`                                                                          | backend                   | Enables Google sign-in verification.                               |
+| `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME`                                  | backend                   | Transactional email. Unset = simulation mode.                      |
+| `CONTACT_EMAIL`                                                                             | backend                   | Inbox for contact-form and return/exchange emails.                 |
+| `PAYU_KEY`, `PAYU_SALT`, `PAYU_ENVIRONMENT`, `PAYU_CALLBACK_URL`                            | backend                   | PayU hosted checkout (see `backend/README.md`).                    |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER` | backend                   | Image uploads. Required for uploads.                               |
+| `API_SERVER_URL`                                                                            | frontend (build + server) | Where Next.js proxies `/api/*`.                                    |
+| `NEXT_PUBLIC_API_URL`                                                                       | frontend (browser)        | API base URL used by the browser (default `/api`).                 |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID`                                                              | frontend                  | Shows the Google sign-in button.                                   |
+| `NEXT_PUBLIC_STORE_TIME_ZONE`                                                               | frontend                  | Time zone for admin date formatting.                               |
 
 ## 4. Architecture at a glance
 
@@ -163,12 +163,12 @@ flowchart LR
 
 Next.js route files (`src/app/**/page.jsx`) are entry points only:
 
-| URL | Route file | Renders |
-|---|---|---|
-| `/` and every storefront URL | `app/page.jsx` | `app/storefront.jsx` (client only) |
-| `/admin` | `app/admin/page.jsx` | `components/admin/AdminPortal.jsx` (client only) |
+| URL                                                              | Route file               | Renders                                             |
+| ---------------------------------------------------------------- | ------------------------ | --------------------------------------------------- |
+| `/` and every storefront URL                                     | `app/page.jsx`           | `app/storefront.jsx` (client only)                  |
+| `/admin`                                                         | `app/admin/page.jsx`     | `components/admin/AdminPortal.jsx` (client only)    |
 | `/account/orders/[orderId]`, `/account/orders/[orderId]/invoice` | `app/account/orders/...` | the storefront, on the order details / invoice page |
-| `/forgot-password`, `/reset-password` | `app/(auth)/...` | admin password reset forms |
+| `/forgot-password`, `/reset-password`                            | `app/(auth)/...`         | admin password reset forms                          |
 
 Pretty storefront URLs are rewritten in `next.config.ts` to `/?page=...`
 (`/shop`, `/product/:slug`, `/blog/:slug`, `/pages/:slug`, `/checkout`,
@@ -215,18 +215,18 @@ src/
 
 Where to find things:
 
-| Feature | Entry file | Components | State lives in |
-|---|---|---|---|
-| Storefront shell | `app/storefront.jsx` | `pages/storefront`, `pages/layout` | `useCart`, `useWishlist`, `useCustomerSession`, `useStoreData`, `useStorefrontNavigation` |
-| Home, shop, product, wishlist | `app/(pages)/{home,shop,products,wishlist}` | `pages/{sections/home,shop,product,wishlist,shared}` | `useHomeProducts`, `useShopCatalog`, `useShopFilters`, `useProductReviews` |
-| Cart drawer | `pages/modals/CartDrawer.jsx` | `pages/cart` | `useCartDrawer` (+ coupons, shipping estimate, backend sync) |
-| Checkout | `app/(pages)/checkout/checkout-page.jsx` | `pages/checkout` | `useCheckout` (+ addresses, coupon) |
-| Order confirmation, details, invoice | `app/(pages)/order-confirmation/*` | `pages/orders` | `useOrderSource`, `useLiveOrder`, `useInvoiceOrder` |
-| Customer account | `app/(pages)/account/account-page.jsx` | `pages/account` | `useAccountData`, `useAddressBook`, `useReturnRequest` |
-| Sign-in | `pages/modals/AuthModal.jsx` | `pages/auth` | `useAuthFlow`, `useGoogleSignIn` |
-| Blog, content pages | `app/(pages)/{blog,content}` | `pages/{blog,content}` | `useBlogPosts`, `useBlogCommunity`, `useContactForm` |
-| Admin portal | `admin/AdminPortal.jsx` | `admin/portal`, `admin/global` | `useAdminPortal` (composes the portal hooks) |
-| Admin pages | `app/admin/(dashboard)/*` | `admin/{tables,stats,dashboard,<feature>}` | `use<Feature>` hooks in each feature folder |
+| Feature                              | Entry file                                  | Components                                           | State lives in                                                                            |
+| ------------------------------------ | ------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Storefront shell                     | `app/storefront.jsx`                        | `pages/storefront`, `pages/layout`                   | `useCart`, `useWishlist`, `useCustomerSession`, `useStoreData`, `useStorefrontNavigation` |
+| Home, shop, product, wishlist        | `app/(pages)/{home,shop,products,wishlist}` | `pages/{sections/home,shop,product,wishlist,shared}` | `useHomeProducts`, `useShopCatalog`, `useShopFilters`, `useProductReviews`                |
+| Cart drawer                          | `pages/modals/CartDrawer.jsx`               | `pages/cart`                                         | `useCartDrawer` (+ coupons, shipping estimate, backend sync)                              |
+| Checkout                             | `app/(pages)/checkout/checkout-page.jsx`    | `pages/checkout`                                     | `useCheckout` (+ addresses, coupon)                                                       |
+| Order confirmation, details, invoice | `app/(pages)/order-confirmation/*`          | `pages/orders`                                       | `useOrderSource`, `useLiveOrder`, `useInvoiceOrder`                                       |
+| Customer account                     | `app/(pages)/account/account-page.jsx`      | `pages/account`                                      | `useAccountData`, `useAddressBook`, `useReturnRequest`                                    |
+| Sign-in                              | `pages/modals/AuthModal.jsx`                | `pages/auth`                                         | `useAuthFlow`, `useGoogleSignIn` 2                                                        |
+| Blog, content pages                  | `app/(pages)/{blog,content}`                | `pages/{blog,content}`                               | `useBlogPosts`, `useBlogCommunity`, `useContactForm`                                      |
+| Admin portal                         | `admin/AdminPortal.jsx`                     | `admin/portal`, `admin/global`                       | `useAdminPortal` (composes the portal hooks)                                              |
+| Admin pages                          | `app/admin/(dashboard)/*`                   | `admin/{tables,stats,dashboard,<feature>}`           | `use<Feature>` hooks in each feature folder                                               |
 
 Conventions:
 
@@ -252,11 +252,11 @@ Conventions:
 All HTTP traffic goes through three modules. Components never call `fetch`,
 never build URLs, and never read tokens themselves.
 
-| Module | Role |
-|---|---|
+| Module              | Role                                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------------------- |
 | `lib/api-client.js` | The one HTTP client. `apiRequest(path, options)` plus `apiGet/apiPost/apiPut/apiPatch/apiDelete`. |
-| `lib/api.js` | Storefront services: one named function per customer-facing endpoint. |
-| `lib/admin-api.js` | Admin services: one named function per admin endpoint. |
+| `lib/api.js`        | Storefront services: one named function per customer-facing endpoint.                             |
+| `lib/admin-api.js`  | Admin services: one named function per admin endpoint.                                            |
 
 What `apiRequest` does for every call:
 
@@ -276,12 +276,12 @@ What `apiRequest` does for every call:
 - **Errors**: every failure is an `ApiError` with `status`, `data`, a safe
   `message`, and a `code`:
 
-  | `code` | Meaning |
-  |---|---|
-  | `HTTP_ERROR` | The server answered with a non-2xx status; `message` comes from the server's `error`/`message` (+ field `details`). |
-  | `INVALID_JSON` | The server answered but the body was not valid JSON. |
-  | `NETWORK_ERROR` | The request never reached the server (offline, DNS, CORS). |
-  | `TIMEOUT` | No answer within the timeout. |
+  | `code`          | Meaning                                                                                                             |
+  | --------------- | ------------------------------------------------------------------------------------------------------------------- |
+  | `HTTP_ERROR`    | The server answered with a non-2xx status; `message` comes from the server's `error`/`message` (+ field `details`). |
+  | `INVALID_JSON`  | The server answered but the body was not valid JSON.                                                                |
+  | `NETWORK_ERROR` | The request never reached the server (offline, DNS, CORS).                                                          |
+  | `TIMEOUT`       | No answer within the timeout.                                                                                       |
 
   A request aborted through the caller's own `signal` rejects with the native
   `AbortError`. Use `getErrorMessage(error, fallback)` to show errors.
@@ -304,16 +304,16 @@ Service-layer conventions (`lib/api.js`, `lib/admin-api.js`):
 `lib/session.js` is the only module that touches `localStorage`; all keys are
 declared in `constants/storage-keys.js`:
 
-| Key | Contents |
-|---|---|
-| `hwh_session_token`, `hwh_user` | Customer token and profile. |
-| `hwh-admin-session`, `hwh-admin-user` | Admin token and profile. |
-| `hwh-admin-page`, `hwh-admin-query` | Last admin page and search. |
-| `hwh_cart`, `hwh_cart_session` | Cart product IDs (one entry per unit) and the anonymous cart ID synced to `/api/cart`. |
-| `hwh_store_init` | Cached `/store/init` payload shown instantly on the next visit. |
-| `hwh_last_order` | Last placed order, for the confirmation page. |
-| `hwh_blog_visitor_id` | Anonymous ID for blog views/likes. |
-| `hwh_order_status_update` | Cross-tab order status broadcast (see below). |
+| Key                                   | Contents                                                                               |
+| ------------------------------------- | -------------------------------------------------------------------------------------- |
+| `hwh_session_token`, `hwh_user`       | Customer token and profile.                                                            |
+| `hwh-admin-session`, `hwh-admin-user` | Admin token and profile.                                                               |
+| `hwh-admin-page`, `hwh-admin-query`   | Last admin page and search.                                                            |
+| `hwh_cart`, `hwh_cart_session`        | Cart product IDs (one entry per unit) and the anonymous cart ID synced to `/api/cart`. |
+| `hwh_store_init`                      | Cached `/store/init` payload shown instantly on the next visit.                        |
+| `hwh_last_order`                      | Last placed order, for the confirmation page.                                          |
+| `hwh_blog_visitor_id`                 | Anonymous ID for blog views/likes.                                                     |
+| `hwh_order_status_update`             | Cross-tab order status broadcast (see below).                                          |
 
 Session values are read and written raw (they throw if storage is blocked);
 callers decide whether that matters.
@@ -352,18 +352,18 @@ visual changes belong in the CSS files.
 All paths are under `/api`. `store` routes are mounted twice (`/api` and
 `/api/store`).
 
-| Area | Endpoints | Auth |
-|---|---|---|
-| Health | `GET /health` | – |
-| Store (`storeRoutes`) | `GET /init` (everything the storefront needs), `GET /categories`, `/brands`, `/coupons`, `/coupons/validate?code=`, `POST /shipping/estimate`, `GET /cart`, `POST /cart/sync`, `GET /blogs`, `/blogs/:slug`, `/blogs/:slug/community`, `POST /blogs/:slug/view`, `POST/DELETE /blogs/:slug/like`, `GET/POST /blogs/:slug/comments`, `GET/POST /reviews` | – |
-| Products | `GET /products?category=&brand=&q=&sort=&page=&limit=`, `GET /products/:id` (numeric `legacyId` or ObjectId) | – |
-| Customer auth | `POST /auth/login/request-otp`, `/auth/login/verify-otp`, `/auth/signup/request-otp`, `/auth/signup/verify-otp`, `/auth/social` (Google) | – |
-| Customer account | `GET/POST /user/wishlist`, `DELETE /user/wishlist/:productId` | customer token |
-| | `GET /user/orders`, `GET/POST /user/addresses`, `PUT/DELETE /user/addresses/:id` | ⚠️ none (see §8) |
-| Orders | `POST /orders` (COD or PayU), `GET /orders/:identifier`, `GET /orders/:identifier/live` (SSE), `GET /orders/payu/status`, `POST /orders/payu/callback`, `POST /orders/payu/webhook`, `POST /orders/return-exchange`, `/return-exchange/email`, `/return-exchange/photos` | – |
-| Contact | `POST /contact` | – |
-| Admin auth | `POST /admin/auth/login`, `/admin/auth/forgot-password`, `/admin/auth/reset-password`, `GET /admin/auth/session` | – / admin |
-| Admin | `/admin/dashboard`, `/notifications`, `/products` (+ `/stock`, `/badge`, `/toggle-active`), `/low-stock`, `/categories`, `/brands`, `/coupons`, `/orders`, `/payments`, `/return-exchange`, `/reviews`, `/customers` (+ `/detail/:email`, `/:email/status`), `/blogs` (+ comments), `/users`, `/settings/*`, `/profile`, `/upload`, `/cloudinary-status` | admin token + page access |
+| Area                  | Endpoints                                                                                                                                                                                                                                                                                                                                                | Auth                      |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Health                | `GET /health`                                                                                                                                                                                                                                                                                                                                            | –                         |
+| Store (`storeRoutes`) | `GET /init` (everything the storefront needs), `GET /categories`, `/brands`, `/coupons`, `/coupons/validate?code=`, `POST /shipping/estimate`, `GET /cart`, `POST /cart/sync`, `GET /blogs`, `/blogs/:slug`, `/blogs/:slug/community`, `POST /blogs/:slug/view`, `POST/DELETE /blogs/:slug/like`, `GET/POST /blogs/:slug/comments`, `GET/POST /reviews`  | –                         |
+| Products              | `GET /products?category=&brand=&q=&sort=&page=&limit=`, `GET /products/:id` (numeric `legacyId` or ObjectId)                                                                                                                                                                                                                                             | –                         |
+| Customer auth         | `POST /auth/login/request-otp`, `/auth/login/verify-otp`, `/auth/signup/request-otp`, `/auth/signup/verify-otp`, `/auth/social` (Google)                                                                                                                                                                                                                 | –                         |
+| Customer account      | `GET/POST /user/wishlist`, `DELETE /user/wishlist/:productId`                                                                                                                                                                                                                                                                                            | customer token            |
+|                       | `GET /user/orders`, `GET/POST /user/addresses`, `PUT/DELETE /user/addresses/:id`                                                                                                                                                                                                                                                                         | ⚠️ none (see §8)          |
+| Orders                | `POST /orders` (PayU online payments), `GET /orders/:identifier`, `GET /orders/:identifier/live` (SSE), `GET /orders/payu/status`, `POST /orders/payu/callback`, `POST /orders/payu/webhook`, `POST /orders/return-exchange`, `/return-exchange/email`, `/return-exchange/photos`                                                                        | –                         |
+| Contact               | `POST /contact`                                                                                                                                                                                                                                                                                                                                          | –                         |
+| Admin auth            | `POST /admin/auth/login`, `/admin/auth/forgot-password`, `/admin/auth/reset-password`, `GET /admin/auth/session`                                                                                                                                                                                                                                         | – / admin                 |
+| Admin                 | `/admin/dashboard`, `/notifications`, `/products` (+ `/stock`, `/badge`, `/toggle-active`), `/low-stock`, `/categories`, `/brands`, `/coupons`, `/orders`, `/payments`, `/return-exchange`, `/reviews`, `/customers` (+ `/detail/:email`, `/:email/status`), `/blogs` (+ comments), `/users`, `/settings/*`, `/profile`, `/upload`, `/cloudinary-status` | admin token + page access |
 
 ### 6.3 Authentication and authorization
 
@@ -435,12 +435,12 @@ Notes that are easy to miss:
 
 ### 6.6 External services
 
-| Service | Code | Notes |
-|---|---|---|
-| Cloudinary | `services/cloudinary.js` | Product/brand/profile images and return photos (memory uploads, 5–10 MB limits). Without Cloudinary credentials, uploads fail with an explanatory error. |
-| Brevo | `services/brevoService.js` | OTP, password reset, order and contact emails; simulation mode without an API key. |
-| PayU | `services/payuService.js`, `routes/orderRoutes.js` | Hosted checkout; the salt stays on the server; callback + webhook verify hashes and confirm with `verify_payment`. |
-| Google | `routes/authRoutes.js` (`/auth/social`) | Verifies Google ID tokens. |
+| Service    | Code                                               | Notes                                                                                                                                                    |
+| ---------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cloudinary | `services/cloudinary.js`                           | Product/brand/profile images and return photos (memory uploads, 5–10 MB limits). Without Cloudinary credentials, uploads fail with an explanatory error. |
+| Brevo      | `services/brevoService.js`                         | OTP, password reset, order and contact emails; simulation mode without an API key.                                                                       |
+| PayU       | `services/payuService.js`, `routes/orderRoutes.js` | Hosted checkout; the salt stays on the server; callback + webhook verify hashes and confirm with `verify_payment`.                                       |
+| Google     | `routes/authRoutes.js` (`/auth/social`)            | Verifies Google ID tokens.                                                                                                                               |
 
 All outbound calls use `fetchExternal` (`utils/http.js`): a timeout (15 s, 10 s
 for Google and PayU) and errors that name the service, so a slow provider
@@ -541,6 +541,7 @@ product or API decision (each was reproduced on the original code):
 ## 9. How-to recipes
 
 **Call a new API endpoint from the storefront**
+
 1. Add a named function to `lib/api.js` in the right section, using
    `apiGet/apiPost/...`, `apiPath` for path parameters and `query` for query
    strings; return the unwrapped payload; add JSDoc.

@@ -18,7 +18,6 @@ import { CheckoutTermsNote } from "./CheckoutTermsNote";
  * @param {string} props.error Checkout error message.
  * @param {(label: string) => void} [props.onOpenContent] Opens a content page.
  * @param {"address"|"payment"} props.step Current checkout step.
- * @param {string} props.paymentMethod Selected payment method.
  * @param {boolean} props.submitting An order is being placed.
  * @param {boolean} props.submitDisabled Disables the checkout button.
  * @param {() => void} props.onSubmitStep Continues or submits the current step.
@@ -33,7 +32,6 @@ export function CheckoutOrderSummary({
   error,
   onOpenContent,
   step,
-  paymentMethod,
   submitting,
   submitDisabled,
   onSubmitStep,
@@ -77,7 +75,6 @@ export function CheckoutOrderSummary({
 
       <CheckoutSubmitButton
         step={step}
-        paymentMethod={paymentMethod}
         total={totals.finalTotal}
         submitting={submitting}
         disabled={submitDisabled}

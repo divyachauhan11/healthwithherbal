@@ -2303,21 +2303,6 @@ details summary { list-style: none; display: flex; justify-content: space-betwee
   margin-left: 3px;
 }
 
-.checkout-address-cod-row {
-  margin-top: 8px;
-  color: #424553;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.checkout-cod-bullet {
-  font-size: 16px;
-  line-height: 1;
-  color: #424553;
-}
-
 /* REMOVE and EDIT rectangular outline buttons */
 .checkout-address-actions {
   display: flex;
@@ -2561,6 +2546,35 @@ details summary { list-style: none; display: flex; justify-content: space-betwee
 }
 
 /* Section Divider */
+.checkout-back-to-address {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  margin: 0 0 2px;
+  padding: 0 15px;
+  border: 1px solid #e2d4c3;
+  border-radius: 999px;
+  background: #fffaf2;
+  color: var(--forest-deep);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.checkout-back-to-address:hover {
+  background: #f4e8d6;
+  border-color: #c9a984;
+  transform: translateX(-2px);
+}
+
+.checkout-back-to-address:focus-visible {
+  outline: 3px solid rgba(167, 93, 60, 0.25);
+  outline-offset: 2px;
+}
+
 .checkout-section-title {
   font-family: "DM Serif Display", serif;
   color: var(--forest-deep);
@@ -3483,6 +3497,7 @@ details summary { list-style: none; display: flex; justify-content: space-betwee
   outline: none;
   box-shadow: 0 0 0 3px rgba(167, 93, 60, 0.14);
 }
+
 
 .checkout-address-form-modal .admin-checkbox,
 .address-modal-popup .admin-checkbox {
@@ -8106,7 +8121,7 @@ details summary { list-style: none; display: flex; justify-content: space-betwee
 }
 
 .invoice-brand { display: flex; flex-direction: column; gap: 10px; color: #452817; font-weight: 700; }
-.invoice-brand img { width: 180px; height: 84px; object-fit: contain; object-position: left center; }
+.invoice-brand img { width: 180px; height: 140px; object-fit: contain; object-position: center; }
 .invoice-title-block { text-align: right; }
 .invoice-title-block span { color: #686868; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; }
 .invoice-title-block h1 { margin: 5px 0; font-size: clamp(28px, 4vw, 42px); line-height: 1; letter-spacing: .02em; }
@@ -8132,7 +8147,7 @@ details summary { list-style: none; display: flex; justify-content: space-betwee
 .invoice-totals dt, .invoice-totals dd { margin: 0; }
 .invoice-grand-total { margin-top: 5px; padding-top: 13px !important; border-top: 1px solid #888; font-size: 18px !important; font-weight: 700; }
 .invoice-order-note { margin-top: 26px; padding: 12px; background: #f8f8f8; font-size: 13px; }
-.invoice-footer { display: flex; flex-direction: column; gap: 5px; margin-top: 46px; padding-top: 18px; border-top: 1px solid #ddd; text-align: center; font-size: 13px; }
+.invoice-footer { display: flex; min-height: 70px; flex-direction: column; align-items: center; justify-content: center; gap: 5px; margin-top: 46px; padding: 24px; background: #201108; color: #fff; text-align: center; font-size: 13px; }
 .invoice-footer span { color: #666; font-size: 11px; }
 .invoice-state { display: flex; min-height: 55vh; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
 
@@ -8319,6 +8334,7 @@ details summary { list-style: none; display: flex; justify-content: space-betwee
 
 @media print {
   @page { size: A4; margin: 14mm; }
+  .invoice-print, .invoice-print img { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body * { visibility: hidden !important; }
   .invoice-print, .invoice-print * { visibility: visible !important; }
   .invoice-print { position: absolute !important; inset: 0 auto auto 0 !important; width: 100% !important; max-width: none !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; }

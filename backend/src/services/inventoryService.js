@@ -118,11 +118,11 @@ async function logEditedProductStockChange({ InventoryLog, before, product }) {
 }
 
 /**
- * Deducts stock for a newly placed order and records its sale log.
+ * Deducts stock after an order's payment succeeds and records its sale log.
  * @param {object} options Model dependencies and order item details.
  * @returns {Promise<void>}
  */
-async function deductStockForNewOrder({
+async function deductStockForPaidOrder({
   Product,
   InventoryLog,
   item,
@@ -152,7 +152,7 @@ async function deductStockForNewOrder({
     quantityChange: -item.quantity,
     stockBefore: before,
     stockAfter: after,
-    reason: `Order ${order.orderNumber} placed`,
+    reason: `Payment confirmed for order ${order.orderNumber}`,
   });
 }
 
@@ -161,5 +161,5 @@ module.exports = {
   redeductCancelledOrderStock,
   setAbsoluteStockAndLog,
   logEditedProductStockChange,
-  deductStockForNewOrder,
+  deductStockForPaidOrder,
 };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { ModalFooter, ModalHeader, useModalDismiss } from "./modal";
+import { ModalFooter, ModalHeader, useModalDismiss } from "./modal/index.js";
 
 /**
  * Global Base Modal Component

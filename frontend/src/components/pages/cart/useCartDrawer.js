@@ -41,6 +41,8 @@ export function useCartDrawer({
   onAdd,
   changeQuantity,
   notify,
+  initialCoupon,
+  onCouponChange,
 }) {
   // Active sub-modal: null | "share" | "note" | "shipping" | "discount"
   const [activeModal, setActiveModal] = useState(null);
@@ -63,7 +65,12 @@ export function useCartDrawer({
   );
 
   // Effect order matters: coupons load, then saved addresses, then cart sync.
-  const discount = useCartCoupons({ initialCoupons: coupons, subtotal: rawSellingTotal });
+  const discount = useCartCoupons({
+    initialCoupons: coupons,
+    subtotal: rawSellingTotal,
+    initialCoupon,
+    onCouponChange,
+  });
   const shipping = useCartShippingEstimate({
     activeModal,
     currentUser,

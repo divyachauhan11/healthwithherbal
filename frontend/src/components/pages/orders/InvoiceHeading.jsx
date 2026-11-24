@@ -7,8 +7,7 @@ export function InvoiceHeading({ invoiceNumber }) {
   return (
     <header className="invoice-heading">
       <div className="invoice-brand">
-        <img src="/health-with-herbal-logo-tight.png" alt="Health With Herbal" />
-        <span>Health With Herbal</span>
+        <img src="/admin-login-logo-clean.png" alt="Health With Herbal" />
       </div>
       <div className="invoice-title-block">
         <span>Customer copy</span>

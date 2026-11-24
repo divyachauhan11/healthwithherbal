@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { AdminLoginLogo, AdminPasswordField } from "./login";
+import { AdminLoginLogo } from "./login/AdminLoginLogo";
+import { AdminPasswordField } from "./login/AdminPasswordField";
 
 /**
  * Admin sign-in screen.

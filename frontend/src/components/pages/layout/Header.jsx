@@ -1,5 +1,6 @@
 "use client";
 import { AnnouncementMarquee } from "@/components/pages/layout/AnnouncementMarquee";
+import { useHeaderMenus } from "./header/useHeaderMenus";
 import {
   HeaderActions,
   HeaderLogo,
@@ -11,8 +12,7 @@ import {
   getBrandNames,
   getMenuCategories,
   groupCategoriesByParent,
-  useHeaderMenus,
-} from "./header";
+} from "./header/index.js";
 
 /**
  * Storefront header: announcement marquee, logo, search, account/wishlist/bag

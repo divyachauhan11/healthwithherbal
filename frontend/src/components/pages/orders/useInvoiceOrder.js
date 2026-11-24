@@ -11,7 +11,7 @@ import { orderIdentifierFromPath } from "./order-utils";
  * @returns {{loadedOrder: object|null, loading: boolean, error: string}}
  */
 export function useInvoiceOrder(order) {
-  const [loadedOrder, setLoadedOrder] = useState(null);
+  const [loadedOrder, setLoadedOrder] = useState(order || null);
   const [loading, setLoading] = useState(!order);
   const [error, setError] = useState("");
 

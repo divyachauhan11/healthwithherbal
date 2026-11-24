@@ -2,7 +2,6 @@ export { CheckoutAddressCard } from "./CheckoutAddressCard";
 export { CheckoutAddressFormModal } from "./CheckoutAddressFormModal";
 export { CheckoutAddressStep } from "./CheckoutAddressStep";
 export { CheckoutAppliedCoupon } from "./CheckoutAppliedCoupon";
-export { CheckoutCodOption } from "./CheckoutCodOption";
 export { CheckoutCouponCard } from "./CheckoutCouponCard";
 export { CheckoutCouponOffers } from "./CheckoutCouponOffers";
 export { CheckoutHeader } from "./CheckoutHeader";

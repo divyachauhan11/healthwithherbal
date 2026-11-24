@@ -6,7 +6,7 @@ import {
   FooterColumn,
   FooterCustomerCareLinks,
   FooterShopLinks,
-} from "./footer";
+} from "./footer/index.js";
 
 /**
  * Storefront footer: brand block, Shop / Customer care / About link columns

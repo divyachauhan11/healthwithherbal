@@ -67,7 +67,7 @@ const returnEmailSchema = z.object({
 const createOrderSchema = z.object({
   customer: z.object({
     firstName: z.string().trim().min(1).max(80),
-    lastName: z.string().trim().min(1).max(80),
+    lastName: z.string().trim().max(80).optional().default(""),
     email: z.string().trim().email().max(254),
     phone: z.string().trim().optional(),
     street: z.string().trim().min(3).max(180),
@@ -258,7 +258,7 @@ router.post(
   }),
   asyncHandler(async (req, res) => {
     const data = req.validatedBody;
-    const paymentMethod = data.paymentMethod || PAYMENT_METHODS[0];
+    const paymentMethod = data.paymentMethod || "payu";
     if (paymentMethod === "payu" && !payuService.isPayuConfigured(config)) {
       return res.status(503).json({ error: "PayU sandbox credentials and a public HTTPS callback URL are required before online payments can be enabled." });
     }
@@ -399,109 +399,111 @@ router.post(
           : null;
     const orderNote = req.body.orderNote || data.orderNote || "";
 
-    let order;
+    const checkoutOrder = {
+      orderNumber,
+      shippingMethod,
+      userId: orderUserId,
+      guestEmail: data.customer.email,
+      customer: { ...data.customer, phone: customerPhone },
+      shippingAddress: { ...data.customer, phone: customerPhone },
+      billingAddress: { ...data.customer, phone: customerPhone },
+      orderNote,
+      items,
+      subtotal,
+      shipping,
+      shippingFee: shipping,
+      couponCode,
+      discount,
+      total,
+      paymentMethod,
+      status: ORDER_STATUSES[0],
+    };
     try {
-      order = await Order.create({
-        orderNumber,
-        shippingMethod,
-        userId: orderUserId,
-        guestEmail: data.customer.email,
-        customer: {
-          ...data.customer,
-          phone: customerPhone,
-        },
-        shippingAddress: {
-          ...data.customer,
-          phone: customerPhone,
-        },
-        billingAddress: {
-          ...data.customer,
-          phone: customerPhone,
-        },
-        orderNote,
-        items,
-        subtotal,
-        shipping,
-        shippingFee: shipping,
-        couponCode,
-        discount,
-        total,
-        paymentMethod,
-        status: ORDER_STATUSES[0],
+      await Payment.create({
+        checkoutOrderNumber: orderNumber,
+        checkoutData: checkoutOrder,
+        gateway: "payu",
+        method: paymentMethod,
+        amount: total,
+        currency: "INR",
+        status: PAYMENT_STATUSES[0],
       });
     } catch (error) {
       if (reservedCouponId) {
-        try {
-          await Coupon.updateOne(
-            { _id: reservedCouponId, usedCount: { $gt: 0 } },
-            { $inc: { usedCount: -1 } },
-          );
-        } catch (_rollbackError) {
-          // Preserve the order creation error if the reservation rollback fails.
-        }
+        await Coupon.updateOne(
+          { _id: reservedCouponId, usedCount: { $gt: 0 } },
+          { $inc: { usedCount: -1 } },
+        ).catch(() => {});
       }
       throw error;
     }
-
-    // Deduct stock quantity in the database and create inventory audit logs
-    const stockUpdates = items.map((item) =>
-      inventoryService.deductStockForNewOrder({
-        Product,
-        InventoryLog,
-        item,
-        product: byId.get(item.legacyId),
-        order,
-      }),
-    );
-
-    await Promise.all([
-      OrderItem.insertMany(
-        items.map((item) => ({
-          orderId: order._id,
-          productId: item.product,
-          titleSnapshot: item.title,
-          skuSnapshot: byId.get(item.legacyId).sku,
-          unitPrice: item.unitPrice,
-          quantity: item.quantity,
-          lineTotal: item.lineTotal,
-        })),
-      ),
-      Payment.create({
-        orderId: order._id,
-        gateway: paymentMethod === "payu" ? "payu" : undefined,
-        method: paymentMethod,
-        amount: total,
-        currency: order.currency,
-        status: PAYMENT_STATUSES[0],
-      }),
-      ...stockUpdates,
-    ]);
-    const orderResponse = {
-        orderNumber: order.orderNumber,
-        status: order.status,
-        currency: order.currency,
-        subtotal: order.subtotal,
-        shipping: order.shipping,
-        shippingFee: order.shippingFee,
-        shippingMethod: order.shippingMethod,
-        discount: order.discount,
-        couponCode: order.couponCode,
-        total: order.total,
-        orderNote: order.orderNote,
-        customer: order.customer,
-        shippingAddress: order.shippingAddress,
-        items,
-        paymentMethod: order.paymentMethod,
-        createdAt: order.createdAt,
-      };
+    const orderResponse = { ...checkoutOrder, paymentStatus: PAYMENT_STATUSES[0], createdAt: new Date() };
     const response = { order: orderResponse };
     if (paymentMethod === "payu") {
       const callbackUrl = config.payuCallbackUrl || `${config.webOrigin.split(",")[0].trim().replace(/\/$/, "")}/api/orders/payu/callback`;
-      response.payment = payuService.buildPaymentRequest({ config, order, callbackUrl });
+      response.payment = payuService.buildPaymentRequest({ config, order: orderResponse, callbackUrl });
     }
     res.status(201).json(response);
   }),
 );
+
+async function createOrderForPaidPayment(payment, existingOrder) {
+  if (!existingOrder && !payment.checkoutData) {
+    const error = new Error("Paid checkout data is missing.");
+    error.status = 500;
+    throw error;
+  }
+
+  let order = existingOrder || await Order.findOne({ orderNumber: payment.checkoutOrderNumber });
+  if (!order) {
+    try {
+      order = await Order.create({
+        ...payment.checkoutData,
+        paymentMode: payment.paymentMode || "",
+      });
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+      order = await Order.findOne({ orderNumber: payment.checkoutOrderNumber });
+      if (!order) throw error;
+    }
+  }
+
+  if (payment.paymentMode && order.paymentMode !== payment.paymentMode) {
+    order.paymentMode = payment.paymentMode;
+    await order.save();
+  }
+
+  const hasItems = await OrderItem.exists({ orderId: order._id });
+  if (!hasItems) {
+    await OrderItem.insertMany(
+      order.items.map((item) => ({
+        orderId: order._id,
+        productId: item.product,
+        titleSnapshot: item.title,
+        unitPrice: item.unitPrice,
+        quantity: item.quantity,
+        lineTotal: item.lineTotal,
+      })),
+    );
+  }
+
+  await Payment.updateOne({ _id: payment._id }, { $set: { orderId: order._id } });
+
+  const existingSaleLog = await InventoryLog.exists({ orderId: order._id, type: "sale" });
+  if (!existingSaleLog) {
+    await Promise.all(order.items.map(async (item) => {
+      const product = await Product.findById(item.product).select("stockQty").lean();
+      return inventoryService.deductStockForPaidOrder({
+        Product,
+        InventoryLog,
+        item,
+        product,
+        order,
+      });
+    }));
+  }
+  return order;
+}
 
 async function processPayuCallback(payload) {
   if (!payuService.isPayuConfigured(config) || payload.key !== config.payuKey) {
@@ -515,14 +517,23 @@ async function processPayuCallback(payload) {
     throw error;
   }
 
-  const order = await Order.findOne({ orderNumber: payload.txnid });
-  if (!order || order.paymentMethod !== "payu") {
+  let order = await Order.findOne({ orderNumber: payload.txnid });
+  let payment = order
+    ? await Payment.findOne({ orderId: order._id, gateway: "payu" })
+    : null;
+  if (!payment) {
+    payment = await Payment.findOne({ checkoutOrderNumber: payload.txnid, gateway: "payu" });
+  }
+  if (!payment) {
     const error = new Error("The PayU transaction does not match an online order.");
     error.status = 404;
     throw error;
   }
-  const payment = await Payment.findOne({ orderId: order._id, gateway: "payu" });
-  if (!payment || Number(payload.amount) !== Number(payment.amount) || Number(payload.amount) !== Number(order.total)) {
+  if (!order && payment.orderId) order = await Order.findById(payment.orderId);
+  if (
+    Number(payload.amount) !== Number(payment.amount) ||
+    (order && Number(payload.amount) !== Number(order.total))
+  ) {
     const error = new Error("PayU transaction amount does not match the order.");
     error.status = 400;
     throw error;
@@ -535,27 +546,44 @@ async function processPayuCallback(payload) {
     throw error;
   }
 
-  if (payment.status === PAYMENT_STATUSES[2]) return { order, result: "success" };
+  if (payment.status === PAYMENT_STATUSES[2]) {
+    order = await createOrderForPaidPayment(payment, order);
+    return { order, orderNumber: order.orderNumber, result: "success" };
+  }
 
   const status = String(verified.status || "").toLowerCase();
   if (status === "success") {
-    if (payment.status === PAYMENT_STATUSES[3]) return { order, result: "failed" };
-    await Payment.updateOne(
+    if (payment.status === PAYMENT_STATUSES[3]) {
+      return { order, orderNumber: order?.orderNumber || payload.txnid, result: "failed" };
+    }
+    const paymentUpdate = await Payment.updateOne(
       { _id: payment._id, status: PAYMENT_STATUSES[0] },
       {
         $set: {
           status: PAYMENT_STATUSES[2],
           gatewayTxnId: verified.mihpayid,
+          paymentMode: verified.mode || payload.mode || "",
           paidAt: new Date(),
         },
       },
     );
-    return { order, result: "success" };
+    // Create the order only after PayU confirms payment.
+    if (paymentUpdate.modifiedCount > 0) {
+      payment.paymentMode = verified.mode || payload.mode || "";
+      order = await createOrderForPaidPayment(payment, order);
+    } else {
+      const latestPayment = await Payment.findById(payment._id);
+      if (latestPayment?.status === PAYMENT_STATUSES[2]) {
+        order = await createOrderForPaidPayment(latestPayment, order);
+      }
+    }
+    return { order, orderNumber: order?.orderNumber || payload.txnid, result: "success" };
   }
 
   if (status === "failure") {
-    if (payment.status === PAYMENT_STATUSES[2]) return { order, result: "success" };
+    if (payment.status === PAYMENT_STATUSES[2]) return { order, orderNumber: order?.orderNumber || payload.txnid, result: "success" };
     let failureRecorded = payment.status === PAYMENT_STATUSES[3];
+    let failureJustRecorded = false;
     if (payment.status === PAYMENT_STATUSES[0]) {
       const failedPayment = await Payment.findOneAndUpdate(
         { _id: payment._id, status: PAYMENT_STATUSES[0] },
@@ -563,20 +591,30 @@ async function processPayuCallback(payload) {
         { new: true },
       );
       failureRecorded = Boolean(failedPayment);
+      failureJustRecorded = failureRecorded;
     }
-    if (failureRecorded) {
+    if (failureJustRecorded && !order && payment.checkoutData?.couponCode) {
+      await Coupon.updateOne(
+        { code: payment.checkoutData.couponCode, usedCount: { $gt: 0 } },
+        { $inc: { usedCount: -1 } },
+      );
+    } else if (failureRecorded && order) {
       const cancelledOrder = await Order.findOneAndUpdate(
         { _id: order._id, status: ORDER_STATUSES[0] },
         { $set: { status: ORDER_STATUSES[4] } },
         { new: true },
       );
       if (cancelledOrder) {
-        await inventoryService.restoreCancelledOrderStock({
-          Product,
-          InventoryLog,
-          orderItems: order.items.map((item) => ({ ...item.toObject(), productId: item.product })),
-          order: cancelledOrder,
-        });
+        // Release stock reserved by older orders at checkout.
+        const existingSaleLog = await InventoryLog.exists({ orderId: order._id, type: "sale" });
+        if (existingSaleLog) {
+          await inventoryService.restoreCancelledOrderStock({
+            Product,
+            InventoryLog,
+            orderItems: order.items.map((item) => ({ ...item.toObject(), productId: item.product })),
+            order: cancelledOrder,
+          });
+        }
         if (order.couponCode) {
           await Coupon.updateOne(
             { code: order.couponCode, usedCount: { $gt: 0 } },
@@ -585,23 +623,23 @@ async function processPayuCallback(payload) {
         }
       }
     }
-    return { order, result: "failed" };
+    return { order, orderNumber: order?.orderNumber || payload.txnid, result: "failed" };
   }
 
-  if (payment.status === PAYMENT_STATUSES[3]) return { order, result: "failed" };
-  return { order, result: "pending" };
+  if (payment.status === PAYMENT_STATUSES[3]) return { order, orderNumber: order?.orderNumber || payload.txnid, result: "failed" };
+  return { order, orderNumber: order?.orderNumber || payload.txnid, result: "pending" };
 }
 
 router.post("/payu/callback", asyncHandler(async (req, res) => {
-  const { order, result } = await processPayuCallback(req.body || {});
+  const { orderNumber, result } = await processPayuCallback(req.body || {});
   const webOrigin = config.webOrigin.split(",")[0].trim().replace(/\/$/, "");
-  const destination = `${webOrigin}/order-confirmation?payment=${result}&order=${encodeURIComponent(order.orderNumber)}`;
+  const destination = `${webOrigin}/order-confirmation?payment=${result}&order=${encodeURIComponent(orderNumber)}`;
   return res.redirect(303, destination);
 }));
 
 router.post("/payu/webhook", asyncHandler(async (req, res) => {
-  const { order, result } = await processPayuCallback(req.body || {});
-  return res.status(200).json({ received: true, orderNumber: order.orderNumber, payment: result });
+  const { orderNumber, result } = await processPayuCallback(req.body || {});
+  return res.status(200).json({ received: true, orderNumber, payment: result });
 }));
 
 router.get("/payu/status", (_req, res) => {
@@ -635,7 +673,7 @@ router.get(
       .sort({ createdAt: -1 })
       .lean();
     const payment = await Payment.findOne({ orderId: order._id })
-      .select("status")
+      .select("status paymentMode")
       .lean();
 
     res.json({
@@ -644,6 +682,7 @@ router.get(
         _id: order._id,
         orderNumber: order.orderNumber,
         status: order.status,
+        deliveredAt: order.deliveredAt,
         currency: order.currency,
         subtotal: order.subtotal,
         shipping: order.shipping,
@@ -659,6 +698,7 @@ router.get(
         items: order.items,
         returnExchangeRequests,
         paymentMethod: order.paymentMethod,
+        paymentMode: order.paymentMode || payment?.paymentMode || "",
         paymentStatus: payment?.status || PAYMENT_STATUSES[0],
         trackingId: order.trackingId,
         createdAt: order.createdAt,

@@ -24,7 +24,7 @@ export function OrderCardFooter({ order, onViewOrder }) {
       )}
       <div className="order-payment-badge">
         <CreditCard size={15} />
-        <span>{order.paymentMethod === "cash_on_delivery" ? "Cash on Delivery" : "Online Payment"}</span>
+        <span>{order.paymentMethod === "payu" ? "Online Payment" : "Payment method unavailable"}</span>
       </div>
       <button type="button" className="order-view-receipt-action" onClick={() => onViewOrder?.(order)}>
         <FileText size={13} /> View Details

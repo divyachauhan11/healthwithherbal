@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { updateAdminOrderStatus } from "@/lib/admin-api";
 import { publishOrderStatusUpdate } from "@/lib/order-status-sync";
 import { getOrderColumns } from "./order-columns";
@@ -11,6 +11,7 @@ import { getOrderColumns } from "./order-columns";
  */
 export function useOrderTable({ compact, onStatus }) {
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [selectedInvoice, setSelectedInvoice] = useState(null);
   const updateStatus = async (id, status) => {
     try {
       await updateAdminOrderStatus(id, status);
@@ -21,11 +22,18 @@ export function useOrderTable({ compact, onStatus }) {
       window.alert(error.message);
     }
   };
+  const closeOrderDetails = useCallback(() => setSelectedOrder(null), []);
+  const closeInvoice = useCallback(() => setSelectedInvoice(null), []);
 
   // Columns are only rebuilt when `compact` changes; they keep the status
   // handler (and its `onStatus`) from that render, as the table always has.
   const columns = useMemo(
-    () => getOrderColumns({ compact, onView: setSelectedOrder, onStatusChange: updateStatus }),
+    () => getOrderColumns({
+      compact,
+      onView: setSelectedOrder,
+      onInvoice: (order, options = {}) => setSelectedInvoice({ order, ...options }),
+      onStatusChange: updateStatus,
+    }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [compact],
   );
@@ -33,6 +41,8 @@ export function useOrderTable({ compact, onStatus }) {
   return {
     columns,
     selectedOrder,
-    closeOrderDetails: () => setSelectedOrder(null),
+    selectedInvoice,
+    closeOrderDetails,
+    closeInvoice,
   };
 }

@@ -38,7 +38,7 @@ const orderSchema = new mongoose.Schema(
     billingAddress: { type: mongoose.Schema.Types.Mixed, default: null },
     customer: {
       firstName: { type: String, required: true, trim: true },
-      lastName: { type: String, required: true, trim: true },
+      lastName: { type: String, trim: true, default: "" },
       email: {
         type: String,
         required: true,
@@ -69,14 +69,16 @@ const orderSchema = new mongoose.Schema(
     paymentMethod: {
       type: String,
       enum: PAYMENT_METHODS,
-      default: PAYMENT_METHODS[0],
+      default: "payu",
     },
+    paymentMode: { type: String, trim: true, default: "" },
     status: {
       type: String,
       enum: ORDER_STATUSES,
       default: ORDER_STATUSES[0],
       index: true,
     },
+    deliveredAt: { type: Date, default: null },
     trackingId: { type: String, trim: true },
   },
   { timestamps: true, versionKey: false },

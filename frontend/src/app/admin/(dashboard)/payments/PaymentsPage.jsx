@@ -13,18 +13,16 @@ import {
 /**
  * Payments page: summary cards, status-filtered payments table and the payment details dialog.
  */
-export default function PaymentsPage({ rows = [], query = "", setQuery, token, notify, onRefresh }) {
+export default function PaymentsPage({ rows = [], query = "", setQuery }) {
   const {
     statusFilter,
     setStatusFilter,
     selected,
     setSelected,
-    updatingPaymentId,
     counts,
     failedCount,
     filteredRows,
-    updateStatus,
-  } = usePayments({ rows, token, notify, onRefresh });
+  } = usePayments({ rows });
 
   return (
     <>
@@ -42,8 +40,6 @@ export default function PaymentsPage({ rows = [], query = "", setQuery, token, n
         <PaymentsTable
           rows={filteredRows}
           hasPayments={rows.length > 0}
-          updatingPaymentId={updatingPaymentId}
-          onStatusChange={updateStatus}
           onView={setSelected}
         />
       </DashboardPanel>

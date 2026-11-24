@@ -10,7 +10,7 @@ import {
   getItemDetails,
   getKindSingular,
 } from "./delete-confirmation";
-import { useModalDismiss } from "./modal";
+import { useModalDismiss } from "./modal/index.js";
 
 /**
  * Global Delete Confirmation Modal Popup Screen for Admin Portal

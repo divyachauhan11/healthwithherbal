@@ -12,6 +12,31 @@ const { normalizePhone } = require("../utils/string");
 
 const router = express.Router();
 
+function validateAddressInput({ fullName, phone, line1, line2, city, state, postalCode, country, tag } = {}) {
+  const namePattern = /^(?=.*\p{L})[\p{L}\p{M} .'’-]+$/u;
+  const placePattern = /^(?=.*\p{L})[\p{L}\p{M} .'’-]+$/u;
+  const addressPattern = /^(?=.*[\p{L}\p{N}])[\p{L}\p{M}\p{N} .,#/'’-]+$/u;
+  const phonePattern = /^(?:\+?91[ -]?)?[6-9]\d{9}$/;
+  const cleanCountry = String(country || "India").trim();
+  const cleanPostalCode = String(postalCode || "").trim();
+  const postalPattern = cleanCountry === "India"
+    ? /^[1-9]\d{5}$/
+    : /^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$/;
+
+  if (!namePattern.test(String(fullName || "").trim()) || String(fullName).trim().length > 100) return "Enter a valid full name using letters (up to 100 characters).";
+  if (!phonePattern.test(String(phone || "").trim())) return "Enter a valid 10-digit Indian mobile number, optionally with +91.";
+  if (!addressPattern.test(String(line1 || "").trim()) || String(line1).trim().length < 5 || String(line1).trim().length > 200) return "Enter a valid street address using letters or numbers (5–200 characters).";
+  if (line2 && (!addressPattern.test(String(line2).trim()) || String(line2).trim().length > 200)) return "Enter a valid address line 2 using letters or numbers (up to 200 characters).";
+  if (!placePattern.test(String(city || "").trim()) || String(city).trim().length > 80) return "Enter a valid city using letters (up to 80 characters).";
+  if (state && (!placePattern.test(String(state).trim()) || String(state).trim().length > 80)) return "Enter a valid state using letters (up to 80 characters).";
+  if (!postalPattern.test(cleanPostalCode)) return cleanCountry === "India"
+    ? "Enter a valid 6-digit Indian PIN code."
+    : "Enter a valid postal code for the selected country.";
+  if (!["India", "United States", "United Kingdom", "Canada", "Australia", "United Arab Emirates"].includes(cleanCountry)) return "Select a valid country.";
+  if (tag && !["Home", "Work", "Other"].includes(String(tag).trim())) return "Select a valid address type.";
+  return "";
+}
+
 async function findWishlistProduct(rawId) {
   const value = String(rawId ?? "").trim();
   if (!value) return null;
@@ -228,6 +253,8 @@ router.post("/addresses", async (req, res) => {
         error: "Full name, address line 1, city, and postal code are required.",
       });
     }
+    const validationError = validateAddressInput(req.body);
+    if (validationError) return res.status(400).json({ error: validationError });
 
     const cleanUserPhone = normalizePhone(userPhone || phone);
     const cleanUserEmail = (userEmail || "").trim().toLowerCase();
@@ -301,6 +328,8 @@ router.put(
         error: "Full name, address line 1, city, and postal code are required.",
       });
     }
+    const validationError = validateAddressInput(req.body);
+    if (validationError) return res.status(400).json({ error: validationError });
 
     const cleanUserPhone = normalizePhone(userPhone || phone);
     const cleanUserEmail = String(userEmail || "").trim().toLowerCase();

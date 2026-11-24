@@ -62,15 +62,6 @@ export function buildCategorySchema({ isEditing, parentCategories }) {
           },
         ],
       },
-      {
-        name: "description",
-        label: "Description (optional)",
-        type: "textarea",
-        rows: 3,
-        span: "wide",
-        placeholder:
-          "Short description of this category for customer navigation and health guidelines...",
-      },
       // {
       //   name: "images",
       //   label: "Category Icon or Cover Image",

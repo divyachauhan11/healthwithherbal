@@ -17,9 +17,9 @@ import { couponDiscountFor, couponSavingsLabel, toCouponOffers } from "./cart-ut
  *   applyCoupon: (code?: string) => Promise<void>, removeCoupon: () => void,
  * }}
  */
-export function useCartCoupons({ initialCoupons, subtotal }) {
+export function useCartCoupons({ initialCoupons, subtotal, initialCoupon = null, onCouponChange }) {
   const [discountInput, setDiscountInput] = useState("");
-  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [appliedCoupon, setAppliedCoupon] = useState(initialCoupon);
   const [discountMsg, setDiscountMsg] = useState({ type: "", text: "" });
   const [validatingCoupon, setValidatingCoupon] = useState(false);
   const [backendCoupons, setBackendCoupons] = useState(initialCoupons);
@@ -70,6 +70,7 @@ export function useCartCoupons({ initialCoupons, subtotal }) {
       }
 
       setAppliedCoupon(dbCoupon);
+      onCouponChange?.(dbCoupon);
       setDiscountInput(dbCoupon.code);
       setDiscountMsg({
         type: "success",
@@ -87,6 +88,7 @@ export function useCartCoupons({ initialCoupons, subtotal }) {
 
   const removeCoupon = () => {
     setAppliedCoupon(null);
+    onCouponChange?.(null);
     setDiscountInput("");
     setDiscountMsg({ type: "", text: "" });
   };

@@ -19,16 +19,19 @@ function registerAdminOrderRoutes({
     asyncHandler(async (_req, res) => {
       const items = await Order.find().sort({ createdAt: -1 }).limit(500).lean();
       const payments = await Payment.find({ orderId: { $in: items.map((order) => order._id) } })
-        .select("orderId status gateway gatewayTxnId")
+        .select("orderId status gateway gatewayTxnId paymentMode")
         .lean();
       const paymentByOrder = new Map(payments.map((payment) => [String(payment.orderId), payment]));
       res.json({
-        items: items.map((order) => ({
-          ...order,
-          paymentStatus: paymentByOrder.get(String(order._id))?.status || "pending",
-          paymentGateway: paymentByOrder.get(String(order._id))?.gateway || "",
-          gatewayTxnId: paymentByOrder.get(String(order._id))?.gatewayTxnId || "",
-        })),
+        items: items
+          .map((order) => ({
+            ...order,
+            paymentStatus: paymentByOrder.get(String(order._id))?.status || "pending",
+            paymentGateway: paymentByOrder.get(String(order._id))?.gateway || "",
+            gatewayTxnId: paymentByOrder.get(String(order._id))?.gatewayTxnId || "",
+            paymentMode: order.paymentMode || paymentByOrder.get(String(order._id))?.paymentMode || "",
+          }))
+          .filter((order) => ["paid", "refunded"].includes(order.paymentStatus)),
       });
     }),
   );
@@ -77,6 +80,9 @@ function registerAdminOrderRoutes({
       }
 
       existingOrder.status = newStatus;
+      if (newStatus === ORDER_STATUSES[3] && oldStatus !== ORDER_STATUSES[3]) {
+        existingOrder.deliveredAt = new Date();
+      }
       await existingOrder.save();
       res.json({ item: existingOrder });
     }),

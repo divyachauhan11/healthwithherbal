@@ -8,6 +8,7 @@ export { InvoiceItemsTable } from "./InvoiceItemsTable";
 export { InvoiceLoadingState } from "./InvoiceLoadingState";
 export { InvoiceNotFoundState } from "./InvoiceNotFoundState";
 export { InvoiceOrderDetails } from "./InvoiceOrderDetails";
+export { OrderInvoicePage } from "./OrderInvoicePage";
 export { InvoiceTaxNote } from "./InvoiceTaxNote";
 export { InvoiceToolbar } from "./InvoiceToolbar";
 export { InvoiceTotals } from "./InvoiceTotals";

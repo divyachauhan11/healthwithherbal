@@ -26,15 +26,6 @@ export function buildBrandSchema({ isEditing }) {
         placeholder: "brand-slug",
       },
       {
-        name: "description",
-        label: "Brand description",
-        type: "textarea",
-        rows: 3,
-        span: "wide",
-        placeholder:
-          "Brief history, quality standards, or product focus of this brand...",
-      },
-      {
         name: "images",
         label: "Brand logo & banners (Multiple uploads supported)",
         type: "images",

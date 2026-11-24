@@ -1,4 +1,5 @@
 import { currency } from "../../global/admin-utils";
+import { formatPaymentMode } from "@/lib/payment-mode";
 
 /**
  * Customer name for the order details view ("Customer" when unnamed).
@@ -35,12 +36,12 @@ export const formatOrderAddress = (value) => [
 ].filter(Boolean).join(", ") || "No address provided";
 
 /**
- * Readable payment method ("cash_on_delivery" becomes "cash on delivery").
+ * Readable payment method for an order.
  * @param {Object} order
  * @returns {string}
  */
 export const formatPaymentMethod = (order) =>
-  String(order.paymentMethod || "Cash on delivery").replaceAll("_", " ");
+  formatPaymentMode(order.paymentMode, order.paymentMethod);
 
 /**
  * Payment status label; cash orders without a status are "Due on delivery".
@@ -48,7 +49,7 @@ export const formatPaymentMethod = (order) =>
  * @returns {string}
  */
 export const getPaymentStatusLabel = (order) =>
-  order.paymentStatus || (order.paymentMethod === "cash_on_delivery" ? "Due on delivery" : "—");
+  order.paymentStatus || "—";
 
 /**
  * Line total of an order item: the stored total, else unit price × quantity.

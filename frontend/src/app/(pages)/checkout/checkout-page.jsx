@@ -12,12 +12,10 @@ import {
 } from "@/components/pages/checkout";
 
 /**
- * Checkout page: delivery address step, then payment (cash on delivery or
- * PayU), beside the order summary. State lives in {@link useCheckout}.
+ * Checkout page: delivery address step, then PayU payment beside the order summary.
  * @param {object} props
  * @param {Array<string|number>} props.cart Cart product IDs, one entry per unit.
  * @param {number} [props.total] Storefront cart total (unused; totals are computed here).
- * @param {(order: object) => void} props.onComplete Called with the placed cash-on-delivery order.
  * @param {object[]} [props.products] Store products.
  * @param {object[]} [props.coupons] Store coupons offered as chips.
  * @param {object|null} [props.currentUser] Signed-in customer.
@@ -27,11 +25,12 @@ import {
  */
 export function CheckoutPage({
   cart,
-  onComplete,
   products = [],
   coupons = [],
   currentUser = null,
   shippingOption = { method: "standard", name: "Standard Shipping", price: 0 },
+  initialCoupon = null,
+  onCouponChange,
   navigate,
   openContent,
 }) {
@@ -49,7 +48,7 @@ export function CheckoutPage({
     submitDisabled,
     submitStep,
     shippingOption: deliveryShippingOption,
-  } = useCheckout({ cart, products, currentUser, shippingOption, onComplete });
+  } = useCheckout({ cart, products, currentUser, shippingOption, initialCoupon, onCouponChange });
 
   return (
     <div className="checkout-flow-page">
@@ -76,11 +75,9 @@ export function CheckoutPage({
           <form id={CHECKOUT_FORM_ID} onSubmit={placeOrder}>
             {step === "payment" && (
               <CheckoutPaymentStep
-                paymentMethod={payment.method}
                 payuAvailable={payment.payuAvailable}
                 submitting={submitting}
                 onBack={backToAddress}
-                onSelectCashOnDelivery={payment.selectCashOnDelivery}
                 onPayWithPayu={payment.payWithPayu}
               />
             )}
@@ -97,7 +94,6 @@ export function CheckoutPage({
           error={error}
           onOpenContent={openContent}
           step={step}
-          paymentMethod={payment.method}
           submitting={submitting}
           submitDisabled={submitDisabled}
           onSubmitStep={submitStep}

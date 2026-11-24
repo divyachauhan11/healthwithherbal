@@ -98,11 +98,34 @@ export function getShopHeading(view) {
 }
 
 /**
+ * Resolve a parent category view to its own name and child category names.
+ * Products store their category as a name, so this keeps parent views aligned
+ * with the category hierarchy returned by the store API.
+ * @param {string} [view]
+ * @param {Array<object>} navigationCategories
+ * @returns {string[]|null} Category names to include, or null for a regular view.
+ */
+export function getCategoryViewNames(view, navigationCategories = []) {
+  const parent = navigationCategories.find(
+    (category) => category.isParent && category.name?.toLowerCase() === view?.toLowerCase(),
+  );
+  if (!parent) return null;
+  const parentId = String(parent._id);
+  return [
+    parent.name,
+    ...navigationCategories
+      .filter((category) => String(category.parentId || "") === parentId)
+      .map((category) => category.name),
+  ].filter(Boolean);
+}
+
+/**
  * Products matching the catalogue view, the selected facet, the checked
  * category/concern/brand filters and the search term.
  * @param {Array<object>} products
  * @param {object} filters
  * @param {string} [filters.view]
+ * @param {string[]|null} [filters.categoryViewNames]
  * @param {string} filters.selectedFacet
  * @param {string[]} filters.selectedCategories
  * @param {string[]} filters.selectedConcerns
@@ -112,7 +135,7 @@ export function getShopHeading(view) {
  */
 export function filterShopProducts(
   products,
-  { view, selectedFacet, selectedCategories, selectedConcerns, selectedBrands, term },
+  { view, categoryViewNames, selectedFacet, selectedCategories, selectedConcerns, selectedBrands, term },
 ) {
   return products
     .filter((product) => {
@@ -128,6 +151,10 @@ export function filterShopProducts(
       }
       if (view && view !== "All Products" && view !== "Brands" && view !== "Shop by Concern") {
         const vLower = view.toLowerCase();
+        if (categoryViewNames?.length) {
+          const categoryNames = new Set(categoryViewNames.map((name) => name.toLowerCase()));
+          return categoryNames.has(product.category?.toLowerCase() || "");
+        }
         return (
           product.category?.toLowerCase() === vLower ||
           product.brand?.toLowerCase() === vLower

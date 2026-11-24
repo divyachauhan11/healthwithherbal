@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { Header, Footer } from "../components/pages/layout";
 import { AuthModal, CartDrawer } from "../components/pages/modals";
 import {
@@ -26,6 +27,7 @@ import {
  * cart is restored before it is synced.
  */
 export default function App() {
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
   const { toast, notify } = useToast();
   const dialogs = useStorefrontDialogs();
   const session = useCustomerSession({ notify });
@@ -83,6 +85,8 @@ export default function App() {
       <StorefrontPages
         navigation={navigation}
         storeData={storeData}
+        appliedCoupon={appliedCoupon}
+        onCouponChange={setAppliedCoupon}
         cart={cart}
         total={total}
         shippingOption={shippingOption}
@@ -115,6 +119,8 @@ export default function App() {
           cart={cart}
           products={products}
           coupons={coupons}
+          initialCoupon={appliedCoupon}
+          onCouponChange={setAppliedCoupon}
           currentUser={currentUser}
           shippingOption={shippingOption}
           onSelectShipping={setShippingOption}

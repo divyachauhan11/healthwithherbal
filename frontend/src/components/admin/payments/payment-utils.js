@@ -1,14 +1,5 @@
 import { PAYMENT_STATUSES } from "@/constants/statuses";
 
-/** Payment status choices shown in the payments table, in display order. */
-export const PAYMENT_STATUS_OPTIONS = Object.freeze([
-  [PAYMENT_STATUSES[0], "Pending"],
-  [PAYMENT_STATUSES[1], "Authorized"],
-  [PAYMENT_STATUSES[2], "Paid"],
-  [PAYMENT_STATUSES[3], "Failed"],
-  [PAYMENT_STATUSES[4], "Refunded"],
-]);
-
 /**
  * Customer name for payment and order records: first + last name, then `name`, then "Customer".
  * @param {object} [customer]
@@ -69,19 +60,3 @@ export const countPayments = (rows) => ({
   refunded: countPaymentsWithStatus(rows, PAYMENT_STATUSES[4]),
 });
 
-/**
- * Update body that changes a payment's status while keeping its other recorded fields.
- * A payment marked paid keeps its `paidAt` or is stamped with the current time.
- * @param {object} payment
- * @param {string} status
- * @returns {object}
- */
-export const buildPaymentStatusUpdate = (payment, status) => ({
-  method: payment.method || "unknown",
-  gateway: payment.gateway || "",
-  gatewayTxnId: payment.gatewayTxnId || "",
-  amount: Number(payment.amount) || 0,
-  currency: payment.currency || "INR",
-  status,
-  paidAt: status === PAYMENT_STATUSES[2] ? payment.paidAt || new Date().toISOString() : payment.paidAt || null,
-});

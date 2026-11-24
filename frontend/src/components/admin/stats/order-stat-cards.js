@@ -6,28 +6,40 @@ import { currency } from "../global/admin-utils";
  * @param {{stats: Object, onNavigate?: (page: string) => void}} context
  * @returns {Array<Object>} StatCard props.
  */
-export function getOrderStatCards({ stats, onNavigate }) {
+export function getOrderStatCards({ rows = [], allRows = [], onNavigate }) {
+  // OrderTable displays only paid/refunded orders. Build every order card from
+  // that same unfiltered page dataset so search and pagination do not change totals.
+  const visibleOrders = allRows.length ? allRows : rows;
+  const orderCount = visibleOrders.length;
+  const pendingOrders = visibleOrders.filter((order) =>
+    ["placed", "processing"].includes(order.status),
+  ).length;
+  const customerCount = new Set(
+    visibleOrders.map((order) => order.customer?.email?.trim().toLowerCase()).filter(Boolean),
+  ).size;
+  const revenue = visibleOrders.reduce((total, order) => total + Number(order.total || 0), 0);
+
   return [
     {
       id: "orders_all",
       label: "Total orders",
-      value: stats.orderCount ?? 0,
-      badge: "All time",
-      sub: "Across all channels",
+      value: orderCount,
+      badge: "Paid / refunded",
+      sub: "Orders shown below",
       tone: "forest",
       icon: Truck,
     },
     {
       id: "orders_pending",
       label: "Needs attention",
-      value: stats.pendingOrders ?? 0,
+      value: pendingOrders,
       badge:
-        (stats.pendingOrders ?? 0) > 0
-          ? `${stats.pendingOrders} pending`
+        pendingOrders > 0
+          ? `${pendingOrders} pending`
           : "All clear",
-      pulseAlert: (stats.pendingOrders ?? 0) > 0,
+      pulseAlert: pendingOrders > 0,
       sub:
-        (stats.pendingOrders ?? 0) > 0
+        pendingOrders > 0
           ? "Awaiting fulfillment"
           : "All orders fulfilled",
       tone: "amber",
@@ -36,9 +48,9 @@ export function getOrderStatCards({ stats, onNavigate }) {
     {
       id: "orders_customers",
       label: "Customers",
-      value: stats.customerCount ?? 0,
-      badge: "Registered",
-      sub: "Active customer base",
+      value: customerCount,
+      badge: "Paid / refunded",
+      sub: "Customers with shown orders",
       tone: "blue",
       icon: Package,
       onClick: onNavigate ? () => onNavigate("Customers") : undefined,
@@ -47,9 +59,9 @@ export function getOrderStatCards({ stats, onNavigate }) {
     {
       id: "orders_revenue",
       label: "Revenue",
-      value: currency(stats.revenue),
-      badge: "Gross sales",
-      sub: "All verified orders",
+      value: currency(revenue),
+      badge: "Paid / refunded",
+      sub: "Sales from shown orders",
       tone: "gold",
       icon: TrendingUp,
     },

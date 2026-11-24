@@ -7,7 +7,7 @@ import {
   DataTableSkeletonRows,
   resolveRowKey,
   useDataTable,
-} from "./datatable";
+} from "./datatable/index.js";
 
 /**
  * Global Reusable DataTable Component

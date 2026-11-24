@@ -44,6 +44,8 @@ export function CartDrawer({
   currentUser,
   shippingOption = { method: "standard", name: "Standard Shipping", price: 0 },
   onSelectShipping = () => {},
+  initialCoupon = null,
+  onCouponChange,
 }) {
   const {
     activeModal,
@@ -62,7 +64,7 @@ export function CartDrawer({
     shipping,
   } = useCartDrawer({
     cart, products, coupons, currentUser, shippingOption,
-    onSelectShipping, onAdd, changeQuantity, notify,
+    onSelectShipping, onAdd, changeQuantity, notify, initialCoupon, onCouponChange,
   });
 
   return (

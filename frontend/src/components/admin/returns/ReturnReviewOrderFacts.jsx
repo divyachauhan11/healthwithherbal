@@ -14,8 +14,8 @@ export function ReturnReviewOrderFacts({ request, order }) {
       <article><span>Placed</span><strong>{dateLabel(order.createdAt)}</strong></article>
       <article><span>Customer</span><strong>{orderCustomer}</strong><small>{order.customer?.email || order.guestEmail || request.customer?.email || "—"}</small></article>
       <article><span>Phone</span><strong>{order.shippingAddress?.phone || order.customer?.phone || "—"}</strong></article>
-      <article><span>Payment method</span><strong>{String(order.paymentMethod || "Cash on delivery").replaceAll("_", " ")}</strong></article>
-      <article><span>Payment status</span><strong>{order.paymentStatus || (order.paymentMethod === "cash_on_delivery" ? "Due on delivery" : "See payment records")}</strong></article>
+      <article><span>Payment method</span><strong>{order.paymentMethod === "payu" ? "PayU" : "—"}</strong></article>
+      <article><span>Payment status</span><strong>{order.paymentStatus || "See payment records"}</strong></article>
       <article><span>Coupon applied</span><strong>{order.couponCode || "No coupon"}</strong></article>
       <article><span>Tracking ID</span><strong>{order.trackingId || "Not assigned"}</strong></article>
     </div>

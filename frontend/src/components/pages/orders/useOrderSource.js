@@ -30,7 +30,7 @@ export function useOrderSource({ order, detailMode }) {
     const identifier = params.get("order");
     const result = params.get("payment");
     if (!identifier || !["success", "failed", "pending"].includes(result)) return;
-    setPaymentResult("pending");
+    setPaymentResult(result === "failed" ? "failed" : "pending");
     let active = true;
     fetchOrderDetails(identifier)
       .then((fresh) => {
@@ -54,7 +54,18 @@ export function useOrderSource({ order, detailMode }) {
         } catch {}
       })
       .catch((error) => {
-        if (active) console.error("Could not load the PayU order result:", error);
+        if (!active) return;
+        console.error("Could not load the PayU order result:", error);
+        if (result === "failed") {
+          try {
+            const saved = getLastOrder();
+            if (saved?.orderNumber === identifier) {
+              const failedAttempt = { ...saved, status: "cancelled", paymentStatus: "failed" };
+              setCachedOrder(failedAttempt);
+              saveLastOrder(failedAttempt);
+            }
+          } catch {}
+        }
       });
     return () => {
       active = false;

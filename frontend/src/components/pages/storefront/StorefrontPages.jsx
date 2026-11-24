@@ -8,7 +8,7 @@ import { ContentPage } from "@/app/(pages)/content/content-page";
 import { CheckoutPage } from "@/app/(pages)/checkout/checkout-page";
 import { AccountPage } from "@/app/(pages)/account/account-page";
 import { OrderPlacedPage } from "@/app/(pages)/order-confirmation/order-placed-page";
-import { OrderInvoicePage } from "@/app/(pages)/order-confirmation/order-invoice-page";
+import { OrderInvoicePage } from "@/components/pages/orders";
 
 /**
  * Renders the page component for the active storefront page. Each page keeps
@@ -31,6 +31,8 @@ import { OrderInvoicePage } from "@/app/(pages)/order-confirmation/order-invoice
 export function StorefrontPages({
   navigation,
   storeData,
+  appliedCoupon,
+  onCouponChange,
   cart,
   total,
   shippingOption,
@@ -93,6 +95,7 @@ export function StorefrontPages({
           openCatalog={openCatalog}
           products={products}
           categories={categories}
+          navigationCategories={navigationCategories}
           brands={brands}
         />
       )}
@@ -135,7 +138,8 @@ export function StorefrontPages({
           coupons={coupons}
           currentUser={currentUser}
           shippingOption={shippingOption}
-          onComplete={orders.completeOrder}
+          initialCoupon={appliedCoupon}
+          onCouponChange={onCouponChange}
         />
       )}
       {page === "order-placed" && (

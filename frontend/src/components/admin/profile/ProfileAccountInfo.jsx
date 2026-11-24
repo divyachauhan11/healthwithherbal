@@ -1,4 +1,4 @@
-import { CalendarDays, Check } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import { ProfileInfoRow } from "./ProfileInfoRow";
 import { formatMemberSince } from "./profile-utils";
 
@@ -20,9 +20,6 @@ export function ProfileAccountInfo({ profile, roleLabel }) {
             ? "Full admin portal access"
             : (profile.pageAccess || []).join(", ") || "No pages assigned"}
         </p>
-      </div>
-      <div className="admin-profile-session">
-        <Check size={15} /> Signed in with a secure admin session
       </div>
     </aside>
   );

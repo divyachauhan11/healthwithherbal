@@ -84,9 +84,7 @@ export function OrderPlacedPage({
             address={displayOrder.shippingAddress || displayOrder.customer || {}}
           />
           <OrderPaymentMethodCard
-            paymentMethod={displayOrder.paymentMethod}
             paymentStatus={displayOrder.paymentStatus}
-            total={displayOrder.total}
           />
           {displayOrder.trackingId && (
             <OrderTrackingCard trackingId={displayOrder.trackingId} />

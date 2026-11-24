@@ -15,11 +15,5 @@ export { OrderStatusSelect } from "./OrderStatusSelect";
 export { OrderSummaryTile } from "./OrderSummaryTile";
 export { OrderTable } from "./OrderTable";
 export { getOrderColumns } from "./order-columns";
-export {
-  buildOrderInvoiceHtml,
-  downloadOrderInvoice,
-  escapeInvoiceHtml,
-  printOrderInvoice,
-} from "./order-invoice";
 export { useCloseOnEscape } from "./useCloseOnEscape";
 export { useOrderTable } from "./useOrderTable";

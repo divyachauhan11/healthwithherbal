@@ -14,9 +14,9 @@ import { couponDiscountFor } from "@/components/pages/cart/cart-utils";
  *   applyCoupon: (code?: string) => Promise<void>, removeCoupon: () => void, focusInput: () => void,
  * }}
  */
-export function useCheckoutCoupon({ subtotal }) {
+export function useCheckoutCoupon({ subtotal, initialCoupon = null, onCouponChange }) {
   const [couponCodeInput, setCouponCodeInput] = useState("");
-  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [appliedCoupon, setAppliedCoupon] = useState(initialCoupon);
   const [couponError, setCouponError] = useState("");
   const [couponSuccess, setCouponSuccess] = useState("");
   const couponInputRef = useRef(null);
@@ -41,6 +41,7 @@ export function useCheckoutCoupon({ subtotal }) {
         return;
       }
       setAppliedCoupon(coupon);
+      onCouponChange?.(coupon);
       setCouponSuccess(`Coupon ${coupon.code} applied!`);
       setCouponCodeInput("");
     } catch (err) {
@@ -50,6 +51,7 @@ export function useCheckoutCoupon({ subtotal }) {
 
   const removeCoupon = () => {
     setAppliedCoupon(null);
+    onCouponChange?.(null);
     setCouponSuccess("");
     setCouponError("");
   };

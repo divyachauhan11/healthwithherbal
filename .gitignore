@@ -1,0 +1,17 @@
+# Dependencies and environment
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Build outputs
+.next/
+out/
+build/
+dist/
+
+# Documentation & Audit files
+CODEBASE_GUIDE.md
+frontend/FRONTEND_AUDIT.md
+frontend/AGENTS.md
+backend/REFACTOR_AUDIT.md
