@@ -63,6 +63,7 @@ const orderSchema = new mongoose.Schema(
     shippingFee: { type: Number, min: 0, default: 0 },
     shippingMethod: { type: String, enum: ["standard", "express", "international_express"], default: "standard" },
     couponCode: { type: String, uppercase: true, trim: true },
+    orderNote: { type: String, trim: true, default: "" },
     discount: { type: Number, min: 0, default: 0 },
     total: { type: Number, required: true, min: 0 },
     currency: { type: String, default: "INR", immutable: true },

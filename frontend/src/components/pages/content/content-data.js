@@ -342,7 +342,7 @@ export const STORY_HEADINGS = {
 };
 
 /** Customer-care email used by the contact page and its mailto fallback. */
-export const CONTACT_EMAIL = "healthwithherbalindia@gmail.com";
+export const CONTACT_EMAIL = "healthwithherbal.sales@gmail.com";
 
 /** Business card shown on the Contact Us page. */
 export const CONTACT_BUSINESS = {
@@ -350,11 +350,33 @@ export const CONTACT_BUSINESS = {
   eyebrow: "Customer care",
   name: "HEALTHWITHHERBAL INDIA",
   methods: [
-    { kind: "email", href: `mailto:${CONTACT_EMAIL}`, label: "Email", value: CONTACT_EMAIL },
-    { kind: "phone", href: "tel:+919811652642", label: "Phone", value: "+91-9811652642" },
-    { kind: "phone", href: "tel:+919891098027", label: "Phone", value: "+91-9891098027" },
+    {
+      kind: "email",
+      href: `mailto:${CONTACT_EMAIL}`,
+      label: "Email",
+      value: CONTACT_EMAIL,
+    },
+    {
+      kind: "phone",
+      href: "tel:+919811652642",
+      label: "Phone",
+      value: "+91-9811652642",
+    },
+    // {
+    //   kind: "phone",
+    //   href: "tel:+919891098027",
+    //   label: "Phone",
+    //   value: "+91-9891098027",
+    // },
   ],
-  address: { label: "Address", lines: ["New Delhi, India", "110091"] },
+  address: {
+    label: "Address",
+    lines: [
+      "A-83, Shop No.4, Street No.15",
+      "Madhur Vihar, Patparganj",
+      "Delhi, 110091",
+    ],
+  },
 };
 
 /** Options of the contact form "How can we help?" select. */

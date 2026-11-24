@@ -9,8 +9,16 @@ import { RETURN_EXCHANGE_TYPES } from "@/constants/statuses";
  * @returns {boolean}
  */
 export const returnRequestMatchesItem = (request, item, itemIndex) => {
-  if (Number.isInteger(request.itemIndex)) return request.itemIndex === itemIndex;
-  return String(request.item?.title || "").trim().toLowerCase() === String(item.title || "").trim().toLowerCase();
+  if (Number.isInteger(request.itemIndex))
+    return request.itemIndex === itemIndex;
+  return (
+    String(request.item?.title || "")
+      .trim()
+      .toLowerCase() ===
+    String(item.title || "")
+      .trim()
+      .toLowerCase()
+  );
 };
 
 /**
@@ -18,7 +26,8 @@ export const returnRequestMatchesItem = (request, item, itemIndex) => {
  * @param {object} [item] Order line.
  * @returns {string|undefined}
  */
-export const orderItemImage = (item) => item?.image || item?.product?.image || item?.product?.images?.[0];
+export const orderItemImage = (item) =>
+  item?.image || item?.product?.image || item?.product?.images?.[0];
 
 /**
  * Order date and time on account order cards.
@@ -39,7 +48,8 @@ export const formatOrderCardDate = (value) =>
  * @param {string} value
  * @returns {string}
  */
-export const capitalize = (value) => value.charAt(0).toUpperCase() + value.slice(1);
+export const capitalize = (value) =>
+  value.charAt(0).toUpperCase() + value.slice(1);
 
 /**
  * Contact shown in the account sidebar: "+91 " and the phone's last 10
@@ -112,10 +122,17 @@ export const newAddressDefaults = (currentUser, isFirstAddress) => ({
  * @param {string[]} request.photoUrls Uploaded photo URLs.
  * @returns {string}
  */
-export const buildReturnRequestMailto = ({ type, orderNumber, itemTitle, quantity, reason, photoUrls }) => {
+export const buildReturnRequestMailto = ({
+  type,
+  orderNumber,
+  itemTitle,
+  quantity,
+  reason,
+  photoUrls,
+}) => {
   const subject = `${type === RETURN_EXCHANGE_TYPES[0] ? "Return" : "Exchange"} request for order ${orderNumber}`;
   const body = `Hello,\n\nI would like to request a ${type}.\nOrder: ${orderNumber}\nItem: ${itemTitle}\nQuantity: ${quantity}\nReason: ${reason || "Not provided"}\n${photoUrls.length ? `Photo links:\n${photoUrls.join("\n")}\n` : ""}\nPlease let me know the next steps.`;
-  return `mailto:healthwithherbalindia@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return `mailto:healthwithherbal.sales@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 };
 
 /**
@@ -126,6 +143,14 @@ export const buildReturnRequestMailto = ({ type, orderNumber, itemTitle, quantit
  * @returns {object[]}
  */
 export const addReturnRequestToOrders = (orders, orderNumber, request) =>
-  orders.map((order) => order.orderNumber === orderNumber
-    ? { ...order, returnExchangeRequests: [...(order.returnExchangeRequests || []), request] }
-    : order);
+  orders.map((order) =>
+    order.orderNumber === orderNumber
+      ? {
+          ...order,
+          returnExchangeRequests: [
+            ...(order.returnExchangeRequests || []),
+            request,
+          ],
+        }
+      : order,
+  );

@@ -26,6 +26,7 @@ export function CheckoutOrderSummary({
   itemCount,
   lineItems,
   coupons,
+  orderNote,
   coupon,
   totals,
   shippingLabel,
@@ -56,6 +57,13 @@ export function CheckoutOrderSummary({
       </div>
 
       <CheckoutCouponCard coupons={coupons} coupon={coupon} />
+
+      {orderNote?.trim() && (
+        <div className="checkout-order-note">
+          <strong>Order note</strong>
+          <p>{orderNote}</p>
+        </div>
+      )}
 
       <CheckoutPriceDetails
         itemCount={itemCount}

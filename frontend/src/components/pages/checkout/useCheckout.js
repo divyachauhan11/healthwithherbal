@@ -60,7 +60,7 @@ function submitPayuForm(payment) {
  *   placeOrder: (event: Event) => Promise<void>, submitDisabled: boolean, submitStep: () => void,
  * }}
  */
-export function useCheckout({ cart, products, currentUser, shippingOption, initialCoupon, onCouponChange }) {
+export function useCheckout({ cart, products, currentUser, shippingOption, initialCoupon, onCouponChange, orderNote = "" }) {
   const [checkoutStep, setCheckoutStep] = useState("address");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -137,6 +137,7 @@ export function useCheckout({ cart, products, currentUser, shippingOption, initi
         lineItems,
         appliedCoupon,
         shippingOption: deliveryShippingOption,
+        orderNote,
       });
       const checkout = await createPayuCheckout(orderPayload);
       try {

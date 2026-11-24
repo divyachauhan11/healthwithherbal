@@ -46,6 +46,8 @@ export function CartDrawer({
   onSelectShipping = () => {},
   initialCoupon = null,
   onCouponChange,
+  initialNote = "",
+  onOrderNoteChange,
 }) {
   const {
     activeModal,
@@ -65,6 +67,7 @@ export function CartDrawer({
   } = useCartDrawer({
     cart, products, coupons, currentUser, shippingOption,
     onSelectShipping, onAdd, changeQuantity, notify, initialCoupon, onCouponChange,
+    initialNote, onOrderNoteChange,
   });
 
   return (

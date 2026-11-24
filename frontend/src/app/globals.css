@@ -8147,6 +8147,9 @@ details summary { list-style: none; display: flex; justify-content: space-betwee
 .invoice-totals dt, .invoice-totals dd { margin: 0; }
 .invoice-grand-total { margin-top: 5px; padding-top: 13px !important; border-top: 1px solid #888; font-size: 18px !important; font-weight: 700; }
 .invoice-order-note { margin-top: 26px; padding: 12px; background: #f8f8f8; font-size: 13px; }
+.checkout-order-note { margin: 12px 0; padding: 12px 14px; border: 1px solid #e8dfd2; border-radius: 10px; background: #fffaf3; color: #4c3525; font-size: 13px; }
+.checkout-order-note strong { display: block; margin-bottom: 5px; }
+.checkout-order-note p { margin: 0; overflow-wrap: anywhere; line-height: 1.5; }
 .invoice-footer { display: flex; min-height: 70px; flex-direction: column; align-items: center; justify-content: center; gap: 5px; margin-top: 46px; padding: 24px; background: #201108; color: #fff; text-align: center; font-size: 13px; }
 .invoice-footer span { color: #666; font-size: 11px; }
 .invoice-state { display: flex; min-height: 55vh; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }

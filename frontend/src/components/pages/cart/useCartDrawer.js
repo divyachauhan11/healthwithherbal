@@ -43,10 +43,12 @@ export function useCartDrawer({
   notify,
   initialCoupon,
   onCouponChange,
+  initialNote = "",
+  onOrderNoteChange,
 }) {
   // Active sub-modal: null | "share" | "note" | "shipping" | "discount"
   const [activeModal, setActiveModal] = useState(null);
-  const [orderNote, setOrderNote] = useState("");
+  const [orderNote, setOrderNote] = useState(initialNote);
   const [noteSavedFeedback, setNoteSavedFeedback] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState(false);
   const [showBreakdown, setShowBreakdown] = useState(false);
@@ -135,7 +137,15 @@ export function useCartDrawer({
     totals: { rawMrpTotal, itemSavings, couponDiscount, shippingCost, toPay, totalSaved },
     showBreakdown,
     toggleBreakdown: () => setShowBreakdown((prev) => !prev),
-    note: { value: orderNote, setValue: setOrderNote, saved: noteSavedFeedback, save: saveNote },
+    note: {
+      value: orderNote,
+      setValue: (value) => {
+        setOrderNote(value);
+        onOrderNoteChange?.(value);
+      },
+      saved: noteSavedFeedback,
+      save: saveNote,
+    },
     share: { url: shareCartUrl, copied: copyFeedback, copy: copyShareLink },
     discount,
     shipping,

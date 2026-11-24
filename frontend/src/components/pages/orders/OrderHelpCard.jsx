@@ -12,7 +12,7 @@ export function OrderHelpCard({ orderNumber }) {
       <div>
         <strong>Questions or changes?</strong>
         <p>
-          Email us at <em>care@healthwithherbal.com</em> with your order
+          Email us at <em>healthwithherbal.sales@gmail.com</em> with your order
           reference <strong>{orderNumber}</strong>.
         </p>
       </div>

@@ -11,8 +11,13 @@ export function ReturnExchangeSuccess({ customerEmail, onDone }) {
     <div className="return-exchange-send-success" role="status">
       <CheckCircle2 size={34} />
       <h3>Request sent to our care team</h3>
-      <p>We emailed healthwithherbalindia@gmail.com{customerEmail ? ` and copied ${customerEmail}` : ""}.</p>
-      <button type="button" className="app-button" onClick={onDone}>Done</button>
+      <p>
+        We emailed healthwithherbal.sales@gmail.com
+        {customerEmail ? ` and copied ${customerEmail}` : ""}.
+      </p>
+      <button type="button" className="app-button" onClick={onDone}>
+        Done
+      </button>
     </div>
   );
 }

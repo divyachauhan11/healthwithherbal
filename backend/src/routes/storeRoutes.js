@@ -346,20 +346,23 @@ router.get(
 router.post(
   "/cart/sync",
   asyncHandler(async (req, res) => {
+    const body = req.body || {};
     const {
       sessionId,
       items = [],
       orderNote = "",
       couponCode = "",
-    } = req.body || {};
+    } = body;
     if (!sessionId) {
       return res
         .status(400)
         .json({ error: "sessionId is required to sync cart." });
     }
 
+    const hasOrderNote = Object.prototype.hasOwnProperty.call(body, "orderNote");
+    const hasCouponCode = Object.prototype.hasOwnProperty.call(body, "couponCode");
     let couponDoc = null;
-    if (couponCode) {
+    if (hasCouponCode && couponCode) {
       couponDoc = await Coupon.findOne({
         code: couponCode.toUpperCase(),
         isActive: true,
@@ -372,12 +375,12 @@ router.post(
     if (!cart) {
       cart = await Cart.create({
         sessionId,
-        orderNote,
-        couponId: couponDoc ? couponDoc._id : null,
+        orderNote: hasOrderNote ? orderNote : "",
+        couponId: hasCouponCode ? couponDoc?._id || null : null,
       });
     } else {
-      cart.orderNote = orderNote;
-      cart.couponId = couponDoc ? couponDoc._id : null;
+      if (hasOrderNote) cart.orderNote = orderNote;
+      if (hasCouponCode) cart.couponId = couponDoc?._id || null;
       await cart.save();
     }
 

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Header, Footer } from "../components/pages/layout";
 import { AuthModal, CartDrawer } from "../components/pages/modals";
 import {
@@ -28,6 +28,15 @@ import {
  */
 export default function App() {
   const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [orderNote, setOrderNote] = useState("");
+  useEffect(() => {
+    const clearOrderDraft = () => {
+      setAppliedCoupon(null);
+      setOrderNote("");
+    };
+    window.addEventListener("hwh-payment-order-complete", clearOrderDraft);
+    return () => window.removeEventListener("hwh-payment-order-complete", clearOrderDraft);
+  }, []);
   const { toast, notify } = useToast();
   const dialogs = useStorefrontDialogs();
   const session = useCustomerSession({ notify });
@@ -87,6 +96,7 @@ export default function App() {
         storeData={storeData}
         appliedCoupon={appliedCoupon}
         onCouponChange={setAppliedCoupon}
+        orderNote={orderNote}
         cart={cart}
         total={total}
         shippingOption={shippingOption}
@@ -121,6 +131,8 @@ export default function App() {
           coupons={coupons}
           initialCoupon={appliedCoupon}
           onCouponChange={setAppliedCoupon}
+          initialNote={orderNote}
+          onOrderNoteChange={setOrderNote}
           currentUser={currentUser}
           shippingOption={shippingOption}
           onSelectShipping={setShippingOption}

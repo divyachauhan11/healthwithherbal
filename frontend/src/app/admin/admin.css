@@ -1280,6 +1280,27 @@
   display: block;
 }
 
+.admin-shell th.th-order-note,
+.admin-shell td.cell-order-note {
+  min-width: 150px;
+  max-width: 230px;
+  white-space: normal;
+}
+
+.admin-shell .order-note-cell {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #55625b;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.admin-shell .order-note-empty {
+  color: #9b9286;
+}
+
 .admin-shell th.th-items,
 .admin-shell td.cell-items {
   width: 250px;

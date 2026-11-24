@@ -46,10 +46,13 @@ router.post(
     // Quietly accept honeypot submissions without forwarding spam.
     if (website) return res.json({ success: true });
 
-    if (!config.brevoApiKey || config.brevoApiKey === "your_brevo_api_key_here") {
+    if (
+      !config.brevoApiKey ||
+      config.brevoApiKey === "your_brevo_api_key_here"
+    ) {
       return res.status(503).json({
         error:
-          "Online message sending is not configured yet. Please email healthwithherbalindia@gmail.com directly.",
+          "Online message sending is not configured yet. Please email healthwithherbal.sales@gmail.com directly.",
       });
     }
 
@@ -87,10 +90,11 @@ router.post(
     } catch (error) {
       console.error("Contact form email failed:", error.message);
       return res.status(502).json({
-        error: "We could not send your message right now. Please email healthwithherbalindia@gmail.com directly.",
+        error:
+          "We could not send your message right now. Please email healthwithherbal.sales@gmail.com directly.",
       });
     }
-  }
+  },
 );
 
 module.exports = router;

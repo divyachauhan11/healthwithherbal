@@ -14,7 +14,10 @@ const { rateLimit } = require("express-rate-limit");
 const asyncHandler = require("../middleware/asyncHandler");
 const { validate } = require("../middleware/validate");
 const multer = require("multer");
-const { isCloudinaryConfigured, uploadBufferToCloudinary } = require("../services/cloudinary");
+const {
+  isCloudinaryConfigured,
+  uploadBufferToCloudinary,
+} = require("../services/cloudinary");
 const { isCouponExpired } = require("../utils/couponExpiry");
 const config = require("../config");
 const pricingService = require("../services/pricingService");
@@ -51,7 +54,9 @@ const returnEmailLimit = rateLimit({
   limit: 5,
   standardHeaders: "draft-7",
   legacyHeaders: false,
-  message: { error: "Too many return requests were sent. Please try again later." },
+  message: {
+    error: "Too many return requests were sent. Please try again later.",
+  },
 });
 const returnEmailSchema = z.object({
   orderNumber: z.string().trim().min(1).max(40),
@@ -60,9 +65,23 @@ const returnEmailSchema = z.object({
   itemIndex: z.coerce.number().int().min(0).optional(),
   quantity: z.coerce.number().int().min(1).max(20).optional(),
   reason: z.string().trim().max(1000).optional().default(""),
-  photoUrls: z.array(z.string().url().max(2048).refine((value) => {
-    try { return new URL(value).protocol === "https:"; } catch { return false; }
-  })).max(4).optional().default([]),
+  photoUrls: z
+    .array(
+      z
+        .string()
+        .url()
+        .max(2048)
+        .refine((value) => {
+          try {
+            return new URL(value).protocol === "https:";
+          } catch {
+            return false;
+          }
+        }),
+    )
+    .max(4)
+    .optional()
+    .default([]),
 });
 const createOrderSchema = z.object({
   customer: z.object({
@@ -79,7 +98,9 @@ const createOrderSchema = z.object({
   phone: z.string().trim().optional(),
   userId: z.string().trim().optional(),
   orderNote: z.string().trim().optional(),
-  shippingMethod: z.enum(["standard", "express", "international_express"]).optional(),
+  shippingMethod: z
+    .enum(["standard", "express", "international_express"])
+    .optional(),
   items: z
     .array(
       z.object({
@@ -102,149 +123,267 @@ const returnExchangeSchema = z.object({
   reason: z.string().trim().min(5).max(1000),
 });
 
-router.post("/return-exchange", orderCreateLimit, validate(returnExchangeSchema, {
-  onInvalid: (res) => res.status(400).json({ error: "Enter a valid order, email, item, quantity, and reason." }),
-}), asyncHandler(async (req, res) => {
-  const featureSetting = await StoreSetting.findOne({ key: "returnExchangeEnabled" }).lean();
-  if (featureSetting?.value === false) return res.status(403).json({ error: "Online return and exchange requests are currently unavailable. Please email our support team." });
-  const { orderNumber, email, type, itemIndex, quantity, reason } = req.validatedBody;
-  const order = await Order.findOne({ orderNumber: orderNumber.trim(), "customer.email": email.trim().toLowerCase() });
-  if (!order) return res.status(404).json({ error: "We couldn’t find an order matching that number and email." });
-  if (order.status !== ORDER_STATUSES[3]) return res.status(400).json({ error: "Return and exchange requests are available after delivery." });
-  const item = order.items[itemIndex];
-  if (!item || quantity > item.quantity) return res.status(400).json({ error: "Choose an item and quantity from this order." });
-  const alreadyRequested = await ReturnExchangeRequest.findOne({
-    orderId: order._id,
-    $or: [
-      { itemIndex },
-      { itemIndex: { $exists: false }, "item.title": item.title },
-    ],
-  }).select("_id").lean();
-  if (alreadyRequested) return res.status(409).json({ error: "A return or exchange request has already been submitted for this item." });
-  let request;
-  try {
-    request = await ReturnExchangeRequest.create({
+router.post(
+  "/return-exchange",
+  orderCreateLimit,
+  validate(returnExchangeSchema, {
+    onInvalid: (res) =>
+      res.status(400).json({
+        error: "Enter a valid order, email, item, quantity, and reason.",
+      }),
+  }),
+  asyncHandler(async (req, res) => {
+    const featureSetting = await StoreSetting.findOne({
+      key: "returnExchangeEnabled",
+    }).lean();
+    if (featureSetting?.value === false)
+      return res.status(403).json({
+        error:
+          "Online return and exchange requests are currently unavailable. Please email our support team.",
+      });
+    const { orderNumber, email, type, itemIndex, quantity, reason } =
+      req.validatedBody;
+    const order = await Order.findOne({
+      orderNumber: orderNumber.trim(),
+      "customer.email": email.trim().toLowerCase(),
+    });
+    if (!order)
+      return res.status(404).json({
+        error: "We couldn’t find an order matching that number and email.",
+      });
+    if (order.status !== ORDER_STATUSES[3])
+      return res.status(400).json({
+        error: "Return and exchange requests are available after delivery.",
+      });
+    const item = order.items[itemIndex];
+    if (!item || quantity > item.quantity)
+      return res
+        .status(400)
+        .json({ error: "Choose an item and quantity from this order." });
+    const alreadyRequested = await ReturnExchangeRequest.findOne({
       orderId: order._id,
-      orderNumber: order.orderNumber,
-      customer: { name: `${order.customer.firstName} ${order.customer.lastName}`, email: order.customer.email },
-      type,
-      itemIndex,
-      item: { title: item.title, image: item.image, unitPrice: item.unitPrice },
-      quantity,
+      $or: [
+        { itemIndex },
+        { itemIndex: { $exists: false }, "item.title": item.title },
+      ],
+    })
+      .select("_id")
+      .lean();
+    if (alreadyRequested)
+      return res.status(409).json({
+        error:
+          "A return or exchange request has already been submitted for this item.",
+      });
+    let request;
+    try {
+      request = await ReturnExchangeRequest.create({
+        orderId: order._id,
+        orderNumber: order.orderNumber,
+        customer: {
+          name: `${order.customer.firstName} ${order.customer.lastName}`,
+          email: order.customer.email,
+        },
+        type,
+        itemIndex,
+        item: {
+          title: item.title,
+          image: item.image,
+          unitPrice: item.unitPrice,
+        },
+        quantity,
+        reason,
+        photos: Array.isArray(req.body.photoUrls)
+          ? req.body.photoUrls
+              .filter((url) => {
+                try {
+                  return (
+                    typeof url === "string" &&
+                    new URL(url).protocol === "https:"
+                  );
+                } catch {
+                  return false;
+                }
+              })
+              .slice(0, 4)
+          : [],
+      });
+    } catch (error) {
+      if (error.code === 11000)
+        return res.status(409).json({
+          error:
+            "A return or exchange request has already been submitted for this item.",
+        });
+      throw error;
+    }
+    res.status(201).json({
+      success: true,
+      requestId: request._id,
+      request: {
+        _id: request._id,
+        type: request.type,
+        itemIndex: request.itemIndex,
+        item: request.item,
+        quantity: request.quantity,
+        status: request.status,
+        createdAt: request.createdAt,
+      },
+    });
+  }),
+);
+
+router.post(
+  "/return-exchange/email",
+  returnEmailLimit,
+  validate(returnEmailSchema, {
+    onInvalid: (res) =>
+      res
+        .status(400)
+        .json({ error: "Enter valid order and return request details." }),
+  }),
+  asyncHandler(async (req, res) => {
+    if (
+      !config.brevoApiKey ||
+      config.brevoApiKey === "your_brevo_api_key_here"
+    ) {
+      return res.status(503).json({
+        error:
+          "Direct email sending is not configured. Please contact healthwithherbal.sales@gmail.com.",
+      });
+    }
+
+    const { orderNumber, email, type, itemIndex, quantity, reason, photoUrls } =
+      req.validatedBody;
+    const cleanEmail = email.toLowerCase();
+    const order = await Order.findOne({
+      orderNumber,
+      $or: [
+        { "customer.email": cleanEmail },
+        { guestEmail: cleanEmail },
+        { "shippingAddress.email": cleanEmail },
+      ],
+    }).lean();
+    if (!order)
+      return res.status(404).json({
+        error: "We could not find an order matching that number and email.",
+      });
+    if (String(order.status || "").toLowerCase() !== ORDER_STATUSES[3]) {
+      return res.status(400).json({
+        error: "Return and exchange requests are available after delivery.",
+      });
+    }
+    const item = itemIndex == null ? null : order.items?.[itemIndex];
+    if (itemIndex != null && (!item || !quantity || quantity > item.quantity)) {
+      return res
+        .status(400)
+        .json({ error: "Choose a product and quantity from this order." });
+    }
+    const customerName =
+      [order.customer?.firstName, order.customer?.lastName]
+        .filter(Boolean)
+        .join(" ") || "Customer";
+    const requestType =
+      type === RETURN_EXCHANGE_TYPES[0] ? "Return for refund" : "Exchange";
+    const requestedProduct = item
+      ? `${item.title} · quantity ${quantity}`
+      : "All items / not sure";
+    const shipping = order.shippingAddress || order.customer || {};
+    const address =
+      [
+        shipping.street || shipping.line1 || shipping.addressLine1,
+        shipping.line2 || shipping.addressLine2,
+        shipping.city,
+        shipping.state,
+        shipping.postalCode,
+        shipping.country,
+      ]
+        .filter(Boolean)
+        .join(", ") || "Not provided";
+    const textContent = [
+      `New ${requestType.toLowerCase()} request`,
+      "",
+      `Order: ${order.orderNumber}`,
+      `Order date: ${order.createdAt ? new Date(order.createdAt).toLocaleDateString("en-IN") : "Not available"}`,
+      `Order status: ${order.status}`,
+      `Requested product: ${requestedProduct}`,
+      `Customer: ${customerName}`,
+      `Email: ${cleanEmail}`,
+      `Phone: ${shipping.phone || order.customer?.phone || "Not provided"}`,
+      `Delivery address: ${address}`,
+      `Order total: ${order.total} ${order.currency || "INR"}`,
+      ...(order.couponCode ? [`Coupon applied: ${order.couponCode}`] : []),
+      `Reason: ${reason || "Not provided"}`,
+      ...(photoUrls.length ? ["", "Photo links:", ...photoUrls] : []),
+    ].join("\n");
+    const htmlContent = buildReturnExchangeEmailTemplate({
+      requestType,
+      order,
+      requestedProduct,
+      customerName,
+      email: cleanEmail,
+      shipping,
+      address,
       reason,
-      photos: Array.isArray(req.body.photoUrls) ? req.body.photoUrls.filter((url) => {
-        try { return typeof url === "string" && new URL(url).protocol === "https:"; } catch { return false; }
-      }).slice(0, 4) : [],
+      photoUrls,
     });
-  } catch (error) {
-    if (error.code === 11000) return res.status(409).json({ error: "A return or exchange request has already been submitted for this item." });
-    throw error;
-  }
-  res.status(201).json({
-    success: true,
-    requestId: request._id,
-    request: {
-      _id: request._id,
-      type: request.type,
-      itemIndex: request.itemIndex,
-      item: request.item,
-      quantity: request.quantity,
-      status: request.status,
-      createdAt: request.createdAt,
-    },
-  });
-}));
+    try {
+      await sendBrevoEmail({
+        toEmail: config.contactEmail,
+        toName: "Healthwithherbal India",
+        ccEmail: cleanEmail,
+        subject: `${requestType} request — Order ${order.orderNumber}`,
+        htmlContent,
+        textContent,
+        replyTo: { email: cleanEmail, name: customerName },
+      });
+      res.json({
+        success: true,
+        message: "Your request has been emailed to our care team.",
+      });
+    } catch (error) {
+      console.error("Return and exchange email failed:", error.message);
+      res.status(502).json({
+        error:
+          "We could not send your request right now. Please try again or email healthwithherbal.sales@gmail.com.",
+      });
+    }
+  }),
+);
 
-router.post("/return-exchange/email", returnEmailLimit, validate(returnEmailSchema, {
-  onInvalid: (res) => res.status(400).json({ error: "Enter valid order and return request details." }),
-}), asyncHandler(async (req, res) => {
-  if (!config.brevoApiKey || config.brevoApiKey === "your_brevo_api_key_here") {
-    return res.status(503).json({ error: "Direct email sending is not configured. Please contact healthwithherbalindia@gmail.com." });
-  }
-
-  const { orderNumber, email, type, itemIndex, quantity, reason, photoUrls } = req.validatedBody;
-  const cleanEmail = email.toLowerCase();
-  const order = await Order.findOne({
-    orderNumber,
-    $or: [
-      { "customer.email": cleanEmail },
-      { guestEmail: cleanEmail },
-      { "shippingAddress.email": cleanEmail },
-    ],
-  }).lean();
-  if (!order) return res.status(404).json({ error: "We could not find an order matching that number and email." });
-  if (String(order.status || "").toLowerCase() !== ORDER_STATUSES[3]) {
-    return res.status(400).json({ error: "Return and exchange requests are available after delivery." });
-  }
-  const item = itemIndex == null ? null : order.items?.[itemIndex];
-  if (itemIndex != null && (!item || !quantity || quantity > item.quantity)) {
-    return res.status(400).json({ error: "Choose a product and quantity from this order." });
-  }
-  const customerName = [order.customer?.firstName, order.customer?.lastName].filter(Boolean).join(" ") || "Customer";
-  const requestType = type === RETURN_EXCHANGE_TYPES[0] ? "Return for refund" : "Exchange";
-  const requestedProduct = item ? `${item.title} · quantity ${quantity}` : "All items / not sure";
-  const shipping = order.shippingAddress || order.customer || {};
-  const address = [shipping.street || shipping.line1 || shipping.addressLine1, shipping.line2 || shipping.addressLine2, shipping.city, shipping.state, shipping.postalCode, shipping.country].filter(Boolean).join(", ") || "Not provided";
-  const textContent = [
-    `New ${requestType.toLowerCase()} request`,
-    "",
-    `Order: ${order.orderNumber}`,
-    `Order date: ${order.createdAt ? new Date(order.createdAt).toLocaleDateString("en-IN") : "Not available"}`,
-    `Order status: ${order.status}`,
-    `Requested product: ${requestedProduct}`,
-    `Customer: ${customerName}`,
-    `Email: ${cleanEmail}`,
-    `Phone: ${shipping.phone || order.customer?.phone || "Not provided"}`,
-    `Delivery address: ${address}`,
-    `Order total: ${order.total} ${order.currency || "INR"}`,
-    ...(order.couponCode ? [`Coupon applied: ${order.couponCode}`] : []),
-    `Reason: ${reason || "Not provided"}`,
-    ...(photoUrls.length ? ["", "Photo links:", ...photoUrls] : []),
-  ].join("\n");
-  const htmlContent = buildReturnExchangeEmailTemplate({
-    requestType,
-    order,
-    requestedProduct,
-    customerName,
-    email: cleanEmail,
-    shipping,
-    address,
-    reason,
-    photoUrls,
-  });
-  try {
-    await sendBrevoEmail({
-      toEmail: config.contactEmail,
-      toName: "Healthwithherbal India",
-      ccEmail: cleanEmail,
-      subject: `${requestType} request — Order ${order.orderNumber}`,
-      htmlContent,
-      textContent,
-      replyTo: { email: cleanEmail, name: customerName },
+router.post(
+  "/return-exchange/photos",
+  orderCreateLimit,
+  (req, res, next) => {
+    requestPhotoUpload.array("photos", 4)(req, res, (error) => {
+      if (error)
+        return res
+          .status(400)
+          .json({ error: error.message || "Could not read uploaded photos." });
+      next();
     });
-    res.json({ success: true, message: "Your request has been emailed to our care team." });
-  } catch (error) {
-    console.error("Return and exchange email failed:", error.message);
-    res.status(502).json({ error: "We could not send your request right now. Please try again or email healthwithherbalindia@gmail.com." });
-  }
-}));
-
-router.post("/return-exchange/photos", orderCreateLimit, (req, res, next) => {
-  requestPhotoUpload.array("photos", 4)(req, res, (error) => {
-    if (error) return res.status(400).json({ error: error.message || "Could not read uploaded photos." });
-    next();
-  });
-}, asyncHandler(async (req, res) => {
-  const files = req.files || [];
-  if (!files.length) return res.status(400).json({ error: "Choose at least one photo to upload." });
-  if (!isCloudinaryConfigured()) return res.status(503).json({ error: "Photo uploads are temporarily unavailable. Please try again later." });
-  const folder = require("../config").cloudinaryFolder;
-  const images = await Promise.all(files.map((file) => uploadBufferToCloudinary(file.buffer, {
-    folder: `${folder}/return-exchange`,
-    public_id: `request-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`,
-  })));
-  res.json({ urls: images.map((image) => image.secure_url) });
-}));
+  },
+  asyncHandler(async (req, res) => {
+    const files = req.files || [];
+    if (!files.length)
+      return res
+        .status(400)
+        .json({ error: "Choose at least one photo to upload." });
+    if (!isCloudinaryConfigured())
+      return res.status(503).json({
+        error:
+          "Photo uploads are temporarily unavailable. Please try again later.",
+      });
+    const folder = require("../config").cloudinaryFolder;
+    const images = await Promise.all(
+      files.map((file) =>
+        uploadBufferToCloudinary(file.buffer, {
+          folder: `${folder}/return-exchange`,
+          public_id: `request-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`,
+        }),
+      ),
+    );
+    res.json({ urls: images.map((image) => image.secure_url) });
+  }),
+);
 
 router.post(
   "/",
@@ -260,7 +399,10 @@ router.post(
     const data = req.validatedBody;
     const paymentMethod = data.paymentMethod || "payu";
     if (paymentMethod === "payu" && !payuService.isPayuConfigured(config)) {
-      return res.status(503).json({ error: "PayU sandbox credentials and a public HTTPS callback URL are required before online payments can be enabled." });
+      return res.status(503).json({
+        error:
+          "PayU sandbox credentials and a public HTTPS callback URL are required before online payments can be enabled.",
+      });
     }
     const requested = data.items;
     const quantityTotal = requested.reduce(
@@ -320,11 +462,19 @@ router.post(
     );
     const country = data.customer.country.trim().toLowerCase();
     const isDomestic = country === "india";
-    const shippingMethod = data.shippingMethod || (isDomestic ? "standard" : "international_express");
-    if ((isDomestic && shippingMethod === "international_express") || (!isDomestic && shippingMethod !== "international_express")) {
-      return res.status(400).json({ error: "Choose a delivery option that matches the shipping destination." });
+    const shippingMethod =
+      data.shippingMethod ||
+      (isDomestic ? "standard" : "international_express");
+    if (
+      (isDomestic && shippingMethod === "international_express") ||
+      (!isDomestic && shippingMethod !== "international_express")
+    ) {
+      return res.status(400).json({
+        error:
+          "Choose a delivery option that matches the shipping destination.",
+      });
     }
-    let shipping = isDomestic ? shippingMethod === "express" ? 99 : 0 : 450;
+    let shipping = isDomestic ? (shippingMethod === "express" ? 99 : 0) : 450;
     let discount = 0;
     let couponCode = undefined;
     let reservedCouponId = null;
@@ -357,10 +507,7 @@ router.post(
               ? {}
               : {
                   $expr: {
-                    $lt: [
-                      { $ifNull: ["$usedCount", 0] },
-                      "$usageLimit",
-                    ],
+                    $lt: [{ $ifNull: ["$usedCount", 0] }, "$usageLimit"],
                   },
                 }),
           };
@@ -387,10 +534,7 @@ router.post(
     const orderNumber = `HWH-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
 
     const customerPhone =
-      req.body.phone ||
-      data.phone ||
-      data.customer.phone ||
-      "";
+      req.body.phone || data.phone || data.customer.phone || "";
     const orderUserId =
       req.body.userId && mongoose.isValidObjectId(req.body.userId)
         ? req.body.userId
@@ -437,11 +581,21 @@ router.post(
       }
       throw error;
     }
-    const orderResponse = { ...checkoutOrder, paymentStatus: PAYMENT_STATUSES[0], createdAt: new Date() };
+    const orderResponse = {
+      ...checkoutOrder,
+      paymentStatus: PAYMENT_STATUSES[0],
+      createdAt: new Date(),
+    };
     const response = { order: orderResponse };
     if (paymentMethod === "payu") {
-      const callbackUrl = config.payuCallbackUrl || `${config.webOrigin.split(",")[0].trim().replace(/\/$/, "")}/api/orders/payu/callback`;
-      response.payment = payuService.buildPaymentRequest({ config, order: orderResponse, callbackUrl });
+      const callbackUrl =
+        config.payuCallbackUrl ||
+        `${config.webOrigin.split(",")[0].trim().replace(/\/$/, "")}/api/orders/payu/callback`;
+      response.payment = payuService.buildPaymentRequest({
+        config,
+        order: orderResponse,
+        callbackUrl,
+      });
     }
     res.status(201).json(response);
   }),
@@ -454,7 +608,9 @@ async function createOrderForPaidPayment(payment, existingOrder) {
     throw error;
   }
 
-  let order = existingOrder || await Order.findOne({ orderNumber: payment.checkoutOrderNumber });
+  let order =
+    existingOrder ||
+    (await Order.findOne({ orderNumber: payment.checkoutOrderNumber }));
   if (!order) {
     try {
       order = await Order.create({
@@ -487,20 +643,30 @@ async function createOrderForPaidPayment(payment, existingOrder) {
     );
   }
 
-  await Payment.updateOne({ _id: payment._id }, { $set: { orderId: order._id } });
+  await Payment.updateOne(
+    { _id: payment._id },
+    { $set: { orderId: order._id } },
+  );
 
-  const existingSaleLog = await InventoryLog.exists({ orderId: order._id, type: "sale" });
+  const existingSaleLog = await InventoryLog.exists({
+    orderId: order._id,
+    type: "sale",
+  });
   if (!existingSaleLog) {
-    await Promise.all(order.items.map(async (item) => {
-      const product = await Product.findById(item.product).select("stockQty").lean();
-      return inventoryService.deductStockForPaidOrder({
-        Product,
-        InventoryLog,
-        item,
-        product,
-        order,
-      });
-    }));
+    await Promise.all(
+      order.items.map(async (item) => {
+        const product = await Product.findById(item.product)
+          .select("stockQty")
+          .lean();
+        return inventoryService.deductStockForPaidOrder({
+          Product,
+          InventoryLog,
+          item,
+          product,
+          order,
+        });
+      }),
+    );
   }
   return order;
 }
@@ -522,10 +688,15 @@ async function processPayuCallback(payload) {
     ? await Payment.findOne({ orderId: order._id, gateway: "payu" })
     : null;
   if (!payment) {
-    payment = await Payment.findOne({ checkoutOrderNumber: payload.txnid, gateway: "payu" });
+    payment = await Payment.findOne({
+      checkoutOrderNumber: payload.txnid,
+      gateway: "payu",
+    });
   }
   if (!payment) {
-    const error = new Error("The PayU transaction does not match an online order.");
+    const error = new Error(
+      "The PayU transaction does not match an online order.",
+    );
     error.status = 404;
     throw error;
   }
@@ -534,13 +705,19 @@ async function processPayuCallback(payload) {
     Number(payload.amount) !== Number(payment.amount) ||
     (order && Number(payload.amount) !== Number(order.total))
   ) {
-    const error = new Error("PayU transaction amount does not match the order.");
+    const error = new Error(
+      "PayU transaction amount does not match the order.",
+    );
     error.status = 400;
     throw error;
   }
 
   const verified = await payuService.verifyTransaction(payload.txnid, config);
-  if (!verified || Number(verified.amt ?? verified.transaction_amount) !== Number(payment.amount)) {
+  if (
+    !verified ||
+    Number(verified.amt ?? verified.transaction_amount) !==
+      Number(payment.amount)
+  ) {
     const error = new Error("PayU could not confirm the transaction amount.");
     error.status = 400;
     throw error;
@@ -554,7 +731,11 @@ async function processPayuCallback(payload) {
   const status = String(verified.status || "").toLowerCase();
   if (status === "success") {
     if (payment.status === PAYMENT_STATUSES[3]) {
-      return { order, orderNumber: order?.orderNumber || payload.txnid, result: "failed" };
+      return {
+        order,
+        orderNumber: order?.orderNumber || payload.txnid,
+        result: "failed",
+      };
     }
     const paymentUpdate = await Payment.updateOne(
       { _id: payment._id, status: PAYMENT_STATUSES[0] },
@@ -577,17 +758,31 @@ async function processPayuCallback(payload) {
         order = await createOrderForPaidPayment(latestPayment, order);
       }
     }
-    return { order, orderNumber: order?.orderNumber || payload.txnid, result: "success" };
+    return {
+      order,
+      orderNumber: order?.orderNumber || payload.txnid,
+      result: "success",
+    };
   }
 
   if (status === "failure") {
-    if (payment.status === PAYMENT_STATUSES[2]) return { order, orderNumber: order?.orderNumber || payload.txnid, result: "success" };
+    if (payment.status === PAYMENT_STATUSES[2])
+      return {
+        order,
+        orderNumber: order?.orderNumber || payload.txnid,
+        result: "success",
+      };
     let failureRecorded = payment.status === PAYMENT_STATUSES[3];
     let failureJustRecorded = false;
     if (payment.status === PAYMENT_STATUSES[0]) {
       const failedPayment = await Payment.findOneAndUpdate(
         { _id: payment._id, status: PAYMENT_STATUSES[0] },
-        { $set: { status: PAYMENT_STATUSES[3], gatewayTxnId: verified.mihpayid } },
+        {
+          $set: {
+            status: PAYMENT_STATUSES[3],
+            gatewayTxnId: verified.mihpayid,
+          },
+        },
         { new: true },
       );
       failureRecorded = Boolean(failedPayment);
@@ -606,12 +801,18 @@ async function processPayuCallback(payload) {
       );
       if (cancelledOrder) {
         // Release stock reserved by older orders at checkout.
-        const existingSaleLog = await InventoryLog.exists({ orderId: order._id, type: "sale" });
+        const existingSaleLog = await InventoryLog.exists({
+          orderId: order._id,
+          type: "sale",
+        });
         if (existingSaleLog) {
           await inventoryService.restoreCancelledOrderStock({
             Product,
             InventoryLog,
-            orderItems: order.items.map((item) => ({ ...item.toObject(), productId: item.product })),
+            orderItems: order.items.map((item) => ({
+              ...item.toObject(),
+              productId: item.product,
+            })),
             order: cancelledOrder,
           });
         }
@@ -623,24 +824,45 @@ async function processPayuCallback(payload) {
         }
       }
     }
-    return { order, orderNumber: order?.orderNumber || payload.txnid, result: "failed" };
+    return {
+      order,
+      orderNumber: order?.orderNumber || payload.txnid,
+      result: "failed",
+    };
   }
 
-  if (payment.status === PAYMENT_STATUSES[3]) return { order, orderNumber: order?.orderNumber || payload.txnid, result: "failed" };
-  return { order, orderNumber: order?.orderNumber || payload.txnid, result: "pending" };
+  if (payment.status === PAYMENT_STATUSES[3])
+    return {
+      order,
+      orderNumber: order?.orderNumber || payload.txnid,
+      result: "failed",
+    };
+  return {
+    order,
+    orderNumber: order?.orderNumber || payload.txnid,
+    result: "pending",
+  };
 }
 
-router.post("/payu/callback", asyncHandler(async (req, res) => {
-  const { orderNumber, result } = await processPayuCallback(req.body || {});
-  const webOrigin = config.webOrigin.split(",")[0].trim().replace(/\/$/, "");
-  const destination = `${webOrigin}/order-confirmation?payment=${result}&order=${encodeURIComponent(orderNumber)}`;
-  return res.redirect(303, destination);
-}));
+router.post(
+  "/payu/callback",
+  asyncHandler(async (req, res) => {
+    const { orderNumber, result } = await processPayuCallback(req.body || {});
+    const webOrigin = config.webOrigin.split(",")[0].trim().replace(/\/$/, "");
+    const destination = `${webOrigin}/order-confirmation?payment=${result}&order=${encodeURIComponent(orderNumber)}`;
+    return res.redirect(303, destination);
+  }),
+);
 
-router.post("/payu/webhook", asyncHandler(async (req, res) => {
-  const { orderNumber, result } = await processPayuCallback(req.body || {});
-  return res.status(200).json({ received: true, orderNumber, payment: result });
-}));
+router.post(
+  "/payu/webhook",
+  asyncHandler(async (req, res) => {
+    const { orderNumber, result } = await processPayuCallback(req.body || {});
+    return res
+      .status(200)
+      .json({ received: true, orderNumber, payment: result });
+  }),
+);
 
 router.get("/payu/status", (_req, res) => {
   res.json({ available: payuService.isPayuConfigured(config) });
@@ -668,7 +890,9 @@ router.get(
     if (!order) {
       return res.status(404).json({ error: "Order not found." });
     }
-    const returnExchangeRequests = await ReturnExchangeRequest.find({ orderId: order._id })
+    const returnExchangeRequests = await ReturnExchangeRequest.find({
+      orderId: order._id,
+    })
       .select("type itemIndex item quantity status refundStatus createdAt")
       .sort({ createdAt: -1 })
       .lean();

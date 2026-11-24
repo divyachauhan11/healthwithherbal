@@ -291,7 +291,7 @@ export const hasDeliveryAddress = (selectedAddressId, formData) =>
  * @param {{method?: string}} options.shippingOption
  * @returns {object}
  */
-export const buildOrderPayload = ({ formData, currentUser, lineItems, appliedCoupon, shippingOption }) => ({
+export const buildOrderPayload = ({ formData, currentUser, lineItems, appliedCoupon, shippingOption, orderNote }) => ({
   customer: {
     firstName: formData.firstName.trim(),
     lastName: formData.lastName.trim(),
@@ -313,6 +313,7 @@ export const buildOrderPayload = ({ formData, currentUser, lineItems, appliedCou
     quantity,
   })),
   couponCode: appliedCoupon?.code,
+  orderNote: String(orderNote || "").trim(),
   shippingMethod: shippingOption.method || "standard",
 });
 

@@ -31,6 +31,7 @@ export function CheckoutPage({
   shippingOption = { method: "standard", name: "Standard Shipping", price: 0 },
   initialCoupon = null,
   onCouponChange,
+  orderNote = "",
   navigate,
   openContent,
 }) {
@@ -48,7 +49,7 @@ export function CheckoutPage({
     submitDisabled,
     submitStep,
     shippingOption: deliveryShippingOption,
-  } = useCheckout({ cart, products, currentUser, shippingOption, initialCoupon, onCouponChange });
+  } = useCheckout({ cart, products, currentUser, shippingOption, initialCoupon, onCouponChange, orderNote });
 
   return (
     <div className="checkout-flow-page">
@@ -88,6 +89,7 @@ export function CheckoutPage({
           itemCount={cart.length}
           lineItems={lineItems}
           coupons={coupons}
+          orderNote={orderNote}
           coupon={coupon}
           totals={totals}
           shippingLabel={deliveryShippingOption.name}

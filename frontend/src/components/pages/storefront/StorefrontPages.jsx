@@ -33,6 +33,7 @@ export function StorefrontPages({
   storeData,
   appliedCoupon,
   onCouponChange,
+  orderNote,
   cart,
   total,
   shippingOption,
@@ -140,6 +141,7 @@ export function StorefrontPages({
           shippingOption={shippingOption}
           initialCoupon={appliedCoupon}
           onCouponChange={onCouponChange}
+          orderNote={orderNote}
         />
       )}
       {page === "order-placed" && (

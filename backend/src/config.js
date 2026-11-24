@@ -18,9 +18,10 @@ const config = {
   brevoSenderName: process.env.BREVO_SENDER_NAME || "Health with Herbal",
   payuKey: (process.env.PAYU_KEY || "").trim(),
   payuSalt: (process.env.PAYU_SALT || "").trim(),
-  payuEnvironment: process.env.PAYU_ENVIRONMENT === "production" ? "production" : "test",
+  payuEnvironment:
+    process.env.PAYU_ENVIRONMENT === "production" ? "production" : "test",
   payuCallbackUrl: (process.env.PAYU_CALLBACK_URL || "").trim(),
-  contactEmail: process.env.CONTACT_EMAIL || "healthwithherbalindia@gmail.com",
+  contactEmail: process.env.CONTACT_EMAIL || "healthwithherbal.sales@gmail.com",
   cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME || "",
   cloudinaryApiKey: process.env.CLOUDINARY_API_KEY || "",
   cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET || "",

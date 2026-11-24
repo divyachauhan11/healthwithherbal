@@ -7,6 +7,13 @@ import { OrderRowActions } from "./OrderRowActions";
 import { OrderStatusSelect } from "./OrderStatusSelect";
 import { compareOrderCustomers, compareOrderTotals } from "./order-utils";
 
+function OrderNoteCell({ note }) {
+  const text = String(note || "").trim();
+  return text
+    ? <span className="order-note-cell" title={text}>{text}</span>
+    : <span className="order-note-empty">—</span>;
+}
+
 /**
  * DataTable column definitions for the orders table.
  * @param {Object} options
@@ -41,6 +48,14 @@ export function getOrderColumns({ compact, onView, onInvoice, onStatusChange }) 
       cellClassName: "cell-items",
       hide: compact,
       render: (order) => <OrderItemsCell items={order.items} />,
+    },
+    {
+      key: "orderNote",
+      label: "Order Note",
+      className: "th-order-note",
+      cellClassName: "cell-order-note",
+      hide: compact,
+      render: (order) => <OrderNoteCell note={order.orderNote} />,
     },
     {
       key: "address",
