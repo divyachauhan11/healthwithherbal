@@ -6,6 +6,7 @@ import { Eye, EyeOff } from "lucide-react";
 /** Password input of the admin sign-in form with a show/hide toggle. */
 export function AdminPasswordField() {
   const [showPassword, setShowPassword] = useState(false);
+  const [password, setPassword] = useState("");
 
   return (
     <label>
@@ -14,7 +15,9 @@ export function AdminPasswordField() {
         <input
           name="password"
           type={showPassword ? "text" : "password"}
-          autoComplete="current-password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
           placeholder="Enter your password"
           required
         />

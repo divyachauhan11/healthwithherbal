@@ -140,6 +140,7 @@ export default function App() {
           remove={removeFromCart}
           changeQuantity={changeQuantity}
           checkout={navigation.startCheckout}
+          openCatalog={openCatalog}
           onAdd={addToCart}
           notify={notify}
         />

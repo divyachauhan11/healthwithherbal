@@ -10,7 +10,7 @@ const CATEGORY_PALETTE = [
 const CURRENCY_SYMBOL = "₹";
 
 /**
- * Top four categories by sales plus an "Other" bucket, with colours and
+ * Categories with sales, with colours and
  * percentages that add up to exactly 100 (largest remainder method).
  * @param {Array<{_id: string, revenue?: number, count?: number, units?: number}>} rawList
  * @returns {Array<{name: string, amount: number, units?: number, color: string, rawPct: number, percentage: number, fraction: number}>}
@@ -33,28 +33,12 @@ export function calculateCategoryBreakdown(rawList) {
     (a, b) => (b.revenue ?? b.count ?? 0) - (a.revenue ?? a.count ?? 0),
   );
 
-  // Group top 4 categories and place remaining into "Other"
-  const top4 = sorted.slice(0, 4);
-  const remainder = sorted.slice(4);
-  const otherSum = remainder.reduce(
-    (sum, it) => sum + (it.revenue ?? it.count ?? 0),
-    0,
-  );
-
-  const items = top4.map((item, index) => ({
+  const items = sorted.map((item, index) => ({
     name: item._id || "Other",
     amount: item.revenue ?? item.count ?? 0,
     units: item.units,
     color: CATEGORY_PALETTE[index % CATEGORY_PALETTE.length],
   }));
-
-  if (otherSum > 0) {
-    items.push({
-      name: "Other",
-      amount: otherSum,
-      color: CATEGORY_PALETTE[4 % CATEGORY_PALETTE.length],
-    });
-  }
 
   // Exact math with Largest Remainder Method: guarantees percentages sum to EXACTLY 100%
   const computed = items.map((item) => {

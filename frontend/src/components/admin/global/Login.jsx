@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { AdminLoginLogo } from "./login/AdminLoginLogo";
@@ -11,9 +14,11 @@ import { AdminPasswordField } from "./login/AdminPasswordField";
  * @param {string} [props.error] Sign-in error message.
  */
 export function Login({ onLogin, busy, error }) {
+  const [email, setEmail] = useState("");
+
   return (
     <main className="admin-login-wrap">
-      <form className="admin-login" onSubmit={onLogin}>
+      <form className="admin-login" onSubmit={onLogin} autoComplete="off">
         <AdminLoginLogo />
         <span className="eyebrow">ADMIN PORTAL</span>
         <h1>Welcome back</h1>
@@ -24,7 +29,9 @@ export function Login({ onLogin, busy, error }) {
           <input
             name="email"
             type="email"
-            autoComplete="username"
+            autoComplete="off"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             placeholder="admin@yourstore.com"
             required
           />
