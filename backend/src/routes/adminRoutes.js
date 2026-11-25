@@ -66,6 +66,7 @@ registerAdminDashboardRoutes({
   router,
   asyncHandler,
   Product,
+  Category,
   Order,
   Payment,
   ReturnExchangeRequest,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   fetchAdminCatalog,
   fetchAdminDashboard,
@@ -38,6 +38,8 @@ export function useAdminPageData({
   const [data, setData] = useState({});
   const [catalog, setCatalog] = useState({ brands: [], categories: [] });
   const [loading, setLoading] = useState(false);
+  const sessionExpiredRef = useRef(onSessionExpired);
+  sessionExpiredRef.current = onSessionExpired;
 
   const load = async (target = page, activeToken = token) => {
     if (!activeToken) return;
@@ -93,6 +95,28 @@ export function useAdminPageData({
     // recreated every render and reads the latest values itself.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, page, productCategoryScope]);
+
+  useEffect(() => {
+    if (!token || page !== ADMIN_PAGE_IDS.DASHBOARD) return undefined;
+    let active = true;
+    const refreshDashboard = async () => {
+      try {
+        const fresh = await fetchAdminDashboard(token);
+        if (active) setData((current) => ({ ...current, Dashboard: fresh }));
+      } catch (error) {
+        if (isAdminSessionError(error)) {
+          sessionExpiredRef.current?.(error.message || "Your admin session expired. Sign in again to continue.");
+        }
+      }
+    };
+    const interval = window.setInterval(refreshDashboard, 30000);
+    window.addEventListener("focus", refreshDashboard);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshDashboard);
+    };
+  }, [token, page]);
 
   const filtered = useMemo(() => filterAdminRows(data, page, query), [data, page, query]);
 

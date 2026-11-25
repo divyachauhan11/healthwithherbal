@@ -37,6 +37,7 @@ export function CartDrawer({
   remove,
   changeQuantity,
   checkout,
+  openCatalog,
   products = [],
   coupons = [],
   onAdd,
@@ -83,7 +84,12 @@ export function CartDrawer({
         {/* The free-shipping progress strip (.cart-shipping-banner) is disabled; see git history. */}
 
         {cart.length === 0 ? (
-          <CartEmptyState onStartShopping={close} />
+          <CartEmptyState
+            onStartShopping={() => {
+              close();
+              openCatalog?.("All Products");
+            }}
+          />
         ) : (
           <div className="cart-modal-body">
             <div className="cart-left-column">

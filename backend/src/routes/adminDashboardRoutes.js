@@ -16,6 +16,7 @@ function registerAdminDashboardRoutes({
   router,
   asyncHandler,
   Product,
+  Category,
   Order,
   Payment,
   ReturnExchangeRequest,
@@ -117,9 +118,40 @@ function registerAdminDashboardRoutes({
       const dailyRevenueStart = startOfDayInTimeZone(now, config.storeTimeZone, -6);
       const dailyRevenueEnd = startOfDayInTimeZone(now, config.storeTimeZone, 1);
 
-      const getSalesByCategory = (matchStage) =>
-        Order.aggregate([
-          { $match: { status: { $ne: ORDER_STATUSES[4] }, ...matchStage } },
+      let categoryIndexPromise;
+      let paidOrderIdsPromise;
+      const getCategoryIndex = () => {
+        if (!categoryIndexPromise) {
+          categoryIndexPromise = Category.find({})
+            .select("_id name parentId isParent")
+            .lean()
+            .then((categories) => {
+              const byId = new Map(categories.map((category) => [String(category._id), category]));
+              const byName = new Map(categories.map((category) => [String(category.name || "").trim().toLowerCase(), category]));
+              const parentIds = new Set(categories.map((category) => String(category.parentId || "")).filter(Boolean));
+              return { byId, byName, parentIds };
+            });
+        }
+        return categoryIndexPromise;
+      };
+      const getPaidOrderIds = () => {
+        if (!paidOrderIdsPromise) {
+          paidOrderIdsPromise = Payment.distinct("orderId", {
+            status: { $in: [PAYMENT_STATUSES[2], PAYMENT_STATUSES[4]] },
+            orderId: { $ne: null },
+          });
+        }
+        return paidOrderIdsPromise;
+      };
+      const getSalesByCategory = async (matchStage) => {
+        const [{ byId, byName, parentIds }, paidOrderIds] = await Promise.all([
+          getCategoryIndex(),
+          getPaidOrderIds(),
+        ]);
+        if (!paidOrderIds.length) return [];
+
+        const categorySales = await Order.aggregate([
+          { $match: { _id: { $in: paidOrderIds }, status: { $ne: ORDER_STATUSES[4] }, ...matchStage } },
           { $unwind: "$items" },
           {
             $lookup: {
@@ -142,16 +174,31 @@ function registerAdminDashboardRoutes({
               as: "productDoc",
             },
           },
-          { $unwind: { path: "$productDoc", preserveNullAndEmptyArrays: true } },
+          { $unwind: "$productDoc" },
           {
             $group: {
-              _id: { $ifNull: ["$productDoc.category", "Other"] },
+              _id: "$productDoc.category",
               revenue: { $sum: { $ifNull: ["$items.lineTotal", 0] } },
               units: { $sum: { $ifNull: ["$items.quantity", 1] } },
             },
           },
           { $sort: { revenue: -1 } },
         ]);
+        const byParent = new Map();
+        categorySales.forEach((sale) => {
+          const category = byName.get(String(sale._id || "").trim().toLowerCase());
+          if (!category) return;
+          const parentId = String(category.parentId || category._id);
+          const parent = byId.get(parentId);
+          if (!parent || !(parent.isParent || parentIds.has(String(parent._id)))) return;
+          const key = String(parent._id);
+          const current = byParent.get(key) || { _id: parent.name, revenue: 0, units: 0 };
+          current.revenue += sale.revenue;
+          current.units += sale.units;
+          byParent.set(key, current);
+        });
+        return [...byParent.values()].sort((left, right) => right.revenue - left.revenue);
+      };
 
       const lowStockFilter = {
         active: true,
