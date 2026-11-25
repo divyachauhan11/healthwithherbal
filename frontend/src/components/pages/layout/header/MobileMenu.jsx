@@ -28,54 +28,65 @@ export function MobileMenu({
   onSelectBrand,
 }) {
   return (
-    <div className="mobile-menu">
-      <div className="mobile-menu-head">
-        <img
-          src={LOGO_URL}
-          alt="Health With Herbal"
-          className="mobile-menu-logo"
-        />
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close menu"
-        >
-          <X />
-        </button>
-      </div>
+    <div className="mobile-menu-backdrop">
+      <button
+        type="button"
+        className="mobile-menu-scrim"
+        onClick={onClose}
+        aria-label="Close navigation menu"
+      />
+      <aside className="mobile-menu" role="dialog" aria-modal="true" aria-label="Site navigation">
+        <div className="mobile-menu-head">
+          <img
+            src={LOGO_URL}
+            alt="Health With Herbal"
+            className="mobile-menu-logo"
+          />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close menu"
+          >
+            <X size={20} />
+          </button>
+        </div>
 
-      <div className="mobile-menu-links">
-        <button
-          type="button"
-          onClick={() => onNavigate("home")}
-        >
-          Home <ChevronRight size={18} />
-        </button>
+        <nav className="mobile-menu-links" aria-label="Main navigation">
+          <button
+            type="button"
+            className="mobile-menu-link"
+            onClick={() => onNavigate("home")}
+          >
+            <span>Home</span><ChevronRight size={18} />
+          </button>
 
-        <MobileMenuAccordion
-          label="Category"
-          expanded={expandedMenu === "category"}
-          onToggle={() => onToggleMenu("category")}
-        >
-          <MobileCategoryGroups groups={categoryGroups} onSelect={onSelectCategory} />
-        </MobileMenuAccordion>
+          <MobileMenuAccordion
+            label="Category"
+            expanded={expandedMenu === "category"}
+            onToggle={() => onToggleMenu("category")}
+          >
+            <MobileCategoryGroups groups={categoryGroups} onSelect={onSelectCategory} />
+          </MobileMenuAccordion>
 
-        <MobileMenuAccordion
-          label={<>Brand ({brandNames.length})</>}
-          expanded={expandedMenu === "brand"}
-          onToggle={() => onToggleMenu("brand")}
-        >
-          <MobileBrandGrid brands={brandNames} onSelect={onSelectBrand} />
-        </MobileMenuAccordion>
+          <MobileMenuAccordion
+            label={<>Brand ({brandNames.length})</>}
+            expanded={expandedMenu === "brand"}
+            onToggle={() => onToggleMenu("brand")}
+          >
+            <MobileBrandGrid brands={brandNames} onSelect={onSelectBrand} />
+          </MobileMenuAccordion>
 
-        <button
-          type="button"
-          onClick={() => onNavigate("blog")}
-        >
-          Blog <ChevronRight size={18} />
-        </button>
+          <button
+            type="button"
+            className="mobile-menu-link"
+            onClick={() => onNavigate("blog")}
+          >
+            <span>Blog</span><ChevronRight size={18} />
+          </button>
+        </nav>
 
-      </div>
+        <div className="mobile-menu-foot">Natural wellness, rooted in nature.</div>
+      </aside>
     </div>
   );
 }
