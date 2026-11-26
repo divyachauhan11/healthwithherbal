@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { FormModal } from "@/components/admin/global";
 import { BlogTable } from "@/components/admin/tables";
 import { BlogCommentsModal, BlogManagerToolbar, useBlogCommentsDialog } from "@/components/admin/blogs";
@@ -21,6 +22,14 @@ export default function BlogsPage({
   onRefresh,
 }) {
   const { commentsBlog, setCommentsBlog } = useBlogCommentsDialog();
+  const [viewMode, setViewMode] = useState(() => {
+    if (typeof window === "undefined") return "grid";
+    return window.localStorage.getItem("admin-blog-view") === "list" ? "list" : "grid";
+  });
+
+  useEffect(() => {
+    window.localStorage.setItem("admin-blog-view", viewMode);
+  }, [viewMode]);
 
   return (
     <section className="panel page-panel">
@@ -29,11 +38,13 @@ export default function BlogsPage({
         setQuery={setQuery}
         totalPosts={rows.length}
         onRefresh={onRefresh}
-        onCreate={() => setForm({ kind: "blogs", item: null })}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
       />
 
       <BlogTable
         rows={rows}
+        viewMode={viewMode}
         onEdit={(item) => setForm({ kind: "blogs", item })}
         onDelete={remove ? (item) => remove("blogs", item) : undefined}
         onManageComments={setCommentsBlog}

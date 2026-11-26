@@ -7,7 +7,7 @@ import { ChevronDown } from "lucide-react";
 export function ProductDetailsAccordions() {
   return (
     <>
-      <details open>
+      <details>
         <summary>
           Why you’ll love it <ChevronDown />
         </summary>

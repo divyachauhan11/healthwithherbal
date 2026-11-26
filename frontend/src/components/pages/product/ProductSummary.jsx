@@ -1,4 +1,6 @@
 "use client";
+import { useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { Rating } from "@/components/pages/shared/primitives";
 import { ProductDeliveryNotes } from "./ProductDeliveryNotes";
 import { ProductDetailsAccordions } from "./ProductDetailsAccordions";
@@ -33,6 +35,10 @@ export function ProductSummary({
   wished,
   onWish,
 }) {
+  const [descriptionOpen, setDescriptionOpen] = useState(false);
+  const description = product.description ||
+    "A carefully selected herbal formulation inspired by the ancient science of Ayurveda. Made with plant-based ingredients to gently support your daily wellness ritual.";
+
   return (
     <div className="detail-copy">
       <span className="eyebrow">{product.brand}</span>
@@ -42,10 +48,20 @@ export function ProductSummary({
         <span>In stock & ready to ship</span>
       </div>
       <ProductPrice product={product} />
-      <p className="detail-description">
-        {product.description ||
-          "A carefully selected herbal formulation inspired by the ancient science of Ayurveda. Made with plant-based ingredients to gently support your daily wellness ritual."}
-      </p>
+      <div className="detail-description-wrap">
+        <p className={`detail-description ${descriptionOpen ? "is-expanded" : "is-collapsed"}`}>
+          {description}
+        </p>
+        <button
+          type="button"
+          className="detail-description-toggle"
+          aria-expanded={descriptionOpen}
+          onClick={() => setDescriptionOpen((open) => !open)}
+        >
+          {descriptionOpen ? "Show less" : "Read more"}
+          {descriptionOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+        </button>
+      </div>
 
       <ProductFeatureList />
 

@@ -1,6 +1,5 @@
 "use client";
 
-import { Plus } from "lucide-react";
 import { FormModal, SearchField } from "@/components/admin/global";
 import { BrandTable } from "@/components/admin/tables";
 
@@ -22,13 +21,6 @@ export default function BrandsPage({
     <section className="panel page-panel">
       <div className="page-tools">
         <SearchField value={query} onChange={setQuery} placeholder="Search brands" />
-        <button
-          type="button"
-          className="primary"
-          onClick={() => setForm({ kind: "brands", item: null })}
-        >
-          <Plus size={16} /> Add brand
-        </button>
       </div>
 
       <BrandTable

@@ -1,6 +1,5 @@
 "use client";
 
-import { Plus } from "lucide-react";
 import { FormModal, SearchField } from "@/components/admin/global";
 import { CategoryTable } from "@/components/admin/tables";
 import { CategoryViewTabs, useCategoryView } from "@/components/admin/categories";
@@ -39,13 +38,6 @@ export default function CategoriesPage({
           onChange={setQuery}
           placeholder={isParentCategoryView ? "Search parent categories" : "Search categories"}
         />
-        <button
-          type="button"
-          className="primary"
-          onClick={() => setForm({ kind: "categories", item: null, parentCategory: isParentCategoryView })}
-        >
-          <Plus size={16} /> Add {isParentCategoryView ? "parent category" : "category"}
-        </button>
       </div>
 
       <CategoryViewTabs

@@ -8,11 +8,7 @@ export function ReturnRequestsEmptyState({ hasRequests }) {
   return (
     <div className="returns-empty">
       <div><RotateCcw size={22} /></div>
-      <strong>
-        {hasRequests
-          ? "No requests match this view"
-          : "No return or exchange requests yet"}
-      </strong>
+      {hasRequests && <strong>No requests match this view</strong>}
       <p>
         {hasRequests
           ? "Try another status or search term."

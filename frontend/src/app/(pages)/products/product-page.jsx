@@ -54,7 +54,6 @@ export function ProductPage({
   return (
     <main className="page-width product-page">
       <div className="breadcrumbs"></div>
-
       <div className="product-detail">
         <ProductGallery
           product={product}

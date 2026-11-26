@@ -124,6 +124,11 @@ export default function AdminPortal() {
         description={getAdminPageDescription(page)}
         loading={pageData.loading}
         onAddUser={() => setAddingUser(true)}
+        onAddBrand={() => pageProps.setForm({ kind: "brands", item: null })}
+        onAddProduct={() => pageProps.setForm({ kind: "products", item: null })}
+        onAddCategory={() => pageProps.setForm({ kind: "categories", item: null, parentCategory: false })}
+        onAddCoupon={() => pageProps.setForm({ kind: "coupons", item: null })}
+        onCreateArticle={() => pageProps.setForm({ kind: "blogs", item: null })}
       />
       {hasPageStats(page) && (
         <PageStats

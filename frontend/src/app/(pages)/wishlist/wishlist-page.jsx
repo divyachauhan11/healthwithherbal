@@ -28,7 +28,7 @@ export function WishlistPage({
 }) {
   const wishedItems = getWishlistProducts(productsProp || [], wished);
   return (
-    <main className="page-width wishlist-page" style={{ padding: "40px 0" }}>
+    <main className="page-width wishlist-page">
       <WishlistBreadcrumbs />
       <CatalogHeading
         eyebrow="Your Saved Remedies"

@@ -5,12 +5,10 @@ import {
   AnnouncementDeleteModal,
   AnnouncementSettingsCard,
   FeaturedCategoriesCard,
-  ReturnExchangeSettingsCard,
   SettingsHeaderBanner,
   SettingsSectionNav,
   useAnnouncementSettings,
   useFeaturedCategorySettings,
-  useReturnExchangeSetting,
 } from "@/components/admin/settings";
 
 /**
@@ -18,7 +16,6 @@ import {
  * homepage's featured parent categories, one section at a time.
  */
 export default function SettingsPage({ token, user }) {
-  const returnExchange = useReturnExchangeSetting(token);
   const announcements = useAnnouncementSettings(token);
   const featuredCategories = useFeaturedCategorySettings(token);
   const [settingsSection, setSettingsSection] = useState("announcements");
@@ -32,8 +29,6 @@ export default function SettingsPage({ token, user }) {
       {settingsSection === "announcements" && <AnnouncementSettingsCard settings={announcements} />}
 
       {settingsSection === "store" && <FeaturedCategoriesCard settings={featuredCategories} />}
-
-      {settingsSection === "returns" && <ReturnExchangeSettingsCard settings={returnExchange} />}
 
       <AnnouncementDeleteModal
         index={announcements.pendingDelete}

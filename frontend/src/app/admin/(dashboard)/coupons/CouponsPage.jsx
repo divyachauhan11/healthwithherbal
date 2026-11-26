@@ -1,4 +1,3 @@
-import { Plus } from "lucide-react";
 import { SearchField, FormModal } from "@/components/admin/global";
 import { CouponTable } from "@/components/admin/tables";
 
@@ -23,12 +22,6 @@ export default function CouponsPage({
           onChange={setQuery}
           placeholder="Search coupons"
         />
-        <button
-          className="primary"
-          onClick={() => setForm({ kind: "coupons", item: null })}
-        >
-          <Plus size={16} /> Add coupon
-        </button>
       </div>
 
       <CouponTable

@@ -159,6 +159,26 @@ async function parseResponse(response) {
     const contentType =
       response.headers.get("content-type") || "unknown content type";
     const preview = responseText.replace(/\s+/g, " ").trim().slice(0, 180);
+    if (response.status >= 500) {
+      throw new ApiError(
+        "The server could not complete this request. Please try again in a moment.",
+        {
+          status: response.status,
+          data: { contentType, responsePreview: preview },
+          cause,
+        },
+      );
+    }
+    if (response.status === 429) {
+      throw new ApiError(
+        "Too many requests. Please wait a moment, then try uploading the image again.",
+        {
+          status: response.status,
+          data: { contentType, responsePreview: preview },
+          cause,
+        },
+      );
+    }
     throw new ApiError(
       `The server returned an invalid JSON response (HTTP ${response.status}, ${contentType}).`,
       {
