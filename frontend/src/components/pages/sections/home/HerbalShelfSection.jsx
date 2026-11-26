@@ -2,6 +2,7 @@
 import { SectionHeading } from "@/components/pages/shared/primitives";
 import { ProductGrid } from "@/components/pages/shared/ProductGrid";
 import { SHELF_TABS } from "./home-utils";
+import { ViewAllButton } from "./ViewAllButton";
 
 /**
  * "Fresh from the herbal shelf" section with Latest / Top rated / Featured tabs.
@@ -46,6 +47,7 @@ export function HerbalShelfSection({
             </button>
           ))}
         </div>
+        <ViewAllButton onClick={() => openCatalog("All Products")} />
       </div>
       <ProductGrid
         products={products}

@@ -28,7 +28,7 @@ export function FooterBrand() {
         />
         <FooterSocialButton
           label="Facebook"
-          href="https://www.facebook.com/"
+          href="https://www.facebook.com/share/1F6GeU8Ry8/"
           icon={<FacebookIcon />}
         />
       </div>

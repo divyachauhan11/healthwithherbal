@@ -2,7 +2,7 @@
 import { ArrowLeft } from "lucide-react";
 
 /**
- * Floating "Home" back button shown on every page except home and checkout.
+ * Floating back button shown across storefront pages.
  * @param {{onClick: () => void}} props
  */
 export function FloatingHomeButton({ onClick }) {
@@ -12,7 +12,7 @@ export function FloatingHomeButton({ onClick }) {
       className="floating-back"
       onClick={onClick}
     >
-      <ArrowLeft size={16} /> Home
+      <ArrowLeft size={16} /> Back
     </button>
   );
 }

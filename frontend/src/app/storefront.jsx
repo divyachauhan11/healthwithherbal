@@ -88,8 +88,13 @@ export default function App() {
         coupons={coupons}
         announcements={storeData.announcements}
       />}
-      {page !== "home" && page !== "checkout" && (
-        <FloatingHomeButton onClick={() => navigate("home")} />
+      {page !== "home" && (
+        <FloatingHomeButton
+          onClick={() => {
+            if (window.history.length > 1) window.history.back();
+            else navigate("home");
+          }}
+        />
       )}
       <StorefrontPages
         navigation={navigation}

@@ -1,6 +1,7 @@
 import { TablePagination, useTablePagination } from "../TablePagination";
 import { BlogAdminCardGrid } from "./BlogAdminCardGrid";
 import { BlogAdminEmpty } from "./BlogAdminEmpty";
+import { BlogAdminList } from "./BlogAdminList";
 
 /**
  * Paginated blog post cards with edit, delete and comment moderation entry points.
@@ -16,6 +17,7 @@ export function BlogTable({
   onEdit,
   onDelete,
   onManageComments,
+  viewMode = "grid",
   pageSize: initialPageSize = 10,
 }) {
   const { page, setPage, pageSize, setPageSize, displayedRows, totalItems } =
@@ -24,12 +26,21 @@ export function BlogTable({
   return (
     <div className="blog-card-manager">
       {displayedRows.length ? (
-        <BlogAdminCardGrid
-          blogs={displayedRows}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          onManageComments={onManageComments}
-        />
+        viewMode === "list" ? (
+          <BlogAdminList
+            blogs={displayedRows}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            onManageComments={onManageComments}
+          />
+        ) : (
+          <BlogAdminCardGrid
+            blogs={displayedRows}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            onManageComments={onManageComments}
+          />
+        )
       ) : (
         <BlogAdminEmpty />
       )}

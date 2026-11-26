@@ -1,5 +1,6 @@
 "use client";
 import { AnnouncementMarquee } from "@/components/pages/layout/AnnouncementMarquee";
+import { X } from "lucide-react";
 import { useHeaderMenus } from "./header/useHeaderMenus";
 import {
   HeaderActions,
@@ -92,14 +93,26 @@ export function Header({
         </div>
 
         {menus.searchOpen && (
-          <HeaderSearchForm
-            className="mobile-searchbar"
-            autoFocus
-            placeholder="Search herbal wellness..."
-            query={menus.query}
-            onQueryChange={menus.setQuery}
-            onSubmit={menus.submitSearch}
-          />
+          <div className="mobile-search-overlay" onClick={() => menus.setSearchOpen(false)}>
+            <div className="mobile-search-popup" onClick={(event) => event.stopPropagation()}>
+              <HeaderSearchForm
+                className="mobile-searchbar"
+                autoFocus
+                placeholder="Search herbal wellness..."
+                query={menus.query}
+                onQueryChange={menus.setQuery}
+                onSubmit={menus.submitSearch}
+              />
+              <button
+                type="button"
+                className="mobile-search-close"
+                aria-label="Close search"
+                onClick={() => menus.setSearchOpen(false)}
+              >
+                <X size={20} />
+              </button>
+            </div>
+          </div>
         )}
 
         <MainNav

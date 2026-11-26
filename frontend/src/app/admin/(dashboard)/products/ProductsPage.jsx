@@ -1,4 +1,3 @@
-import { Plus } from "lucide-react";
 import { SearchField, ProductModal } from "@/components/admin/global";
 import { ProductTable } from "@/components/admin/tables";
 
@@ -27,12 +26,6 @@ export default function ProductsPage({
           onChange={setQuery}
           placeholder="Search products or SKU"
         />
-        <button
-          className="primary"
-          onClick={() => setForm({ kind: "products", item: null })}
-        >
-          <Plus size={16} /> Add new product
-        </button>
       </div>
 
       {categoryScopeName && (

@@ -34,7 +34,7 @@ export function NewLaunchesSection({
     <section className="section new-launches-section">
       <div className="page-width">
         <div className="section-row new-launches-heading-row">
-          <SectionHeading eyebrow="FRESH RITUALS" title="New launches" copy="Discover our latest time-honored herbal remedies"/>
+          <SectionHeading eyebrow="Fresh rituals" title="New launches" copy="Discover our latest time-honored herbal remedies"/>
           <ViewAllButton onClick={() => openCatalog("All Products")} />
         </div>
 

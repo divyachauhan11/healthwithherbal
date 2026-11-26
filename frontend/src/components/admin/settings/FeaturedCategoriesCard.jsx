@@ -16,7 +16,7 @@ export function FeaturedCategoriesCard({ settings }) {
     <DashboardPanel
       title={<SettingsCardTitle eyebrow={<><Tags size={13} /> HOMEPAGE DISPLAY</>}>Featured parent categories</SettingsCardTitle>}
       description="Choose the four active parent categories to show in the homepage category section."
-      className="settings-card"
+      className="settings-card featured-categories-settings-card"
       action={<button
           type="button"
           className="primary"
