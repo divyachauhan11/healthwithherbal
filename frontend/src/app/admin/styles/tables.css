@@ -1,0 +1,501 @@
+/* Shared Data Table, Pagination & Row Actions */
+
+.admin-shell .table-wrap {
+  overflow-x: auto;
+  padding: 4px 18px 24px;
+  min-height: 220px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #d8d1c6 transparent;
+}
+
+.admin-shell .table-wrap::-webkit-scrollbar {
+  height: 6px;
+}
+
+.admin-shell .table-wrap::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-shell .table-wrap::-webkit-scrollbar-thumb {
+  background: #d8d1c6;
+  border-radius: 999px;
+}
+
+.admin-shell .table-wrap::-webkit-scrollbar-thumb:hover {
+  background: #c2b7a8;
+}
+
+.admin-shell table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-shell th {
+  font-size: 11px;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: #707d77;
+  font-weight: 600;
+  padding: 10px 12px;
+  border-bottom: 1px solid #ebe5dc;
+  white-space: nowrap;
+}
+
+.admin-shell td {
+  font-size: 13px;
+  color: #384640;
+  padding: 12px 12px;
+  border-bottom: 1px solid #f0ece5;
+  line-height: 1.45;
+  vertical-align: middle;
+}
+
+.admin-shell td b {
+  color: #1a2721;
+  font-weight: 600;
+}
+
+.admin-shell .actions {
+  position: relative;
+}
+
+.admin-shell .row-actions-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-shell .action-dots-btn {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #626e68;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  padding: 0;
+}
+
+.admin-shell .action-dots-btn:hover, .admin-shell .row-actions-container.active .action-dots-btn {
+  background: #f1eee7;
+  border-color: #dfd8cc;
+  color: #1f2b25;
+}
+
+.admin-shell .row-actions-dropdown {
+  position: absolute;
+  background: #ffffff;
+  border: 1px solid #e2ddd3;
+  border-radius: 8px;
+  padding: 4px;
+  min-width: 130px;
+  z-index: 1000;
+  box-shadow: 0 10px 25px -4px rgba(24, 43, 34, 0.16), 0 4px 10px -2px rgba(24, 43, 34, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: rowMenuFadeIn 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.admin-shell .row-actions-dropdown.upwards {
+  animation: rowMenuFadeInUp 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.admin-shell .row-action-item {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #35433d;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.12s ease;
+  white-space: nowrap;
+}
+
+.admin-shell .row-action-item:hover {
+  background: #f4efe7;
+  color: #17241e;
+}
+
+.admin-shell .row-action-item svg {
+  color: #55665d;
+  flex-shrink: 0;
+  transition: color 0.12s ease;
+}
+
+.admin-shell .row-action-item:hover svg {
+  color: #17241e;
+}
+
+.admin-shell .row-action-item.warning {
+  color: #a56b13;
+}
+
+.admin-shell .row-action-item.warning svg {
+  color: #a56b13;
+}
+
+.admin-shell .row-action-item.warning:hover {
+  background: #faeed9;
+  color: #8c580b;
+}
+
+.admin-shell .row-action-item.warning:hover svg {
+  color: #8c580b;
+}
+
+.admin-shell .row-action-item.success {
+  color: #347055;
+}
+
+.admin-shell .row-action-item.success svg {
+  color: #347055;
+}
+
+.admin-shell .row-action-item.success:hover {
+  background: #edf3ef;
+  color: #23513d;
+}
+
+.admin-shell .row-action-item.success:hover svg {
+  color: #23513d;
+}
+
+.admin-shell .row-action-item.danger {
+  color: #b84330;
+}
+
+.admin-shell .row-action-item.danger svg {
+  color: #b84330;
+}
+
+.admin-shell .row-action-item.danger:hover {
+  background: #fdf2f0;
+  color: #a43322;
+}
+
+.admin-shell .row-action-item.danger:hover svg {
+  color: #a43322;
+}
+
+.admin-shell .action-menu {
+  position: absolute;
+  right: 28px;
+  top: 34px;
+  background: white;
+  border: 1px solid #e5dfd5;
+  border-radius: 7px;
+  padding: 5px;
+  width: 135px;
+  z-index: 5;
+  box-shadow: 0 10px 30px #2a372f1c;
+}
+
+.admin-shell .action-menu button {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  display: flex;
+  gap: 7px;
+  padding: 8px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  color: #44514b;
+}
+
+.admin-shell .action-menu button:hover {
+  background: #f5f1e9;
+}
+
+.admin-shell .action-menu button.danger {
+  color: #a64735;
+}
+
+.admin-shell .table-pagination-bar, .admin-shell .pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  background: rgb(255, 253, 249);
+  border-top: 1px solid #ebe5dc;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-shell .pagination-info, .admin-shell .pagination > span {
+  font-size: 12.5px;
+  color: #65716b;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.admin-shell .pagination-info b {
+  color: #17483d;
+  font-weight: 700;
+  margin: 0 1px;
+}
+
+.admin-shell .pagination-page-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 1px solid #e5ded3;
+  color: #78847e;
+  font-size: 12px;
+  min-height: 36px;
+  border-radius: 8px;
+}
+
+.admin-shell .pagination-select {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid #d4cdc3;
+  border-radius: 6px;
+  background: #faf8f5;
+  color: #28342f;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.admin-shell .pagination-select:focus {
+  outline: none;
+  border-color: #17483d;
+  box-shadow: 0 0 0 2px rgba(23, 72, 61, 0.12);
+}
+
+.admin-shell .pagination-controls, .admin-shell .pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.admin-shell .pagination-btn, .admin-shell .pagination button {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid #dcd4c7;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #4b5852;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.admin-shell .pagination-btn:hover:not(:disabled):not(.active), .admin-shell .pagination button:hover:not(:disabled):not(.current) {
+  background: #f7f4ed;
+  border-color: #baa996;
+  color: #17483d;
+}
+
+.admin-shell .pagination-btn.active, .admin-shell .pagination-btn.current, .admin-shell .pagination button.current {
+  background: #17483d !important;
+  color: #ffffff !important;
+  border-color: #17483d !important;
+  box-shadow: 0 1px 3px rgba(23, 72, 61, 0.25);
+}
+
+.admin-shell .pagination-btn:disabled, .admin-shell .pagination button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  background: #fdfdfd;
+}
+
+.admin-shell .pagination-ellipsis {
+  font-size: 12px;
+  color: #8a948f;
+  padding: 0 4px;
+}
+
+.admin-shell .table-pagination-bar {
+  padding: 14px 18px;
+  background: linear-gradient(180deg, #fffefa, #fbf9f5);
+  border-top-color: #e9e2d8;
+  row-gap: 12px;
+}
+
+.admin-shell .pagination-controls {
+  gap: 6px;
+}
+
+.admin-shell .pagination-btn {
+  min-width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-shell .pagination-btn:focus-visible, .admin-shell .pagination-select:focus-visible {
+  outline: 3px solid rgba(23, 72, 61, .2);
+  outline-offset: 2px;
+}
+
+.admin-shell .table-wrap td {
+  vertical-align: middle;
+}
+
+.admin-shell .table-wrap .admin-empty {
+  padding: 24px;
+}
+
+.admin-shell .datatable-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  position: relative;
+}
+
+.admin-shell .datatable-sort-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: #707d77;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+
+.admin-shell .datatable-sort-btn:hover {
+  color: #17483d;
+}
+
+.admin-shell .datatable-sort-btn.active {
+  color: #17483d;
+  font-weight: 700;
+}
+
+.admin-shell .datatable-sort-icon {
+  opacity: 0.45;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  flex-shrink: 0;
+}
+
+.admin-shell .datatable-sort-btn:hover .datatable-sort-icon, .admin-shell .datatable-sort-btn.active .datatable-sort-icon {
+  opacity: 1;
+}
+
+.admin-shell tr.datatable-row-clickable {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.admin-shell tr.datatable-row-clickable:hover td {
+  background-color: #faf6f0;
+}
+
+.admin-shell .datatable-skeleton-cell {
+  height: 18px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ede7de 25%, #f6f2ec 50%, #ede7de 75%);
+  background-size: 200% 100%;
+  animation: datatable-skeleton-shimmer 1.5s infinite ease-in-out;
+}
+
+@keyframes rowMenuFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes rowMenuFadeInUp {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes datatable-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-shell .table-pagination-bar {
+    align-items: stretch;
+    padding: 12px 14px 14px;
+    gap: 10px;
+  }
+  .admin-shell .pagination-info {
+    justify-content: space-between;
+    width: 100%;
+    font-size: 11px;
+  }
+  .admin-shell .pagination-page-size {
+    margin-left: 8px;
+    padding-left: 8px;
+    gap: 5px;
+    font-size: 11px;
+  }
+  .admin-shell .pagination-controls {
+    justify-content: center;
+    width: 100%;
+    gap: 5px;
+    overflow-x: auto;
+    padding: 2px 1px 4px;
+    scrollbar-width: thin;
+  }
+  .admin-shell .pagination-btn {
+    flex: 0 0 34px;
+    min-width: 34px;
+    height: 36px;
+    padding: 0 5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-shell .pagination > span {
+    display: none;
+  }
+  .admin-shell .pagination {
+    justify-content: flex-end;
+  }
+}
