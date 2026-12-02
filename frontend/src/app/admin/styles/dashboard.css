@@ -1,8 +1,16 @@
 /* Dashboard Metrics, Stat Cards, Charts & Donut Breakdown */
 
-.admin-shell .title-row p, .admin-shell .panel-head p {
+.admin-shell .admin-page-title-row p, .admin-shell .panel-head p {
   color: #89908c;
-  font-size: 11px;
+  font-size: 15px;
+}
+
+.admin-shell .admin-page-title-row .eyebrow {
+  font-size: 13px;
+}
+
+.admin-shell .admin-page-title-row h1 {
+  font-size: 34px;
 }
 
 .admin-shell .metrics {
@@ -55,13 +63,13 @@
 }
 
 .admin-shell .metric-copy span {
-  font-size: 10px;
+  font-size: 12px;
   color: #7d8581;
 }
 
 .admin-shell .metric-copy strong {
   font-family: 'DM Sans', sans-serif;
-  font-size: 22px;
+  font-size: 24px;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.5px;
@@ -70,7 +78,7 @@
 }
 
 .admin-shell .metric-copy small {
-  font-size: 8px;
+  font-size: 10px;
   color: #929894;
 }
 
@@ -101,7 +109,7 @@
 
 .admin-shell .panel-head h2 {
   font-family: 'Playfair Display';
-  font-size: 15px;
+  font-size: 19px;
   color: #24352f;
   margin-bottom: 3px;
 }
@@ -112,7 +120,7 @@
   background: white;
   padding: 6px 9px;
   color: #69726e;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .admin-shell .chart-area {
@@ -123,7 +131,7 @@
 }
 
 .admin-shell .y-labels {
-  font-size: 8px;
+  font-size: 10px;
   color: #9aa09c;
   display: flex;
   flex-direction: column;
@@ -162,7 +170,7 @@
   display: flex;
   justify-content: space-between;
   color: #9aa09c;
-  font-size: 8px;
+  font-size: 10px;
   padding-top: 6px;
 }
 
@@ -206,7 +214,7 @@
 
 .admin-shell .donut strong {
   font-family: 'DM Sans', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
   line-height: 1.15;
   color: #1a2e26;
@@ -215,7 +223,7 @@
 }
 
 .admin-shell .donut span {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.6px;
@@ -237,7 +245,7 @@
   grid-template-columns: 8px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  font-size: 11.5px;
+  font-size: 13.5px;
   line-height: 1.35;
   min-width: 0;
 }
@@ -262,7 +270,7 @@
 .admin-shell .legend-pct, .admin-shell .legend-item b, .admin-shell .legend > div > b {
   font-family: 'DM Sans', Inter, -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 700;
-  font-size: 12px;
+  font-size: 14px;
   color: #172822;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -312,7 +320,7 @@
   display: grid;
   place-items: center;
   font-family: 'Playfair Display';
-  font-size: 15px;
+  font-size: 17px;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -324,16 +332,16 @@
 }
 
 .admin-shell .stock-row b {
-  font-size: 12.5px;
+  font-size: 14.5px;
 }
 
 .admin-shell .stock-row span {
-  font-size: 11px;
+  font-size: 13px;
   color: #88938d;
 }
 
 .admin-shell .stock-row > strong {
-  font-size: 11.5px;
+  font-size: 13.5px;
   color: #a7741a;
   background: #fbf0d8;
   padding: 4px 8px;
@@ -353,7 +361,7 @@
 }
 
 .admin-shell .stock-row .stock-level strong {
-  font-size: 15px;
+  font-size: 17px;
   color: #17483d;
 }
 
@@ -362,7 +370,7 @@
 }
 
 .admin-shell .stock-row .stock-level span {
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .admin-shell .stock-row .product-thumb img {
@@ -381,7 +389,7 @@
 }
 
 .admin-shell .stock-footer > span {
-  font-size: 11px;
+  font-size: 13px;
   color: #69726e;
 }
 
@@ -443,7 +451,7 @@
 }
 
 .admin-shell .page-stats .stat-label {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.6px;
@@ -455,7 +463,7 @@
   top: 0;
   right: 0;
   max-width: 40%;
-  font-size: 8px;
+  font-size: 10px;
   line-height: 1.2;
   font-weight: 600;
   padding: 2px 5px;
@@ -477,7 +485,7 @@
 }
 
 .admin-shell .page-stats .stat-value {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 700;
   line-height: 1.15;
   color: #1a2923;
@@ -507,12 +515,12 @@
   margin-top: 6px;
   padding-top: 8px;
   border-top: 1px dashed rgba(225, 218, 206, 0.8);
-  font-size: 11px;
+  font-size: 13px;
   color: #7b8580;
 }
 
 .admin-shell .page-stats .stat-action-hint {
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 600;
   color: #17483d;
   display: inline-flex;
@@ -625,7 +633,7 @@
   background: #fff;
   padding: 7px 9px;
   color: #69726e;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .admin-shell .admin-chart {
@@ -646,7 +654,7 @@
   position: absolute;
   right: 6px;
   transform: translateY(-50%);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   color: #8c9691;
   font-variant-numeric: tabular-nums;
@@ -761,7 +769,7 @@
   color: #ffffff;
   padding: 6px 10px;
   border-radius: 6px;
-  font-size: 10px;
+  font-size: 12px;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -794,13 +802,13 @@
 
 .admin-shell .chart-bar-tooltip .tooltip-amount {
   font-weight: 700;
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: -0.2px;
   color: #fff9ec;
 }
 
 .admin-shell .chart-bar-tooltip .tooltip-sub {
-  font-size: 9px;
+  font-size: 11px;
   color: #b2c0b9;
 }
 
@@ -816,7 +824,7 @@
 }
 
 .admin-shell .chart-day-label {
-  font-size: 10px;
+  font-size: 12px;
   color: #8c9691;
   font-weight: 500;
   display: inline-block;
@@ -845,12 +853,12 @@
 }
 
 .admin-shell .dashboard-summary span {
-  font-size: 10px;
+  font-size: 12px;
   color: #86908b;
 }
 
 .admin-shell .dashboard-summary b {
-  font-size: 22px;
+  font-size: 24px;
   color: #293a33;
 }
 
@@ -946,11 +954,14 @@
     padding: 8px 4px 0;
   }
   .admin-shell .chart-day-label {
-    font-size: 9px;
+    font-size: 11px;
   }
 }
 
 @media (max-width: 480px) {
+  .admin-shell .admin-page-title-row h1 {
+    font-size: 30px;
+  }
   .admin-shell .metrics {
     grid-template-columns: 1fr;
   }

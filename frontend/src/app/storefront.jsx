@@ -146,6 +146,7 @@ export default function App() {
           changeQuantity={changeQuantity}
           checkout={navigation.startCheckout}
           openCatalog={openCatalog}
+          openProduct={navigation.openProduct}
           onAdd={addToCart}
           notify={notify}
         />

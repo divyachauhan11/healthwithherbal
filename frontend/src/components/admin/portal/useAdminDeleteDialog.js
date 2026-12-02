@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { deleteAdminRecord } from "../../../lib/admin-api";
-import { createClosedDeleteModal } from "./admin-portal-utils";
+import { ADMIN_PAGE_IDS } from "../../../constants/admin-pages";
+import { canViewAdminPage, createClosedDeleteModal } from "./admin-portal-utils";
 
 /**
  * Owns the global delete confirmation dialog: opens it for a record (blocked
@@ -18,7 +19,7 @@ import { createClosedDeleteModal } from "./admin-portal-utils";
  *   remove: (kind: string, item: object) => void, confirmDelete: () => Promise<void>, closeDeleteModal: () => void,
  * }}
  */
-export function useAdminDeleteDialog({ token, page, load, notify }) {
+export function useAdminDeleteDialog({ token, user, page, load, notify }) {
   const [deleteModal, setDeleteModal] = useState(createClosedDeleteModal);
 
   const remove = (kind, item) => {
@@ -42,6 +43,9 @@ export function useAdminDeleteDialog({ token, page, load, notify }) {
     try {
       await deleteAdminRecord(kind, item._id, token);
       await load(page);
+      if (kind === "products" && canViewAdminPage(user, ADMIN_PAGE_IDS.DASHBOARD)) {
+        await load(ADMIN_PAGE_IDS.DASHBOARD);
+      }
       notify(
         `${item.name || item.title || item.code || "Record"} removed successfully.`,
         "success",

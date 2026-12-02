@@ -3,7 +3,7 @@
 .return-review-order-addresses h4, .return-review-order-items h4, .return-review-payment-records h4 {
   margin: 0 0 7px;
   color: #75624e;
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: .05em;
 }
@@ -319,8 +319,8 @@
 .payment-detail-modal > header h2 {
   margin: 5px 0;
   color: #39271a;
-  font: 400 27px "DM Serif Display",Georgia,serif;
-  font-size: 25px;
+  font: 400 29px "DM Serif Display",Georgia,serif;
+  font-size: 27px;
 }
 
 .payment-detail-modal > header p {
@@ -515,7 +515,7 @@
 .payment-detail-section-title h3 {
   margin: 0;
   color: #38291f;
-  font: 400 17px Georgia,serif;
+  font: 400 19px Georgia,serif;
 }
 
 .payment-detail-section-title p {
@@ -584,7 +584,7 @@
 .payment-detail-subheading h4 {
   margin: 0;
   color: #786652;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -599,7 +599,7 @@
   border-radius: 999px;
   background: #f3eee6;
   color: #75573a;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
 }
 

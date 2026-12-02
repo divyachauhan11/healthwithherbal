@@ -29,7 +29,7 @@
 }
 
 .admin-shell .eyebrow {
-  font-size: 9px;
+  font-size: 13px;
   letter-spacing: 1.5px;
   font-weight: 700;
   color: #a25b43;
@@ -42,7 +42,7 @@
 .admin-shell h1 {
   font-family: 'Playfair Display', serif;
   color: #1d302a;
-  font-size: 30px;
+  font-size: 34px;
   margin: 2px 0 4px;
 }
 
@@ -375,6 +375,6 @@
     padding: 12px;
   }
   .admin-shell h1 {
-    font-size: 26px;
+    font-size: 30px;
   }
 }

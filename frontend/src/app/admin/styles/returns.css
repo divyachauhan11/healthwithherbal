@@ -256,7 +256,7 @@
 
 .returns-modal > header h2 {
   font-family: "DM Serif Display",serif;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 400;
   margin: 6px 0;
   color: #302015;
@@ -489,7 +489,7 @@
 }
 
 .returns-review-modal .admin-modal-header h2 {
-  font-size: 24px;
+  font-size: 26px;
 }
 
 .returns-review-modal .admin-modal-header p {
@@ -656,7 +656,7 @@
 
 .return-review-eyebrow {
   color: #aa6744;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: .14em;
   text-transform: uppercase;
@@ -665,7 +665,7 @@
 .return-review-header h2 {
   margin: 5px 0;
   color: #332218;
-  font: 400 25px "DM Serif Display",Georgia,serif;
+  font: 400 27px "DM Serif Display",Georgia,serif;
   text-transform: capitalize;
 }
 
@@ -1020,7 +1020,7 @@
   align-items: center;
   gap: 6px;
   color: #947c60;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: .09em;
   text-transform: uppercase;
@@ -1029,7 +1029,7 @@
 .return-review-section-heading h3 {
   margin: 4px 0 0;
   color: #38291f;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .return-review-section-heading > .returns-status {
@@ -1236,7 +1236,7 @@
 .admin-shell .returns-filter-heading {
   padding-left: 10px;
   color: #887966;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -1532,7 +1532,7 @@
     padding: 17px 18px 14px;
   }
   .return-review-header h2 {
-    font-size: 22px;
+    font-size: 24px;
   }
   .return-review-body {
     gap: 12px;

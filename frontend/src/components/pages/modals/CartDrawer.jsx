@@ -26,6 +26,7 @@ import {
  * @param {object[]} [props.products] Store products.
  * @param {object[]} [props.coupons] Offers shown until the coupon API answers.
  * @param {(id: string|number) => void} [props.onAdd] Adds a recommended product.
+ * @param {(id: string|number) => void} [props.openProduct] Opens a product page.
  * @param {(message: string) => void} [props.notify] Shows a toast.
  * @param {object|null} [props.currentUser] Signed-in customer.
  * @param {object} [props.shippingOption] Selected shipping option.
@@ -38,6 +39,7 @@ export function CartDrawer({
   changeQuantity,
   checkout,
   openCatalog,
+  openProduct,
   products = [],
   coupons = [],
   onAdd,
@@ -98,6 +100,7 @@ export function CartDrawer({
                 deliveryDates={deliveryDates}
                 onChangeQuantity={changeQuantity}
                 onRemove={remove}
+                onOpen={openProduct}
               />
               <CartToolbar
                 hasOrderNote={Boolean(note.value)}
@@ -119,6 +122,7 @@ export function CartDrawer({
             <CartRecommendations
               products={recommendedProducts}
               onAdd={addRecommended}
+              onOpen={openProduct}
             />
           </div>
         )}

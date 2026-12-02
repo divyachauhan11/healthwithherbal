@@ -6,22 +6,21 @@ import { cartListPrice, formatPrice } from "./cart-utils";
  * @param {object} props
  * @param {object} props.product Product to recommend.
  * @param {(id: string|number) => void} props.onAdd Adds the product to the cart.
+ * @param {(id: string|number) => void} props.onOpen Opens the product page.
  */
-export function CartRecommendationCard({ product, onAdd }) {
+export function CartRecommendationCard({ product, onAdd, onOpen }) {
   const orig = cartListPrice(product);
   const price = Number(product.price);
 
   return (
     <div className="cart-rec-card">
-      <img
-        src={product.image}
-        alt={product.title}
-        className="cart-rec-thumb"
-      />
+      <button type="button" className="cart-rec-image-link" onClick={() => onOpen?.(product.id || product._id)} aria-label={`View ${product.title}`}>
+        <img src={product.image} alt="" className="cart-rec-thumb" />
+      </button>
       <div className="cart-rec-info">
-        <h4 className="cart-rec-title" title={product.title}>
+        <button type="button" className="cart-rec-title" title={product.title} onClick={() => onOpen?.(product.id || product._id)}>
           {product.title}
-        </h4>
+        </button>
         <div className="cart-rec-pricing">
           {orig > price && (
             <span className="cart-rec-strike">

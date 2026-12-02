@@ -51,19 +51,12 @@ app.use("/api", storeRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/orders", orderRoutes);
 app.use(
-  "/api/admin/auth/login",
-  rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 10,
-    standardHeaders: "draft-7",
-    legacyHeaders: false,
-  }),
-);
-app.use(
   "/api/admin",
   rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 120,
+    // Don't throttle sign-in retries or authenticated media-upload retries.
+    skip: (req) => req.path === "/auth/login" || req.path === "/upload",
     standardHeaders: "draft-7",
     legacyHeaders: false,
   }),

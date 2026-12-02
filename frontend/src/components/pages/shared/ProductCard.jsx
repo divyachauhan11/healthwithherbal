@@ -24,10 +24,24 @@ export function ProductCard({
   onSimilar,
 }) {
   const isOutOfStock = isProductOutOfStock(product);
+  const openCardProduct = (event) => {
+    if (event.target.closest("button, a, input, select, textarea")) return;
+    onOpen?.();
+  };
+  const openCardProductFromKeyboard = (event) => {
+    if (event.target !== event.currentTarget || !["Enter", " "].includes(event.key)) return;
+    event.preventDefault();
+    onOpen?.();
+  };
 
   return (
     <article
       className={`product-card${isOutOfStock ? " is-out-of-stock" : ""}`}
+      role="link"
+      tabIndex={0}
+      aria-label={`View ${product.title}`}
+      onClick={openCardProduct}
+      onKeyDown={openCardProductFromKeyboard}
     >
       <ProductCardMedia
         product={product}

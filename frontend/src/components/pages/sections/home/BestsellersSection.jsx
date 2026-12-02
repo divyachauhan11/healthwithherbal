@@ -26,7 +26,7 @@ export function BestsellersSection({
   openCatalog,
 }) {
   return (
-    <section className="section soft-section">
+    <section className="section soft-section bestsellers-section">
       <div className="page-width">
         <div className="section-row">
           <SectionHeading

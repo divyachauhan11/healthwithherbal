@@ -54,6 +54,7 @@ export function useAdminPortal() {
 
   const mutations = useAdminMutations({
     token: session.token,
+    user: session.user,
     page,
     load: pageData.load,
     setData: pageData.setData,
@@ -62,6 +63,7 @@ export function useAdminPortal() {
   });
   const deletion = useAdminDeleteDialog({
     token: session.token,
+    user: session.user,
     page,
     load: pageData.load,
     notify,

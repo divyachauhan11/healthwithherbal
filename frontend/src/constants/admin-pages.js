@@ -29,7 +29,7 @@ export const ADMIN_PAGE_DESCRIPTIONS = Object.freeze({
   [ADMIN_PAGE_IDS.DASHBOARD]: "Here’s what’s happening with your store today.",
   [ADMIN_PAGE_IDS.PRODUCTS]: "Manage inventory, pricing and product visibility.",
   [ADMIN_PAGE_IDS.LOW_STOCK]:
-    "Monitor, restock, and manage products with inventory below 10 units.",
+    "Monitor, restock, and manage products below their stock threshold.",
   [ADMIN_PAGE_IDS.ORDERS]: "Track, fulfil and manage customer orders.",
   [ADMIN_PAGE_IDS.PAYMENTS]:
     "Review payment collection, transactions and refunds.",

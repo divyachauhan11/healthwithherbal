@@ -19,7 +19,7 @@ export function AdminPageHeader({
   };
   const pageAction = headerActions[title];
   return (
-    <div className="title-row">
+    <div className="title-row admin-page-title-row">
       <div>
         <span className="eyebrow">STORE OVERVIEW</span>
         <h1>{title}</h1>

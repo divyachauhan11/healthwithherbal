@@ -12,8 +12,9 @@ import { OrderTotalsBreakdown } from "./OrderTotalsBreakdown";
  * @param {object} props.order Order being shown.
  * @param {string} props.status Lower-cased live order status.
  * @param {(item: object) => void} props.onReviewItem Opens the review form for a line.
+ * @param {(id: string|number) => void} props.onOpenProduct Opens a product detail page.
  */
-export function OrderItemsCard({ order, status, onReviewItem }) {
+export function OrderItemsCard({ order, status, onReviewItem, onOpenProduct }) {
   const isDelivered = status === ORDER_STATUSES[3];
 
   return (
@@ -31,6 +32,7 @@ export function OrderItemsCard({ order, status, onReviewItem }) {
             returnExchangeRequests={order.returnExchangeRequests}
             canReview={isDelivered}
             onReview={onReviewItem}
+            onOpenProduct={onOpenProduct}
           />
         ))}
       </div>

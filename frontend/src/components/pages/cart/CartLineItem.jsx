@@ -10,20 +10,19 @@ import { CartQuantityStepper } from "./CartQuantityStepper";
  * @param {{start: string, end: string}} props.deliveryDates Estimated delivery window.
  * @param {(id: string|number, change: number) => void} props.onChangeQuantity Changes the quantity by ±1.
  * @param {(id: string|number) => void} props.onRemove Removes the product from the cart.
+ * @param {(id: string|number) => void} props.onOpen Opens the product page.
  */
-export function CartLineItem({ item, deliveryDates, onChangeQuantity, onRemove }) {
+export function CartLineItem({ item, deliveryDates, onChangeQuantity, onRemove, onOpen }) {
   const { product, quantity, originalPrice, sellingPrice, weight } = item;
 
   return (
     <div className="cart-product-item">
-      <img
-        src={product.image}
-        alt={product.title}
-        className="cart-product-thumb"
-      />
+      <button type="button" className="cart-product-image-link" onClick={() => onOpen?.(product.id || product._id)} aria-label={`View ${product.title}`}>
+        <img src={product.image} alt="" className="cart-product-thumb" />
+      </button>
 
       <div className="cart-product-middle">
-        <h4 className="cart-product-name">{product.title}</h4>
+        <button type="button" className="cart-product-name" onClick={() => onOpen?.(product.id || product._id)}>{product.title}</button>
         <p className="cart-product-delivery">
           {weight}, Estimated delivery between{" "}
           {deliveryDates.start} and {deliveryDates.end}. Order

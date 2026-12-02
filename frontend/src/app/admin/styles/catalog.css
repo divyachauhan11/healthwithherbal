@@ -232,7 +232,7 @@
 
 .admin-shell .category-details-overview span, .admin-shell .category-details-list-heading > div > span {
   color: #927d68;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 750;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -260,7 +260,7 @@
 .admin-shell .category-details-list-heading h3 {
   margin: 5px 0 0;
   color: #402b1d;
-  font-size: 16px;
+  font-size: 18px;
 }
 
 .admin-shell .category-details-total {

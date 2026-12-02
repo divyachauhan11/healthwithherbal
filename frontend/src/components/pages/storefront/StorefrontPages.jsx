@@ -148,6 +148,7 @@ export function StorefrontPages({
         <OrderPlacedPage
           order={orders.placedOrder}
           navigate={navigate}
+          openProduct={openProduct}
           openContent={openContent}
           currentUser={currentUser}
         />
@@ -156,6 +157,7 @@ export function StorefrontPages({
         <OrderPlacedPage
           order={orders.selectedOrder}
           navigate={navigate}
+          openProduct={openProduct}
           openContent={openContent}
           currentUser={currentUser}
           detailMode

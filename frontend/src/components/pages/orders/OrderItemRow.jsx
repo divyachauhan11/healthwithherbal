@@ -11,10 +11,39 @@ import { isRequestForOrderItem, orderProductImage } from "./order-utils";
  * @param {object[]} [props.returnExchangeRequests] All of the order's return/exchange requests.
  * @param {boolean} props.canReview Show the "Write Review" button (delivered orders).
  * @param {(item: object) => void} props.onReview Opens the review form for the line.
+ * @param {(id: string|number) => void} props.onOpenProduct Opens a product detail page.
  */
-export function OrderItemRow({ item, index, returnExchangeRequests, canReview, onReview }) {
+export function OrderItemRow({ item, index, returnExchangeRequests, canReview, onReview, onOpenProduct }) {
+  const openProduct = () => {
+    const productRef =
+      item.product?._id ||
+      item.product?.id ||
+      item.product?.legacyId ||
+      item.productId ||
+      (typeof item.product === "string" || typeof item.product === "number" ? item.product : null) ||
+      item.legacyId;
+    const productId = typeof productRef === "number" ? productRef : String(productRef || "");
+    if (productId) onOpenProduct?.(productId);
+  };
+  const handleRowClick = (event) => {
+    if (event.target.closest("button, a, input, select, textarea")) return;
+    openProduct();
+  };
+  const handleRowKeyDown = (event) => {
+    if (event.target !== event.currentTarget || !["Enter", " "].includes(event.key)) return;
+    event.preventDefault();
+    openProduct();
+  };
+
   return (
-    <div className="order-placed-item-row">
+    <div
+      className="order-placed-item-row clickable-order-item"
+      role="link"
+      tabIndex={0}
+      aria-label={`View ${item.titleSnapshot || item.title || "ordered product"}`}
+      onClick={handleRowClick}
+      onKeyDown={handleRowKeyDown}
+    >
       <div className="item-icon-box">
         {orderProductImage(item) ? (
           <img

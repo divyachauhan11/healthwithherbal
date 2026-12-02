@@ -9,7 +9,7 @@
 export function FooterShopLinks({ categories, openCatalog }) {
   const shopCategories = categories.filter(
     (category) => category && (category.isParent || category.parentId == null),
-  );
+  ).slice(0, 4);
   return (
     <div className="footer-category-links">
       {shopCategories.map((category) => (
@@ -24,7 +24,11 @@ export function FooterShopLinks({ categories, openCatalog }) {
           {category.name}
         </button>
       ))}
-      <button type="button" onClick={() => openCatalog("All Products")}>
+      <button
+        type="button"
+        className="footer-shop-all"
+        onClick={() => openCatalog("All Products")}
+      >
         Shop All
       </button>
     </div>

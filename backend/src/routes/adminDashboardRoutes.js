@@ -2,6 +2,7 @@ const { USER_ROLES } = require("../constants/roles");
 const { ADMIN_PAGE_BY_PATH } = require("../constants/pages");
 const config = require("../config");
 const { dateKeyInTimeZone, startOfDayInTimeZone } = require("../utils/dateTime");
+const lowStockProductFilter = require("../utils/lowStockFilter");
 const {
   ORDER_STATUSES,
   PAYMENT_STATUSES,
@@ -136,10 +137,13 @@ function registerAdminDashboardRoutes({
       };
       const getPaidOrderIds = () => {
         if (!paidOrderIdsPromise) {
+          // Cache the executed promise, not Mongoose's thenable Query. This is
+          // shared by the all-time and month-to-date category calculations,
+          // which run concurrently and must not execute the same Query twice.
           paidOrderIdsPromise = Payment.distinct("orderId", {
             status: { $in: [PAYMENT_STATUSES[2], PAYMENT_STATUSES[4]] },
             orderId: { $ne: null },
-          });
+          }).exec();
         }
         return paidOrderIdsPromise;
       };
@@ -200,17 +204,7 @@ function registerAdminDashboardRoutes({
         return [...byParent.values()].sort((left, right) => right.revenue - left.revenue);
       };
 
-      const lowStockFilter = {
-        active: true,
-        $or: [
-          { stockQty: { $lte: 0 } },
-          {
-            $expr: {
-              $lte: ["$stockQty", { $ifNull: ["$lowStockThreshold", 10] }],
-            },
-          },
-        ],
-      };
+      const lowStockFilter = lowStockProductFilter();
 
       const [
         productCount,

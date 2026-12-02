@@ -7,7 +7,8 @@ import {
   setAdminProductActive,
   updateAdminUser,
 } from "../../../lib/admin-api";
-import { singularKind } from "./admin-portal-utils";
+import { ADMIN_PAGE_IDS } from "../../../constants/admin-pages";
+import { canViewAdminPage, singularKind } from "./admin-portal-utils";
 
 /**
  * Owns the open record form (`{kind, item, ...}`) and the write actions of the
@@ -27,7 +28,7 @@ import { singularKind } from "./admin-portal-utils";
  *   toggleProductActive: (product: object) => Promise<void>,
  * }}
  */
-export function useAdminMutations({ token, page, load, setData, notify, setBusy }) {
+export function useAdminMutations({ token, user, page, load, setData, notify, setBusy }) {
   const [form, setForm] = useState(null);
 
   const save = async (body) => {
@@ -37,6 +38,9 @@ export function useAdminMutations({ token, page, load, setData, notify, setBusy 
       const result = await saveAdminRecord(kind, form.item?._id, body, token);
       setForm(null);
       await load(page);
+      if (kind === "products" && canViewAdminPage(user, ADMIN_PAGE_IDS.DASHBOARD)) {
+        await load(ADMIN_PAGE_IDS.DASHBOARD);
+      }
       notify(`${singularKind(kind)} saved successfully.`);
       return result;
     } catch (error) {
@@ -99,6 +103,9 @@ export function useAdminMutations({ token, page, load, setData, notify, setBusy 
         "success",
       );
       await load(page);
+      if (canViewAdminPage(user, ADMIN_PAGE_IDS.DASHBOARD)) {
+        await load(ADMIN_PAGE_IDS.DASHBOARD);
+      }
     } catch (error) {
       await load(page);
       notify(error.message || "Failed to update product visibility.", "error");
