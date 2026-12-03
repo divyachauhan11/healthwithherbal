@@ -34,6 +34,7 @@ export function WishlistPage({
         eyebrow="Your Saved Remedies"
         title="My Wishlist"
         copy="Herbal formulations and wellness essentials you've bookmarked."
+        bannerSrc="/images/wishlist-hero-bg.webp"
       >
         {wishedItems.length} items
       </CatalogHeading>

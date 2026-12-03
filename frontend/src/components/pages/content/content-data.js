@@ -287,6 +287,16 @@ export const CONTENT_HERO_MODIFIERS = {
   "Our Story": " story-hero",
 };
 
+/** Hero background image path for each content page. */
+export const CONTENT_HERO_IMAGES = {
+  Disclaimer: "/images/disclaimer-hero-bg.jpg",
+  "Privacy Policy": "/images/privacy-hero-bg.jpg",
+  "Shipping Policy": "/images/shipping-hero-bg.webp",
+  "Returns & Refunds": "/images/returns-hero-bg.webp",
+  "Contact Us": "/images/contact-hero-bg.jpg",
+  "Our Story": "/images/about-story-bg.jpg",
+};
+
 /** Policy pages rendered as numbered accordions with reminder highlights. */
 export const POLICY_PAGES = [
   "Disclaimer",

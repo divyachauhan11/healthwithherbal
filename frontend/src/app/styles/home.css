@@ -18,18 +18,26 @@
 
 .hero {
   background-color: #35190d;
-  background-image: url("/images/hero-bg.png");
-  background-position: center bottom;
-  background-size: cover;
   color: var(--white);
   position: relative;
+  overflow: hidden;
+  isolation: isolate;
   min-height: 650px;
+}
+
+.hero-bg-img {
+  object-fit: cover;
+  object-position: center bottom;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .hero:before {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 1;
+  pointer-events: none;
   opacity: .09;
   background-image: radial-gradient(var(--white) 0.7px, transparent 0.7px);
   background-size: 13px 13px;
@@ -38,6 +46,8 @@
 
 .hero-glow {
   position: absolute;
+  z-index: 1;
+  pointer-events: none;
   width: 560px;
   height: 560px;
   border-radius: 50%;
@@ -55,6 +65,7 @@
   align-items: center;
   gap: clamp(40px, 5vw, 80px);
   position: relative;
+  z-index: 2;
 }
 
 .hero-copy {

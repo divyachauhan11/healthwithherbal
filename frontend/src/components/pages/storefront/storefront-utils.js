@@ -60,9 +60,9 @@ export function pageFromLocation() {
     pages: "content", checkout: "checkout", account: "account",
     "order-confirmation": "order-placed", product: "product",
   };
-  return segments[0]
-    ? routes[segments[0]] || new URLSearchParams(window.location.search).get("page") || "home"
-    : new URLSearchParams(window.location.search).get("page") || "home";
+  const queryPage = new URLSearchParams(window.location.search).get("page");
+  const resolvedPage = segments[0] ? routes[segments[0]] || queryPage : queryPage;
+  return resolvedPage === "info" ? "content" : resolvedPage || "home";
 }
 
 /**

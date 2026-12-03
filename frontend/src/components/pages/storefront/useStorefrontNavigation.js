@@ -32,6 +32,7 @@ import {
  * }}
  */
 export function useStorefrontNavigation({
+  initialRoute,
   products,
   currentUser,
   sessionReady,
@@ -39,11 +40,29 @@ export function useStorefrontNavigation({
   setAuthModalOpen,
   notify,
 }) {
-  const [page, setPage] = useState("home");
-  const [selectedId, setSelectedId] = useState(null);
+  const [page, setPage] = useState(() =>
+    initialRoute?.page || (typeof window === "undefined" ? "home" : pageFromLocation()),
+  );
+  const [selectedId, setSelectedId] = useState(() => {
+    if (initialRoute?.productSlug) return initialRoute.productSlug;
+    if (typeof window === "undefined") return null;
+    const segments = window.location.pathname.split("/").filter(Boolean);
+    return segments[0] === "product" && segments[1]
+      ? decodeURIComponent(segments[1])
+      : null;
+  });
   const [catalogView, setCatalogView] = useState("All Products");
   const [catalogSearch, setCatalogSearch] = useState("");
-  const [contentPage, setContentPage] = useState("Our Story");
+  const [contentPage, setContentPage] = useState(() => {
+    if (initialRoute?.contentSlug) return contentLabel(initialRoute.contentSlug);
+    if (typeof window === "undefined") return "Our Story";
+    const segments = window.location.pathname.split("/").filter(Boolean);
+    const contentSlugFromUrl =
+      segments[0] === "pages" && segments[1] !== "order-history"
+        ? segments[1]
+        : new URLSearchParams(window.location.search).get("content");
+    return contentSlugFromUrl ? contentLabel(contentSlugFromUrl) : "Our Story";
+  });
   const [contentContext, setContentContext] = useState(null);
   const [accountStartTab, setAccountStartTab] = useState("overview");
 

@@ -27,9 +27,32 @@
 }
 
 .content-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   padding: 95px 0;
   background: var(--forest);
   color: var(--white);
+}
+
+.content-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.content-hero-bg-img {
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.content-hero .page-width {
+  position: relative;
+  z-index: 2;
 }
 
 .content-hero h1 {
@@ -260,9 +283,10 @@
 
 .content-hero.disclaimer-hero {
   background-color: var(--forest);
-  background-image: linear-gradient(rgba(36,19,14,0.56), rgba(36,19,14,0.56)), url("/images/disclaimer-hero-bg.jpg");
-  background-position: center;
-  background-size: cover;
+}
+
+.content-hero.disclaimer-hero::before {
+  background: linear-gradient(rgba(36,19,14,0.56), rgba(36,19,14,0.56));
 }
 
 .app-shell .disclaimer-hero p {
@@ -292,9 +316,10 @@
 
 .content-hero.privacy-hero {
   background-color: var(--forest);
-  background-image: linear-gradient(rgba(36,19,14,0.5), rgba(36,19,14,0.5)), url("/images/privacy-hero-bg.jpg");
-  background-position: center;
-  background-size: cover;
+}
+
+.content-hero.privacy-hero::before {
+  background: linear-gradient(rgba(36,19,14,0.5), rgba(36,19,14,0.5));
 }
 
 .privacy-hero p {
@@ -311,9 +336,6 @@
 
 .content-hero.shipping-hero {
   background-color: var(--forest-deep);
-  background-image: url("/images/shipping-hero-bg.png");
-  background-position: center;
-  background-size: cover;
 }
 
 .shipping-hero p {
@@ -335,9 +357,10 @@
 
 .content-hero.returns-hero {
   background-color: var(--forest);
-  background-image: linear-gradient(rgba(36,19,14,0.42), rgba(36,19,14,0.42)), url("/images/returns-hero-bg.png");
-  background-position: center;
-  background-size: cover;
+}
+
+.content-hero.returns-hero::before {
+  background: linear-gradient(rgba(36,19,14,0.42), rgba(36,19,14,0.42));
 }
 
 .returns-hero p {
@@ -358,9 +381,16 @@
 
 .content-hero.contact-hero {
   background-color: var(--forest);
-  background-image: linear-gradient(rgba(36,19,14,0.52), rgba(36,19,14,0.52)), url("/images/contact-hero-bg.jpg");
-  background-position: right center;
-  background-size: 110% auto;
+}
+
+.content-hero.contact-hero::before {
+  background: linear-gradient(rgba(36,19,14,0.52), rgba(36,19,14,0.52));
+}
+
+.content-hero.contact-hero .content-hero-bg-img {
+  object-position: right center;
+  transform: scale(1.1);
+  transform-origin: right center;
 }
 
 .app-shell .contact-hero p {
@@ -373,10 +403,11 @@
   position: relative;
   overflow: hidden;
   background-color: var(--forest-deep);
-  background-image: linear-gradient(90deg, rgba(36,19,14,0.84) 0%, rgba(36,19,14,0.58) 52%, rgba(36,19,14,0.3) 100%), url("/images/about-story-bg.jpg");
-  background-position: center;
-  background-size: cover;
   color: var(--white);
+}
+
+.story-hero::before {
+  background: linear-gradient(90deg, rgba(36,19,14,0.84) 0%, rgba(36,19,14,0.58) 52%, rgba(36,19,14,0.3) 100%);
 }
 
 .story-hero .page-width {

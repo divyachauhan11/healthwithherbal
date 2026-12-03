@@ -1,13 +1,16 @@
-"use client";
+import Storefront from "./storefront";
 
-import dynamic from "next/dynamic";
-import { StorefrontLoadingScreen } from "@/components/pages/storefront/StorefrontLoadingScreen";
+export default async function HomePage({ searchParams }) {
+  const params = await searchParams;
+  const routePage = params?.page || "home";
 
-const Storefront = dynamic(() => import("./storefront"), {
-  ssr: false,
-  loading: () => <StorefrontLoadingScreen />,
-});
-
-export default function HomePage() {
-  return <Storefront />;
+  return (
+    <Storefront
+      initialRoute={{
+        page: routePage === "info" ? "content" : routePage,
+        productSlug: params?.product || "",
+        contentSlug: params?.content || "",
+      }}
+    />
+  );
 }
