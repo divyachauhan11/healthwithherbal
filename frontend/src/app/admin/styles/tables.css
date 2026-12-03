@@ -6,7 +6,7 @@
   min-height: 220px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
-  scrollbar-color: #d8d1c6 transparent;
+  scrollbar-color: var(--line) transparent;
 }
 
 .admin-shell .table-wrap::-webkit-scrollbar {
@@ -18,7 +18,7 @@
 }
 
 .admin-shell .table-wrap::-webkit-scrollbar-thumb {
-  background: #d8d1c6;
+  background: var(--line);
   border-radius: 999px;
 }
 
@@ -36,10 +36,10 @@
   font-size: 11px;
   letter-spacing: .6px;
   text-transform: uppercase;
-  color: #707d77;
+  color: var(--admin-sage-500);
   font-weight: 600;
   padding: 10px 12px;
-  border-bottom: 1px solid #ebe5dc;
+  border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
 
@@ -47,13 +47,13 @@
   font-size: 13px;
   color: #384640;
   padding: 12px 12px;
-  border-bottom: 1px solid #f0ece5;
+  border-bottom: 1px solid var(--admin-surface-stone);
   line-height: 1.45;
   vertical-align: middle;
 }
 
 .admin-shell td b {
-  color: #1a2721;
+  color: var(--forest-deep);
   font-weight: 600;
 }
 
@@ -84,20 +84,20 @@
 }
 
 .admin-shell .action-dots-btn:hover, .admin-shell .row-actions-container.active .action-dots-btn {
-  background: #f1eee7;
-  border-color: #dfd8cc;
+  background: var(--admin-surface-pebble);
+  border-color: var(--line);
   color: #1f2b25;
 }
 
 .admin-shell .row-actions-dropdown {
   position: absolute;
-  background: #ffffff;
-  border: 1px solid #e2ddd3;
+  background: var(--white);
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 4px;
   min-width: 130px;
   z-index: 1000;
-  box-shadow: 0 10px 25px -4px rgba(24, 43, 34, 0.16), 0 4px 10px -2px rgba(24, 43, 34, 0.08);
+  box-shadow: 0 10px 25px -4px rgba(24,43,34,0.16), 0 4px 10px -2px rgba(24,43,34,0.08);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -127,8 +127,8 @@
 }
 
 .admin-shell .row-action-item:hover {
-  background: #f4efe7;
-  color: #17241e;
+  background: var(--admin-surface-linen);
+  color: var(--forest-deep);
 }
 
 .admin-shell .row-action-item svg {
@@ -138,65 +138,65 @@
 }
 
 .admin-shell .row-action-item:hover svg {
-  color: #17241e;
+  color: var(--forest-deep);
 }
 
 .admin-shell .row-action-item.warning {
-  color: #a56b13;
+  color: var(--warning);
 }
 
 .admin-shell .row-action-item.warning svg {
-  color: #a56b13;
+  color: var(--warning);
 }
 
 .admin-shell .row-action-item.warning:hover {
-  background: #faeed9;
-  color: #8c580b;
+  background: var(--warning-soft);
+  color: var(--admin-amber-strong);
 }
 
 .admin-shell .row-action-item.warning:hover svg {
-  color: #8c580b;
+  color: var(--admin-amber-strong);
 }
 
 .admin-shell .row-action-item.success {
-  color: #347055;
+  color: var(--success);
 }
 
 .admin-shell .row-action-item.success svg {
-  color: #347055;
+  color: var(--success);
 }
 
 .admin-shell .row-action-item.success:hover {
-  background: #edf3ef;
-  color: #23513d;
+  background: var(--success-soft);
+  color: var(--admin-forest-650);
 }
 
 .admin-shell .row-action-item.success:hover svg {
-  color: #23513d;
+  color: var(--admin-forest-650);
 }
 
 .admin-shell .row-action-item.danger {
-  color: #b84330;
+  color: var(--admin-danger-brick);
 }
 
 .admin-shell .row-action-item.danger svg {
-  color: #b84330;
+  color: var(--admin-danger-brick);
 }
 
 .admin-shell .row-action-item.danger:hover {
   background: #fdf2f0;
-  color: #a43322;
+  color: var(--danger-strong);
 }
 
 .admin-shell .row-action-item.danger:hover svg {
-  color: #a43322;
+  color: var(--danger-strong);
 }
 
 .admin-shell .action-menu {
   position: absolute;
   right: 28px;
   top: 34px;
-  background: white;
+  background: var(--admin-surface-white);
   border: 1px solid #e5dfd5;
   border-radius: 7px;
   padding: 5px;
@@ -222,7 +222,7 @@
 }
 
 .admin-shell .action-menu button.danger {
-  color: #a64735;
+  color: var(--danger);
 }
 
 .admin-shell .table-pagination-bar, .admin-shell .pagination {
@@ -230,8 +230,8 @@
   justify-content: space-between;
   align-items: center;
   padding: 12px 18px;
-  background: rgb(255, 253, 249);
-  border-top: 1px solid #ebe5dc;
+  background: rgb(255,253,249);
+  border-top: 1px solid var(--line);
   border-bottom-left-radius: 12px;
   border-bottom-right-radius: 12px;
   gap: 12px;
@@ -248,7 +248,7 @@
 }
 
 .admin-shell .pagination-info b {
-  color: #17483d;
+  color: var(--forest);
   font-weight: 700;
   margin: 0 1px;
 }
@@ -259,7 +259,7 @@
   gap: 6px;
   margin-left: 12px;
   padding-left: 12px;
-  border-left: 1px solid #e5ded3;
+  border-left: 1px solid var(--admin-border-stone);
   color: #78847e;
   font-size: 12px;
   min-height: 36px;
@@ -271,8 +271,8 @@
   padding: 0 8px;
   border: 1px solid #d4cdc3;
   border-radius: 6px;
-  background: #faf8f5;
-  color: #28342f;
+  background: var(--paper);
+  color: var(--admin-forest-400);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -281,8 +281,8 @@
 
 .admin-shell .pagination-select:focus {
   outline: none;
-  border-color: #17483d;
-  box-shadow: 0 0 0 2px rgba(23, 72, 61, 0.12);
+  border-color: var(--forest);
+  box-shadow: 0 0 0 2px var(--admin-focus-forest);
 }
 
 .admin-shell .pagination-controls, .admin-shell .pagination > div {
@@ -295,10 +295,10 @@
   min-width: 32px;
   height: 32px;
   padding: 0 8px;
-  border: 1px solid #dcd4c7;
+  border: 1px solid var(--line);
   border-radius: 6px;
-  background: #ffffff;
-  color: #4b5852;
+  background: var(--white);
+  color: var(--neutral-600);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -310,16 +310,16 @@
 }
 
 .admin-shell .pagination-btn:hover:not(:disabled):not(.active), .admin-shell .pagination button:hover:not(:disabled):not(.current) {
-  background: #f7f4ed;
+  background: var(--cream);
   border-color: #baa996;
-  color: #17483d;
+  color: var(--forest);
 }
 
 .admin-shell .pagination-btn.active, .admin-shell .pagination-btn.current, .admin-shell .pagination button.current {
-  background: #17483d !important;
-  color: #ffffff !important;
-  border-color: #17483d !important;
-  box-shadow: 0 1px 3px rgba(23, 72, 61, 0.25);
+  background: var(--forest) !important;
+  color: var(--white) !important;
+  border-color: var(--forest) !important;
+  box-shadow: 0 1px 3px rgba(23,72,61,0.25);
 }
 
 .admin-shell .pagination-btn:disabled, .admin-shell .pagination button:disabled {
@@ -336,7 +336,7 @@
 
 .admin-shell .table-pagination-bar {
   padding: 14px 18px;
-  background: linear-gradient(180deg, #fffefa, #fbf9f5);
+  background: linear-gradient(180deg, var(--paper), #fbf9f5);
   border-top-color: #e9e2d8;
   row-gap: 12px;
 }
@@ -353,7 +353,7 @@
 }
 
 .admin-shell .pagination-btn:focus-visible, .admin-shell .pagination-select:focus-visible {
-  outline: 3px solid rgba(23, 72, 61, .2);
+  outline: 3px solid rgba(23,72,61,.2);
   outline-offset: 2px;
 }
 
@@ -382,7 +382,7 @@
   font-weight: 600;
   letter-spacing: .6px;
   text-transform: uppercase;
-  color: #707d77;
+  color: var(--admin-sage-500);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -392,11 +392,11 @@
 }
 
 .admin-shell .datatable-sort-btn:hover {
-  color: #17483d;
+  color: var(--forest);
 }
 
 .admin-shell .datatable-sort-btn.active {
-  color: #17483d;
+  color: var(--forest);
   font-weight: 700;
 }
 
@@ -422,7 +422,7 @@
 .admin-shell .datatable-skeleton-cell {
   height: 18px;
   border-radius: 4px;
-  background: linear-gradient(90deg, #ede7de 25%, #f6f2ec 50%, #ede7de 75%);
+  background: linear-gradient(90deg, var(--admin-border-clay) 25%, #f6f2ec 50%, var(--admin-border-clay) 75%);
   background-size: 200% 100%;
   animation: datatable-skeleton-shimmer 1.5s infinite ease-in-out;
 }

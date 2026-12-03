@@ -1,8 +1,8 @@
 /* Low Stock Inventory Workspace */
 
 .admin-shell .status.processing, .admin-shell .status.low-stock {
-  background: #faeed9;
-  color: #a56b13;
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .admin-shell .low-stock-page {
@@ -14,9 +14,9 @@
   min-width: 0;
   padding: 0;
   overflow: hidden;
-  border-color: #e8dfd2;
-  background: #fffdf9;
-  box-shadow: 0 8px 24px rgba(48, 34, 17, .045);
+  border-color: var(--line);
+  background: var(--paper);
+  box-shadow: 0 8px 24px rgba(48,34,17,.045);
 }
 
 .admin-shell .low-stock-panel > .panel-head {
@@ -25,7 +25,7 @@
 }
 
 .admin-shell .low-stock-panel .panel-head h2 {
-  color: #382719;
+  color: var(--admin-espresso-750);
   font-size: 21px;
 }
 
@@ -60,7 +60,7 @@
   padding: 14px 22px;
   border-top: 1px solid #f0e8de;
   border-bottom: 1px solid #ece3d8;
-  background: linear-gradient(110deg, #fffdf9, #faf6ef);
+  background: linear-gradient(110deg, var(--paper), var(--paper));
 }
 
 .admin-shell .low-stock-panel .search.small {
@@ -68,14 +68,14 @@
   width: min(460px, 100%);
   height: 42px;
   padding: 0 13px;
-  border: 1px solid #e5dccf;
+  border: 1px solid var(--line);
   border-radius: 9px;
-  background: #fffefa;
+  background: var(--paper);
 }
 
 .admin-shell .low-stock-panel .search.small:focus-within {
   border-color: #bd8b5f;
-  box-shadow: 0 0 0 3px rgba(189, 139, 95, .12);
+  box-shadow: 0 0 0 3px rgba(189,139,95,.12);
 }
 
 .admin-shell .low-stock-data-table .table-wrap {
@@ -157,7 +157,7 @@
 
 .admin-shell .low-stock-badge.is-out {
   border-color: #f3c8c2;
-  background: #fff0ee;
+  background: var(--danger-soft);
   color: #a5392b;
 }
 
@@ -202,14 +202,14 @@
   padding: 0 8px;
   border: 1px solid #e1d8cd;
   border-radius: 7px;
-  background: #fff;
+  background: var(--white);
   color: #3c352e;
   font: inherit;
   font-size: 11px;
 }
 
 .admin-shell .low-stock-quantity-input:focus {
-  outline: 2px solid rgba(23, 72, 61, .18);
+  outline: 2px solid rgba(23,72,61,.18);
   border-color: #537a6d;
 }
 

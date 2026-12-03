@@ -171,7 +171,7 @@ async function parseResponse(response) {
     }
     if (response.status === 429) {
       throw new ApiError(
-        "Too many requests. Please wait a moment, then try uploading the image again.",
+        "Too many requests. Please wait a moment, then try again.",
         {
           status: response.status,
           data: { contentType, responsePreview: preview },

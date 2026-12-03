@@ -13,10 +13,10 @@
 }
 
 .admin-shell .blog-card {
-  border: 1px solid #e5ded3;
+  border: 1px solid var(--admin-border-stone);
   border-radius: 9px;
   overflow: hidden;
-  background: #fff;
+  background: var(--white);
 }
 
 .admin-shell .blog-art {
@@ -28,7 +28,7 @@
 }
 
 .admin-shell .blog-1 .blog-art {
-  background: linear-gradient(135deg, #b65c3d, #d69a76);
+  background: linear-gradient(135deg, var(--forest-soft), #d69a76);
 }
 
 .admin-shell .blog-2 .blog-art {
@@ -39,7 +39,7 @@
   font-size: 8px;
   text-transform: uppercase;
   letter-spacing: 1px;
-  color: white;
+  color: var(--admin-surface-white);
   border: 1px solid #ffffff55;
   border-radius: 10px;
   padding: 4px 8px;
@@ -57,14 +57,14 @@
 .admin-shell .blog-body h2 {
   font-family: 'Playfair Display';
   font-size: 18px;
-  color: #24352f;
+  color: var(--neutral-800);
   margin: 7px 0;
 }
 
 .admin-shell .blog-body p {
   font-size: 9px;
   line-height: 1.5;
-  color: #7d8581;
+  color: var(--neutral-500);
 }
 
 .admin-shell .blog-body > div {
@@ -92,13 +92,13 @@
   justify-content: space-between;
   gap: 16px;
   padding-bottom: 16px;
-  border-bottom: 1px solid #eee5d8;
+  border-bottom: 1px solid var(--line);
 }
 
 .admin-shell .blog-comments-panel-heading > div > span {
   display: block;
   margin-top: 12px;
-  color: #9b775d;
+  color: var(--sage);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .12em;
@@ -107,15 +107,15 @@
 
 .admin-shell .blog-comments-panel-heading h2 {
   margin: 5px 0 0;
-  color: #352116;
+  color: var(--forest);
   font: 400 27px "DM Serif Display", serif;
 }
 
 .admin-shell .blog-comments-panel-heading > strong {
   display: grid;
   gap: 3px;
-  color: #98621b;
-  background: #fff0d7;
+  color: var(--warning);
+  background: var(--warning-soft);
   padding: 8px 11px;
   border-radius: 12px;
   font-size: 13px;
@@ -156,10 +156,10 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid #e8dfd0;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: #fffdf8;
-  color: #76695c;
+  background: var(--paper);
+  color: var(--admin-taupe-600);
   padding: 8px 12px;
   font-size: 11px;
   font-weight: 600;
@@ -178,19 +178,19 @@
 
 .admin-shell .blog-comment-filters button.active {
   border-color: #6a4a31;
-  background: #352116;
-  color: #fff;
+  background: var(--forest);
+  color: var(--white);
 }
 
 .admin-shell .blog-comment-filters button.active span {
-  background: #fffdf8;
+  background: var(--paper);
   color: #4a2c1a;
 }
 
 .admin-shell .blog-admin-comment {
-  border: 1px solid #e9e1d6;
+  border: 1px solid var(--sage-light);
   border-radius: 11px;
-  background: #fffdf9;
+  background: var(--paper);
   padding: 16px;
 }
 
@@ -207,12 +207,12 @@
 }
 
 .admin-shell .blog-admin-comment-top strong {
-  color: #352116;
+  color: var(--forest);
   font-size: 13px;
 }
 
 .admin-shell .blog-admin-comment-top small {
-  color: #8d8174;
+  color: var(--admin-taupe-400);
   font-size: 11px;
 }
 
@@ -220,25 +220,25 @@
   border-radius: 999px;
   padding: 5px 9px;
   color: #725d43;
-  background: #f2eee7;
+  background: var(--sage-light);
   font-size: 10px;
   font-weight: 700;
   text-transform: capitalize;
 }
 
 .admin-shell .blog-comment-status.pending {
-  color: #98621b;
-  background: #fff0d7;
+  color: var(--warning);
+  background: var(--warning-soft);
 }
 
 .admin-shell .blog-comment-status.approved {
-  color: #347148;
+  color: var(--success);
   background: #e7f3e9;
 }
 
 .admin-shell .blog-comment-status.rejected {
-  color: #a0443b;
-  background: #fae9e6;
+  color: var(--danger);
+  background: var(--admin-danger-blush);
 }
 
 .admin-shell .blog-admin-comment > p {
@@ -251,14 +251,14 @@
 
 .admin-shell .blog-admin-comment-footer {
   padding-top: 12px;
-  border-top: 1px solid #eee8df;
+  border-top: 1px solid var(--line);
 }
 
 .admin-shell .blog-admin-comment-footer > span, .admin-shell .blog-admin-comment-footer > div {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: #897d70;
+  color: var(--neutral-500);
   font-size: 10px;
 }
 
@@ -269,7 +269,7 @@
   border: 1px solid #dce8de;
   border-radius: 7px;
   background: #f3f8f3;
-  color: #347148;
+  color: var(--success);
   padding: 7px 9px;
   font-size: 10px;
   font-weight: 700;
@@ -278,7 +278,7 @@
 .admin-shell .blog-admin-comment-footer .blog-comment-reject {
   border-color: #f0d9d5;
   background: #fff7f5;
-  color: #a0443b;
+  color: var(--danger);
 }
 
 .admin-shell .blog-admin-comment-footer button:disabled {
@@ -288,12 +288,12 @@
 
 .admin-shell .blog-comments-error {
   margin: 0;
-  color: #a0443b;
+  color: var(--danger);
   font-size: 12px;
 }
 
 .admin-shell .blog-comments-empty {
-  color: #817365;
+  color: var(--neutral-500);
   font-size: 13px;
 }
 
@@ -304,7 +304,7 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(22, 18, 14, 0.58);
+  background: rgba(22,18,14,0.58);
   backdrop-filter: blur(4px);
 }
 
@@ -313,10 +313,10 @@
   max-height: min(88vh, 900px);
   overflow: auto;
   padding: 28px 30px 30px;
-  border: 1px solid rgba(255, 255, 255, .8);
+  border: 1px solid rgba(255,255,255,.8);
   border-radius: 28px;
-  background: #fff;
-  box-shadow: 0 24px 80px rgba(22, 18, 14, 0.28);
+  background: var(--white);
+  box-shadow: 0 24px 80px rgba(22,18,14,0.28);
 }
 
 .admin-shell .blog-comments-modal-close {
@@ -334,7 +334,7 @@
 
 .admin-shell .blog-comments-modal-close:hover {
   background: #f1f3f6;
-  color: #352116;
+  color: var(--forest);
 }
 
 .admin-shell .blog-comments-modal .blog-comments-panel {
@@ -360,7 +360,7 @@
 
 .admin-shell .blog-comments-modal .blog-comments-panel-heading h2 {
   margin: 0 0 5px;
-  color: #10233d;
+  color: var(--admin-navy);
   font: 800 25px/1.3 "DM Sans", sans-serif;
 }
 
@@ -382,13 +382,13 @@
 
 .admin-shell .blog-comments-modal .blog-admin-comment {
   padding: 20px;
-  border-color: #edf0f4;
+  border-color: var(--neutral-100);
   border-radius: 20px;
   background: #fafbfc;
 }
 
 .admin-shell .blog-comments-modal .blog-admin-comment-top strong {
-  color: #10233d;
+  color: var(--admin-navy);
   font-size: 16px;
 }
 
@@ -418,9 +418,9 @@
 .admin-shell .blog-comments-modal .blog-admin-comment > p {
   margin: 14px 0 0;
   padding: 16px;
-  border: 1px solid #edf0f4;
+  border: 1px solid var(--neutral-100);
   border-radius: 17px;
-  background: #fff;
+  background: var(--white);
   color: #31415c;
   font-size: 13px;
   line-height: 1.65;
@@ -446,7 +446,7 @@
   border: 0;
   border-radius: 999px;
   padding: 8px 13px;
-  color: #fff;
+  color: var(--white);
   background: #0c9b71;
   font-size: 11px;
 }
@@ -466,7 +466,7 @@
   justify-content: space-between;
   gap: 18px;
   padding: 18px 20px;
-  border-bottom: 1px solid #eee5d8;
+  border-bottom: 1px solid var(--line);
 }
 
 .admin-shell .blog-manager-toolbar > .search {
@@ -490,7 +490,7 @@
 }
 
 .admin-shell .blog-manager-total strong {
-  color: #352116;
+  color: var(--forest);
 }
 
 .admin-shell .blog-manager-view-toggle {
@@ -500,7 +500,7 @@
   border: 1px solid #e6d9cb;
   border-radius: 9px;
   padding: 3px;
-  background: #fffdf8;
+  background: var(--paper);
 }
 
 .admin-shell .blog-manager-view-toggle button {
@@ -521,11 +521,11 @@
 
 .admin-shell .blog-manager-view-toggle button.active {
   background: #5a2f1b;
-  color: #fff;
+  color: var(--white);
 }
 
 .admin-shell .blog-manager-view-toggle button:focus-visible {
-  outline: 2px solid #b65c3d;
+  outline: 2px solid var(--forest-soft);
   outline-offset: 2px;
 }
 
@@ -536,7 +536,7 @@
   min-height: 42px;
   border: 1px solid #d8c9bb;
   border-radius: 8px;
-  background: #fffdf8;
+  background: var(--paper);
   color: #9c4c30;
   padding: 0 14px;
   font-size: 12px;
@@ -569,8 +569,8 @@
 
 .admin-shell .blog-admin-list-table th {
   padding: 12px 14px;
-  background: #fcf9f2;
-  color: #897d70;
+  background: var(--paper);
+  color: var(--neutral-500);
   font-size: 9px;
   font-weight: 800;
   letter-spacing: .08em;
@@ -580,8 +580,8 @@
 
 .admin-shell .blog-admin-list-table td {
   padding: 12px 14px;
-  border-top: 1px solid #f0e9df;
-  color: #5e5348;
+  border-top: 1px solid var(--sage-light);
+  color: var(--muted);
   font-size: 11px;
   vertical-align: middle;
 }
@@ -633,7 +633,7 @@
   display: -webkit-box;
   max-width: 300px;
   overflow: hidden;
-  color: #897d70;
+  color: var(--neutral-500);
   font-size: 10px;
   line-height: 1.4;
   -webkit-box-orient: vertical;
@@ -644,8 +644,8 @@
   display: inline-flex;
   border-radius: 999px;
   padding: 5px 9px;
-  background: #f4e8da;
-  color: #805d3c;
+  background: var(--admin-amber-tint);
+  color: var(--admin-amber-dark);
   font-size: 9px;
   font-weight: 800;
   text-transform: capitalize;
@@ -653,8 +653,8 @@
 }
 
 .admin-shell .blog-admin-list-status.published {
-  background: #e5f2e8;
-  color: #3b754b;
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .admin-shell .blog-admin-list-table .blog-admin-card-metrics, .admin-shell .blog-admin-list-table .blog-admin-card-actions {
@@ -673,7 +673,7 @@
   flex-direction: column;
   border: 1px solid #e8e1d8;
   border-radius: 15px;
-  background: #fff;
+  background: var(--white);
   box-shadow: 0 3px 12px #2b20120a;
   transition: transform .18s ease, box-shadow .18s ease;
 }
@@ -728,20 +728,20 @@
   max-width: 58%;
   overflow: hidden;
   background: #211911e8;
-  color: #fff;
+  color: var(--white);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .admin-shell .blog-admin-card-status {
   right: 13px;
-  background: #f4e8da;
-  color: #805d3c;
+  background: var(--admin-amber-tint);
+  color: var(--admin-amber-dark);
 }
 
 .admin-shell .blog-admin-card-status.published {
   background: #13865e;
-  color: #fff;
+  color: var(--white);
 }
 
 .admin-shell .blog-admin-card-body {
@@ -854,7 +854,7 @@
 
 .admin-shell .blog-admin-pending-count {
   border-radius: 999px;
-  background: #fff0d7;
+  background: var(--warning-soft);
   color: #a65a12;
   padding: 3px 6px;
   font-size: 9px;
@@ -884,19 +884,19 @@
 }
 
 .admin-shell .blog-admin-card-actions button.delete:hover {
-  background: #fff0ee;
+  background: var(--danger-soft);
 }
 
 .admin-shell .blog-admin-card-empty {
   padding: 50px 20px;
-  color: #817365;
+  color: var(--neutral-500);
   text-align: center;
   font-size: 13px;
 }
 
 .admin-shell .blog-card-manager > .table-pagination-bar {
   margin: 0 20px 18px;
-  border-top: 1px solid #eee5d8;
+  border-top: 1px solid var(--line);
 }
 
 @media (max-width: 760px) {

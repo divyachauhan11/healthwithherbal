@@ -15,7 +15,7 @@ export function AdminPasswordField() {
         <input
           name="password"
           type={showPassword ? "text" : "password"}
-          autoComplete="new-password"
+          autoComplete="current-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           placeholder="Enter your password"

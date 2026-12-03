@@ -18,7 +18,7 @@
 
 .admin-shell td.cell-customer .customer-name {
   font-weight: 600;
-  color: #1a2721;
+  color: var(--forest-deep);
   display: block;
 }
 
@@ -31,7 +31,7 @@
 .admin-shell .order-note-cell {
   display: -webkit-box;
   overflow: hidden;
-  color: #55625b;
+  color: var(--admin-sage-600);
   line-height: 1.45;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
@@ -101,8 +101,8 @@
 
 .admin-shell .order-item-qty {
   font-weight: 700;
-  color: #3f6050;
-  background: #e9f0ec;
+  color: var(--admin-forest-100);
+  background: var(--success-soft);
   padding: 1px 5px;
   border-radius: 4px;
   font-size: 11px;
@@ -134,7 +134,7 @@
   min-width: 120px;
   max-width: 160px;
   white-space: normal;
-  color: #55625b;
+  color: var(--admin-sage-600);
 }
 
 .admin-shell th.th-total, .admin-shell td.cell-total {
@@ -169,33 +169,33 @@
   font-size: 12px;
   font-weight: 600;
   text-transform: capitalize;
-  background: #edf3ef;
-  color: #347055;
+  background: var(--success-soft);
+  color: var(--success);
   outline: none;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .admin-shell .status-select:focus {
-  border-color: #8fa79e;
-  box-shadow: 0 0 0 2px rgba(52, 112, 85, 0.15);
+  border-color: var(--admin-sage-150);
+  box-shadow: 0 0 0 2px var(--success-overlay);
 }
 
 .admin-shell .status-select.processing, .admin-shell .status-select.placed {
-  background: #faeed9;
-  color: #a56b13;
+  background: var(--warning-soft);
+  color: var(--warning);
   border-color: #eddac0;
 }
 
 .admin-shell .status-select.shipped {
-  background: #e5edf0;
-  color: #4d6d79;
+  background: var(--info-soft);
+  color: var(--info);
   border-color: #d1dfd5;
 }
 
 .admin-shell .status-select.cancelled {
   background: #f1e5e1;
-  color: #a14e36;
+  color: var(--danger);
   border-color: #e5d1cb;
 }
 
@@ -236,10 +236,10 @@
   width: min(860px,100%);
   max-height: min(92vh,900px);
   overflow: hidden;
-  border: 1px solid #e8dfd2;
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: #fffdf9;
-  box-shadow: 0 28px 90px rgba(20,12,6,.32);
+  background: var(--paper);
+  box-shadow: 0 28px 90px var(--admin-shadow-backdrop);
   color: #34251a;
 }
 
@@ -252,8 +252,8 @@
   justify-content: space-between;
   gap: 20px;
   padding: 23px 26px 19px;
-  border-bottom: 1px solid #eee6dc;
-  background: #fffdf9;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
 }
 
 .order-detail-eyebrow {
@@ -282,10 +282,10 @@
   width: 38px;
   height: 38px;
   flex: none;
-  border: 1px solid #e8dfd2;
+  border: 1px solid var(--line);
   border-radius: 50%;
-  background: white;
-  color: #6f6255;
+  background: var(--admin-surface-white);
+  color: var(--admin-taupe-650);
   cursor: pointer;
 }
 
@@ -310,9 +310,9 @@
   gap: 8px;
   min-width: 0;
   padding: 13px 14px;
-  border: 1px solid #eee5d9;
+  border: 1px solid var(--sage-light);
   border-radius: 11px;
-  background: #faf7f1;
+  background: var(--paper);
 }
 
 .order-detail-summary-grid article > span, .order-detail-totals span {
@@ -347,14 +347,14 @@
 .order-detail-card {
   min-width: 0;
   padding: 15px 16px;
-  border: 1px solid #eee5d9;
+  border: 1px solid var(--sage-light);
   border-radius: 11px;
-  background: #fff;
+  background: var(--white);
 }
 
 .order-detail-card h3, .order-detail-items h3 {
   margin: 0 0 10px;
-  color: #402b1d;
+  color: var(--forest);
   font-size: 15px;
   font-weight: 700;
 }
@@ -394,7 +394,7 @@
   align-items: center;
   gap: 12px;
   padding: 11px 4px;
-  border-top: 1px solid #eee8df;
+  border-top: 1px solid var(--line);
 }
 
 .order-detail-item > img, .order-detail-item-image {
@@ -403,9 +403,9 @@
   height: 48px;
   place-items: center;
   object-fit: cover;
-  border: 1px solid #eee5d9;
+  border: 1px solid var(--sage-light);
   border-radius: 8px;
-  background: #f4efe7;
+  background: var(--admin-surface-linen);
   color: #8b7c6d;
 }
 
@@ -417,7 +417,7 @@
 
 .order-detail-item > div strong {
   overflow: hidden;
-  color: #39291e;
+  color: var(--admin-espresso-700);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -440,7 +440,7 @@
   max-width: 350px;
   margin: 12px 0 0 auto;
   padding-top: 14px;
-  border-top: 1px solid #eae1d5;
+  border-top: 1px solid var(--admin-border-linen);
 }
 
 .order-detail-totals > div {
@@ -457,14 +457,14 @@
 
 .order-detail-totals .order-detail-grand-total {
   padding-top: 9px;
-  border-top: 1px solid #eae1d5;
-  color: #332217;
+  border-top: 1px solid var(--admin-border-linen);
+  color: var(--admin-espresso-900);
   font-size: 14px;
   font-weight: 700;
 }
 
 .order-detail-grand-total strong {
-  color: #332217;
+  color: var(--admin-espresso-900);
   font-size: 16px;
 }
 
@@ -481,10 +481,10 @@
   width: min(1200px,calc(100vw - 40px));
   max-height: min(94vh,1100px);
   overflow: auto;
-  border: 1px solid #e8dfd2;
+  border: 1px solid var(--line);
   border-radius: 16px;
-  background: #fffdf9;
-  box-shadow: 0 28px 90px rgba(20,12,6,.32);
+  background: var(--paper);
+  box-shadow: 0 28px 90px var(--admin-shadow-backdrop);
   overflow-x: hidden;
 }
 

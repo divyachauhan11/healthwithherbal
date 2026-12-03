@@ -43,7 +43,7 @@
 
 .admin-shell .confirm-modal {
   width: min(420px, 100%);
-  background: #fffdf9;
+  background: var(--paper);
   border-radius: 12px;
   padding: 28px;
   text-align: center;
@@ -58,7 +58,7 @@
   place-items: center;
   margin: 0 auto 14px;
   background: #f7e6e1;
-  color: #a64735;
+  color: var(--danger);
 }
 
 .admin-shell .confirm-modal h2 {
@@ -83,8 +83,8 @@
 
 .admin-shell .delete-button {
   border: 0;
-  background: #a64735;
-  color: white;
+  background: var(--danger);
+  color: var(--admin-surface-white);
   border-radius: 6px;
   padding: 8px 13px;
   font-size: 10px;
@@ -95,7 +95,7 @@
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background: rgba(15, 28, 22, 0.65);
+  background: rgba(15,28,22,0.65);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   display: flex;
@@ -106,13 +106,13 @@
 }
 
 .admin-shell .admin-modal-card, .admin-modal-card {
-  background: #ffffff;
+  background: var(--white);
   width: 100%;
   max-width: 860px;
   max-height: 90vh;
   border-radius: 14px;
-  border: 1px solid #e5ded2;
-  box-shadow: 0 25px 60px -10px rgba(12, 28, 20, 0.35), 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--sage-light);
+  box-shadow: 0 25px 60px -10px rgba(12,28,20,0.35), 0 10px 25px -5px var(--shadow-color-light);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -121,8 +121,8 @@
 
 .admin-shell .admin-modal-header, .admin-modal-header {
   padding: 18px 24px;
-  background: #faf8f5;
-  border-bottom: 1px solid #ebe5dc;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -134,21 +134,21 @@
   margin: 0;
   font-family: 'Playfair Display', serif;
   font-size: 22px;
-  color: #20312a;
+  color: var(--forest-deep);
 }
 
 .admin-shell .admin-modal-header p, .admin-modal-header p {
   margin: 4px 0 0;
   font-size: 11px;
-  color: #7b8580;
+  color: var(--neutral-500);
 }
 
 .admin-shell .admin-modal-close, .admin-modal-close {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid #e2ddd3;
-  background: #ffffff;
+  border: 1px solid var(--line);
+  background: var(--white);
   color: #55625c;
   display: grid;
   place-items: center;
@@ -159,7 +159,7 @@
 
 .admin-shell .admin-modal-close:hover, .admin-modal-close:hover {
   background: #f1ede5;
-  color: #17241e;
+  color: var(--forest-deep);
   border-color: #d4ccbf;
 }
 
@@ -174,7 +174,7 @@
   padding: 24px;
   overflow-y: auto;
   flex: 1;
-  background: #ffffff;
+  background: var(--paper);
 }
 
 .admin-shell .admin-modal-body::-webkit-scrollbar, .admin-modal-body::-webkit-scrollbar {
@@ -188,8 +188,8 @@
 
 .admin-shell .admin-modal-footer, .admin-modal-footer {
   padding: 14px 24px;
-  background: #faf8f5;
-  border-top: 1px solid #ebe5dc;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -215,28 +215,28 @@
 }
 
 .admin-shell .admin-modal-footer button.outline, .admin-modal-footer button.outline {
-  background: #ffffff;
-  border: 1px solid #d5cec2;
-  color: #4b5852;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  background: var(--white);
+  border: 1px solid var(--admin-border-dune);
+  color: var(--neutral-600);
+  box-shadow: 0 1px 2px var(--shadow-color-subtle);
 }
 
 .admin-shell .admin-modal-footer button.outline:hover:not(:disabled), .admin-modal-footer button.outline:hover:not(:disabled) {
-  background: #f7f4ed;
-  border-color: #beb4a3;
-  color: #203129;
+  background: var(--cream);
+  border-color: var(--admin-border-khaki);
+  color: var(--admin-forest-700);
 }
 
 .admin-shell .admin-modal-footer button.primary, .admin-modal-footer button.primary {
-  background: #b65c3d;
-  border: 1px solid #b65c3d;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(182, 92, 61, 0.22);
+  background: var(--forest-soft);
+  border: 1px solid var(--forest-soft);
+  color: var(--white);
+  box-shadow: 0 4px 12px var(--admin-terracotta-glow);
 }
 
 .admin-shell .admin-modal-footer button.primary:hover:not(:disabled), .admin-modal-footer button.primary:hover:not(:disabled) {
-  background: #a44e33;
-  border-color: #a44e33;
+  background: var(--forest-soft);
+  border-color: var(--forest-soft);
 }
 
 .admin-shell .admin-modal-footer button:disabled, .admin-modal-footer button:disabled {
@@ -248,7 +248,7 @@
   position: fixed;
   inset: 0;
   z-index: 1300;
-  background: rgba(12, 24, 18, 0.72);
+  background: rgba(12,24,18,0.72);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: flex;
@@ -259,12 +259,12 @@
 }
 
 .admin-delete-modal-card {
-  background: #ffffff;
+  background: var(--white);
   width: 100%;
   max-width: 490px;
   border-radius: 16px;
-  border: 1px solid #e7ded2;
-  box-shadow: 0 25px 65px -12px rgba(8, 20, 14, 0.45), 0 10px 25px -6px rgba(0, 0, 0, 0.12);
+  border: 1px solid var(--sage-light);
+  box-shadow: 0 25px 65px -12px rgba(8,20,14,0.45), 0 10px 25px -6px rgba(0,0,0,0.12);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -279,7 +279,7 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #e54d38, #b83a26);
+  background: linear-gradient(90deg, #e54d38, var(--danger));
 }
 
 .admin-delete-modal-card.is-blocked::before {
@@ -289,7 +289,7 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #f59e0b, #d97706);
+  background: linear-gradient(90deg, var(--warning), var(--warning));
 }
 
 .admin-delete-modal-top {
@@ -311,23 +311,23 @@
 
 .admin-delete-modal-icon-badge.badge-danger {
   background: linear-gradient(135deg, #fcedeb 0%, #fce2de 100%);
-  color: #b83a26;
-  box-shadow: 0 0 0 6px rgba(184, 58, 38, 0.08);
+  color: var(--danger);
+  box-shadow: 0 0 0 6px var(--admin-danger-glow);
   animation: dangerIconPulse 2.4s infinite ease-in-out;
 }
 
 .admin-delete-modal-icon-badge.badge-blocked {
-  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-  color: #d97706;
-  box-shadow: 0 0 0 6px rgba(217, 119, 6, 0.1);
+  background: linear-gradient(135deg, var(--warning-soft) 0%, var(--warning-light) 100%);
+  color: var(--warning);
+  box-shadow: 0 0 0 6px rgba(217,119,6,0.1);
 }
 
 .admin-delete-modal-close {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid #e5ded2;
-  background: #ffffff;
+  border: 1px solid var(--sage-light);
+  background: var(--white);
   color: #617068;
   display: flex;
   align-items: center;
@@ -338,7 +338,7 @@
 
 .admin-delete-modal-close:hover {
   background: #f4ede3;
-  color: #17241e;
+  color: var(--forest-deep);
   border-color: #d8cebe;
 }
 
@@ -370,14 +370,14 @@
 }
 
 .admin-delete-preview-box {
-  background: #faf8f4;
+  background: var(--admin-surface-cream);
   border: 1px solid #eae2d5;
   border-radius: 12px;
   padding: 13px;
   display: flex;
   align-items: center;
   gap: 14px;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.02);
+  box-shadow: inset 0 1px 3px var(--shadow-color-faint);
 }
 
 .admin-delete-preview-thumb {
@@ -454,7 +454,7 @@
   display: inline-block;
   padding: 2px 7px;
   border-radius: 4px;
-  background: #ffffff;
+  background: var(--white);
   border: 1px solid #ded6c9;
   font-size: 10px;
   font-weight: 600;
@@ -478,19 +478,19 @@
 }
 
 .admin-delete-warning-box.danger .warning-icon {
-  color: #b83a26;
+  color: var(--danger);
   flex-shrink: 0;
   margin-top: 2px;
 }
 
 .admin-delete-warning-box.blocked {
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  color: #92400e;
+  background: var(--warning-soft);
+  border: 1px solid var(--warning-border);
+  color: var(--warning-dark);
 }
 
 .admin-delete-warning-box.blocked .warning-icon {
-  color: #d97706;
+  color: var(--warning);
   flex-shrink: 0;
   margin-top: 2px;
 }
@@ -509,7 +509,7 @@
 
 .admin-delete-modal-footer {
   padding: 16px 24px;
-  background: #faf8f5;
+  background: var(--paper);
   border-top: 1px solid #ebe4d8;
   display: flex;
   align-items: center;
@@ -533,26 +533,26 @@
 
 .admin-delete-btn.secondary {
   border: 1px solid #dcd3c5;
-  background: #ffffff;
+  background: var(--white);
   color: #3b4b42;
 }
 
 .admin-delete-btn.secondary:hover {
   background: #f2ece1;
-  color: #17241e;
+  color: var(--forest-deep);
   border-color: #cbbfad;
 }
 
 .admin-delete-btn.danger-action {
   border: none;
   background: linear-gradient(135deg, #cc3f2a 0%, #aa2f1d 100%);
-  color: #ffffff;
-  box-shadow: 0 3px 12px rgba(184, 58, 38, 0.32);
+  color: var(--white);
+  box-shadow: 0 3px 12px rgba(184,58,38,0.32);
 }
 
 .admin-delete-btn.danger-action:hover:not(:disabled) {
   background: linear-gradient(135deg, #d8452f 0%, #ba3421 100%);
-  box-shadow: 0 5px 16px rgba(184, 58, 38, 0.42);
+  box-shadow: 0 5px 16px rgba(184,58,38,0.42);
   transform: translateY(-1px);
 }
 
@@ -563,14 +563,14 @@
 
 .admin-delete-btn.primary-action {
   border: none;
-  background: linear-gradient(135deg, #2b4c3b 0%, #1e382b 100%);
-  color: #ffffff;
-  box-shadow: 0 3px 12px rgba(35, 62, 49, 0.28);
+  background: linear-gradient(135deg, #2b4c3b 0%, var(--admin-forest-800) 100%);
+  color: var(--white);
+  box-shadow: 0 3px 12px rgba(35,62,49,0.28);
 }
 
 .admin-delete-btn.primary-action:hover {
-  background: linear-gradient(135deg, #345c47 0%, #244334 100%);
-  box-shadow: 0 5px 16px rgba(35, 62, 49, 0.38);
+  background: linear-gradient(135deg, #345c47 0%, var(--admin-forest-550) 100%);
+  box-shadow: 0 5px 16px rgba(35,62,49,0.38);
   transform: translateY(-1px);
 }
 
@@ -578,7 +578,7 @@
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: rgba(28, 18, 12, 0.55);
+  background: rgba(28,18,12,0.55);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
   display: flex;
@@ -592,9 +592,9 @@
   position: relative;
   width: 100%;
   max-width: 440px;
-  background: #ffffff;
+  background: var(--white);
   border-radius: 20px;
-  box-shadow: 0 25px 60px -15px rgba(28, 18, 12, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 25px 60px -15px rgba(28,18,12,0.3), 0 0 0 1px rgba(0,0,0,0.06);
   padding: 28px 24px 24px;
   display: flex;
   flex-direction: column;
@@ -612,8 +612,8 @@
   height: 32px;
   border-radius: 50%;
   border: none;
-  background: #f3f4f6;
-  color: #6b7280;
+  background: var(--neutral-100);
+  color: var(--neutral-500);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -622,8 +622,8 @@
 }
 
 .hwh-confirm-modal-close:hover:not(:disabled) {
-  background: #e5e7eb;
-  color: #111827;
+  background: var(--neutral-200);
+  color: var(--neutral-900);
 }
 
 .hwh-confirm-modal-close:disabled {
@@ -642,20 +642,20 @@
 }
 
 .hwh-confirm-modal-icon-badge.badge-danger {
-  background: #fee2e2;
-  color: #dc2626;
-  box-shadow: 0 0 0 6px #fef2f2;
+  background: var(--danger-soft);
+  color: var(--danger);
+  box-shadow: 0 0 0 6px var(--danger-soft);
 }
 
 .hwh-confirm-modal-icon-badge.badge-warning {
-  background: #fef3c7;
-  color: #d97706;
-  box-shadow: 0 0 0 6px #fffbeb;
+  background: var(--warning-light);
+  color: var(--warning);
+  box-shadow: 0 0 0 6px var(--warning-soft);
 }
 
 .hwh-confirm-modal-icon-badge.badge-default {
   background: #e0f2fe;
-  color: #0284c7;
+  color: var(--info-strong);
   box-shadow: 0 0 0 6px #f0f9ff;
 }
 
@@ -668,14 +668,14 @@
   font-family: inherit;
   font-size: 20px;
   font-weight: 700;
-  color: #111827;
+  color: var(--neutral-900);
   margin: 0 0 8px;
   line-height: 1.3;
 }
 
 .hwh-confirm-modal-desc {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--neutral-500);
   line-height: 1.5;
   margin: 0;
   word-break: break-word;
@@ -703,44 +703,44 @@
 }
 
 .hwh-confirm-btn.secondary {
-  background: #f3f4f6;
-  color: #374151;
-  border-color: #e5e7eb;
+  background: var(--neutral-100);
+  color: var(--neutral-700);
+  border-color: var(--neutral-200);
 }
 
 .hwh-confirm-btn.secondary:hover:not(:disabled) {
-  background: #e5e7eb;
-  color: #111827;
+  background: var(--neutral-200);
+  color: var(--neutral-900);
 }
 
 .hwh-confirm-btn.action-danger {
-  background: #dc2626;
-  color: #ffffff;
+  background: var(--danger);
+  color: var(--white);
 }
 
 .hwh-confirm-btn.action-danger:hover:not(:disabled) {
-  background: #b91c1c;
-  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+  background: var(--danger-strong);
+  box-shadow: 0 4px 12px rgba(220,38,38,0.35);
 }
 
 .hwh-confirm-btn.action-warning {
-  background: #d97706;
-  color: #ffffff;
+  background: var(--warning);
+  color: var(--white);
 }
 
 .hwh-confirm-btn.action-warning:hover:not(:disabled) {
-  background: #b45309;
-  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+  background: var(--warning);
+  box-shadow: 0 4px 12px rgba(217,119,6,0.35);
 }
 
 .hwh-confirm-btn.action-default {
   background: #2b1810;
-  color: #ffffff;
+  color: var(--white);
 }
 
 .hwh-confirm-btn.action-default:hover:not(:disabled) {
-  background: #4a2413;
-  box-shadow: 0 4px 12px rgba(43, 24, 16, 0.35);
+  background: var(--forest);
+  box-shadow: 0 4px 12px rgba(43,24,16,0.35);
 }
 
 .hwh-confirm-btn:disabled {
@@ -770,10 +770,10 @@
 
 @keyframes dangerIconPulse {
   0%, 100% {
-    box-shadow: 0 0 0 6px rgba(184, 58, 38, 0.08);
+    box-shadow: 0 0 0 6px var(--admin-danger-glow);
   }
   50% {
-    box-shadow: 0 0 0 12px rgba(184, 58, 38, 0.16);
+    box-shadow: 0 0 0 12px rgba(184,58,38,0.16);
   }
 }
 

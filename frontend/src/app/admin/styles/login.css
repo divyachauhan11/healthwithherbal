@@ -19,18 +19,18 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: radial-gradient(circle at 15% 15%, #e7eee8, transparent 35%), #f6f4ee;
+  background: radial-gradient(circle at 15% 15%, var(--sage-light), transparent 35%), var(--paper);
   box-sizing: border-box;
 }
 
 .admin-shell .admin-login, .admin-login {
   width: min(430px, 100%);
   margin: 0 auto;
-  background: #fffdf9;
-  border: 1px solid #e8e2d8;
+  background: var(--white);
+  border: 1px solid var(--line);
   border-radius: 18px;
   padding: 38px;
-  box-shadow: 0 22px 70px #23382c16;
+  box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -40,8 +40,8 @@
   width: 45px;
   height: 45px;
   border-radius: 12px;
-  background: #17483d;
-  color: #fff;
+  background: var(--forest);
+  color: var(--white);
   display: grid;
   place-items: center;
   font-family: 'Playfair Display';
@@ -80,22 +80,9 @@
 
 .admin-shell .admin-login .eyebrow {
   margin-top: 6px;
-  color: #a65e43;
+  color: var(--gold);
   font-weight: 700;
   letter-spacing: 1.2px;
-}
-
-.admin-shell .admin-login h1 {
-  margin: 0;
-  font-size: 32px;
-  color: #20382f;
-  font-family: 'Playfair Display';
-}
-
-.admin-shell .admin-login p {
-  margin: -8px 0 8px;
-  color: #7b8580;
-  font-size: 13px;
 }
 
 .admin-shell .admin-login label {
@@ -104,21 +91,21 @@
   gap: 7px;
   font-size: 12px;
   font-weight: 700;
-  color: #47534e;
+  color: var(--forest-soft);
 }
 
 .admin-shell .admin-login input {
-  border: 1px solid #ddd7cd;
+  border: 1px solid var(--line);
   border-radius: 7px;
-  background: #fff;
+  background: var(--white);
   padding: 12px;
   font-size: 13px;
   outline: none;
 }
 
 .admin-shell .admin-login input:focus {
-  border-color: #17483d;
-  box-shadow: 0 0 0 3px #17483d12;
+  border-color: var(--forest);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--forest) 12%, transparent);
 }
 
 .admin-login-password-field {
@@ -147,17 +134,17 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #68756e;
+  color: var(--muted);
   cursor: pointer;
 }
 
 .admin-login-password-toggle:hover {
-  background: #f3f1ec;
-  color: #17483d;
+  background: var(--cream);
+  color: var(--forest);
 }
 
 .admin-login-password-toggle:focus-visible {
-  outline: 2px solid #17483d;
+  outline: 2px solid var(--forest);
   outline-offset: 1px;
 }
 
@@ -168,20 +155,20 @@
 }
 
 .admin-login-forgot-password a {
-  color: #4a2413;
+  color: var(--forest);
   font-size: 11px;
   font-weight: 600;
   text-decoration: none;
 }
 
 .admin-login-forgot-password a:hover {
-  color: #73381f;
+  color: var(--forest-soft);
   text-decoration: underline;
 }
 
 .admin-login-forgot-password a:focus-visible {
   border-radius: 3px;
-  outline: 2px solid #4a2413;
+  outline: 2px solid var(--forest);
   outline-offset: 3px;
 }
 
@@ -193,7 +180,7 @@
 }
 
 .admin-shell .admin-login small {
-  color: #909792;
+  color: var(--sage);
   text-align: center;
   font-size: 10px;
 }

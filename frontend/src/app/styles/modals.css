@@ -15,7 +15,7 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(15, 28, 22, 0.65);
+  background: rgba(15,28,22,0.65);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   animation: adminModalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -29,10 +29,10 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid #e5ded2;
+  border: 1px solid var(--sage-light);
   border-radius: 14px;
-  background: #ffffff;
-  box-shadow: 0 25px 60px -10px rgba(12, 28, 20, 0.35), 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+  background: var(--white);
+  box-shadow: 0 25px 60px -10px rgba(12,28,20,0.35), 0 10px 25px -5px var(--shadow-color-light);
   animation: adminModalScaleUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -46,8 +46,8 @@
 
 .checkout-address-form-modal .admin-modal-header, .address-modal-popup .admin-modal-header {
   padding: 20px 28px 18px;
-  background: #faf8f5;
-  border-bottom: 1px solid #ebe5dc;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -56,7 +56,7 @@
 }
 
 .checkout-address-form-modal .admin-modal-header h2, .address-modal-popup .admin-modal-header h2 {
-  color: #20312a;
+  color: var(--forest-deep);
   font-family: "DM Serif Display", serif;
   font-size: 22px;
   font-weight: 400;
@@ -66,7 +66,7 @@
 
 .checkout-address-form-modal .admin-modal-header p, .address-modal-popup .admin-modal-header p {
   margin-top: 4px;
-  color: #7b8580;
+  color: var(--neutral-500);
   font-size: 12.5px;
 }
 
@@ -74,8 +74,8 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 1px solid #e2ddd3;
-  background: #ffffff;
+  border: 1px solid var(--line);
+  background: var(--white);
   color: #55625c;
   display: grid;
   place-items: center;
@@ -86,7 +86,7 @@
 
 .checkout-address-form-modal .admin-modal-close:hover, .address-modal-popup .admin-modal-close:hover {
   background: #f1ede5;
-  color: #17241e;
+  color: var(--forest-deep);
   border-color: #d4ccbf;
 }
 
@@ -111,7 +111,7 @@
   flex-direction: column;
   gap: 6px;
   margin: 0;
-  color: #20312a;
+  color: var(--forest-deep);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -133,10 +133,10 @@
   height: 44px;
   min-width: 0;
   padding: 0 14px;
-  border: 1px solid #dfd8cc;
+  border: 1px solid var(--line);
   border-radius: 7px;
-  background: #ffffff;
-  color: #17241e;
+  background: var(--white);
+  color: var(--forest-deep);
   font-size: 13.5px;
   letter-spacing: normal;
   text-transform: none;
@@ -144,9 +144,9 @@
 }
 
 .checkout-address-form-modal .admin-modal-body .form-grid input:focus, .checkout-address-form-modal .admin-modal-body .form-grid select:focus, .address-modal-popup .admin-modal-body .form-grid input:focus, .address-modal-popup .admin-modal-body .form-grid select:focus {
-  border-color: #a75d3c;
+  border-color: var(--forest-soft);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(167, 93, 60, 0.14);
+  box-shadow: 0 0 0 3px rgba(167,93,60,0.14);
 }
 
 .checkout-address-form-modal .admin-modal-footer, .address-modal-popup .admin-modal-footer {
@@ -154,8 +154,8 @@
   justify-content: flex-end;
   gap: 12px;
   padding: 14px 28px;
-  background: #faf8f5;
-  border-top: 1px solid #ebe5dc;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
   flex-shrink: 0;
 }
 
@@ -170,31 +170,31 @@
 }
 
 .checkout-address-form-modal .admin-modal-footer button.primary, .address-modal-popup .admin-modal-footer button.primary {
-  border: 1px solid #a75d3c;
-  background: #a75d3c;
-  color: #ffffff;
+  border: 1px solid var(--forest-soft);
+  background: var(--forest-soft);
+  color: var(--white);
 }
 
 .checkout-address-form-modal .admin-modal-footer button.primary:hover, .address-modal-popup .admin-modal-footer button.primary:hover {
-  background: #8e4c2f;
-  border-color: #8e4c2f;
+  background: var(--brand-terracotta-warm);
+  border-color: var(--brand-terracotta-warm);
 }
 
 .checkout-address-form-modal .admin-modal-footer button.outline, .address-modal-popup .admin-modal-footer button.outline {
-  border: 1px solid #dfd8cc;
-  background: #ffffff;
-  color: #2b3933;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--forest-deep);
 }
 
 .checkout-address-form-modal .admin-modal-footer button.outline:hover, .address-modal-popup .admin-modal-footer button.outline:hover {
-  background: #f7f4ee;
-  border-color: #cdc4b5;
+  background: var(--surface-parchment);
+  border-color: var(--border-taupe-warm);
 }
 
 .product-review-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(15,23,42,0.6);
   backdrop-filter: blur(4px);
   display: grid;
   place-items: center;
@@ -203,12 +203,12 @@
 }
 
 .product-review-modal-card {
-  background: #ffffff;
+  background: var(--white);
   border-radius: 16px;
   width: 100%;
   max-width: 540px;
   padding: 28px;
-  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 20px 40px -10px rgba(0,0,0,0.18);
   position: relative;
   max-height: 90vh;
   overflow-y: auto;
@@ -218,7 +218,7 @@
   position: absolute;
   top: 18px;
   right: 18px;
-  background: #f3f4f6;
+  background: var(--neutral-100);
   border: none;
   border-radius: 50%;
   width: 32px;
@@ -226,26 +226,26 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  color: #6b7280;
+  color: var(--neutral-500);
   transition: all 0.15s ease;
 }
 
 .review-modal-close:hover {
-  background: #e5e7eb;
-  color: #111827;
+  background: var(--neutral-200);
+  color: var(--neutral-900);
 }
 
 .review-modal-header {
   margin-bottom: 20px;
   padding-bottom: 16px;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--neutral-100);
 }
 
 .preview-icon-box {
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  background: #ecfdf5;
+  background: var(--success-soft);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -263,30 +263,30 @@
 .preview-title {
   font-size: 15px;
   font-weight: 700;
-  color: #111827;
+  color: var(--neutral-900);
   margin: 2px 0 3px;
 }
 
 .preview-order-ref {
   font-size: 11px;
-  color: #6b7280;
+  color: var(--neutral-500);
 }
 
 .field-label {
   display: block;
   font-size: 12.5px;
   font-weight: 700;
-  color: #374151;
+  color: var(--neutral-700);
   margin-bottom: 6px;
 }
 
 .field-label .required {
-  color: #dc2626;
+  color: var(--danger);
 }
 
 .field-label .optional {
   font-weight: 400;
-  color: #9ca3af;
+  color: var(--neutral-400);
   font-size: 11.5px;
 }
 
@@ -321,8 +321,8 @@
   gap: 8px;
   padding: 10px 14px;
   border-radius: 8px;
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--danger-soft);
+  color: var(--danger);
   font-size: 12.5px;
   margin-bottom: 14px;
 }
@@ -335,13 +335,13 @@
 .review-modal-success h3 {
   font-size: 18px;
   font-weight: 700;
-  color: #111827;
+  color: var(--neutral-900);
   margin: 0 0 8px;
 }
 
 .review-modal-done-btn {
   background: var(--forest);
-  color: #ffffff;
+  color: var(--white);
   border: none;
   padding: 10px 28px;
   border-radius: 8px;
@@ -354,7 +354,7 @@
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: rgba(28, 18, 12, 0.55);
+  background: rgba(28,18,12,0.55);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
   display: flex;
@@ -368,9 +368,9 @@
   position: relative;
   width: 100%;
   max-width: 440px;
-  background: #ffffff;
+  background: var(--white);
   border-radius: 20px;
-  box-shadow: 0 25px 60px -15px rgba(28, 18, 12, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 25px 60px -15px rgba(28,18,12,0.3), 0 0 0 1px rgba(0,0,0,0.06);
   padding: 28px 24px 24px;
   display: flex;
   flex-direction: column;
@@ -388,8 +388,8 @@
   height: 32px;
   border-radius: 50%;
   border: none;
-  background: #f3f4f6;
-  color: #6b7280;
+  background: var(--neutral-100);
+  color: var(--neutral-500);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -398,8 +398,8 @@
 }
 
 .hwh-confirm-modal-close:hover:not(:disabled) {
-  background: #e5e7eb;
-  color: #111827;
+  background: var(--neutral-200);
+  color: var(--neutral-900);
 }
 
 .hwh-confirm-modal-close:disabled {
@@ -418,20 +418,20 @@
 }
 
 .hwh-confirm-modal-icon-badge.badge-danger {
-  background: #fee2e2;
-  color: #dc2626;
-  box-shadow: 0 0 0 6px #fef2f2;
+  background: var(--danger-soft);
+  color: var(--danger);
+  box-shadow: 0 0 0 6px var(--danger-soft);
 }
 
 .hwh-confirm-modal-icon-badge.badge-warning {
-  background: #fef3c7;
-  color: #d97706;
-  box-shadow: 0 0 0 6px #fffbeb;
+  background: var(--warning-light);
+  color: var(--warning);
+  box-shadow: 0 0 0 6px var(--warning-soft);
 }
 
 .hwh-confirm-modal-icon-badge.badge-default {
   background: #e0f2fe;
-  color: #0284c7;
+  color: var(--info-strong);
   box-shadow: 0 0 0 6px #f0f9ff;
 }
 
@@ -444,14 +444,14 @@
   font-family: inherit;
   font-size: 20px;
   font-weight: 700;
-  color: #111827;
+  color: var(--neutral-900);
   margin: 0 0 8px;
   line-height: 1.3;
 }
 
 .hwh-confirm-modal-desc {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--neutral-500);
   line-height: 1.5;
   margin: 0;
   word-break: break-word;
@@ -479,44 +479,44 @@
 }
 
 .hwh-confirm-btn.secondary {
-  background: #f3f4f6;
-  color: #374151;
-  border-color: #e5e7eb;
+  background: var(--neutral-100);
+  color: var(--neutral-700);
+  border-color: var(--neutral-200);
 }
 
 .hwh-confirm-btn.secondary:hover:not(:disabled) {
-  background: #e5e7eb;
-  color: #111827;
+  background: var(--neutral-200);
+  color: var(--neutral-900);
 }
 
 .hwh-confirm-btn.action-danger {
-  background: #dc2626;
-  color: #ffffff;
+  background: var(--danger);
+  color: var(--white);
 }
 
 .hwh-confirm-btn.action-danger:hover:not(:disabled) {
-  background: #b91c1c;
-  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+  background: var(--danger-strong);
+  box-shadow: 0 4px 12px rgba(220,38,38,0.35);
 }
 
 .hwh-confirm-btn.action-warning {
-  background: #d97706;
-  color: #ffffff;
+  background: var(--warning);
+  color: var(--white);
 }
 
 .hwh-confirm-btn.action-warning:hover:not(:disabled) {
-  background: #b45309;
-  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+  background: var(--warning);
+  box-shadow: 0 4px 12px rgba(217,119,6,0.35);
 }
 
 .hwh-confirm-btn.action-default {
   background: #2b1810;
-  color: #ffffff;
+  color: var(--white);
 }
 
 .hwh-confirm-btn.action-default:hover:not(:disabled) {
-  background: #4a2413;
-  box-shadow: 0 4px 12px rgba(43, 24, 16, 0.35);
+  background: var(--forest);
+  box-shadow: 0 4px 12px rgba(43,24,16,0.35);
 }
 
 .hwh-confirm-btn:disabled {
