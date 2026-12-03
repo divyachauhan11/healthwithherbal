@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { CatalogHeading } from "@/components/pages/shared/CatalogHeading";
 import { ProductGrid } from "@/components/pages/shared/ProductGrid";
 import {
   FacetDirectory,
+  ProductPagination,
   ShopEmptyState,
   ShopFilters,
   ShopResultsToolbar,
@@ -12,6 +14,7 @@ import {
 } from "@/components/pages/shop";
 
 const shopProductId = (product) => product.id || product._id;
+const PRODUCTS_PER_PAGE = 12;
 
 /**
  * Catalogue page: heading, brand/concern facets, filter sidebar, results
@@ -44,12 +47,32 @@ export function ShopPage({
   navigationCategories = [],
   brands: brandsProp = [],
 }) {
+  const [page, setPage] = useState(1);
   const catalog = useShopCatalog({
     products: productsProp,
     categories: categoriesProp,
     brands: brandsProp,
   });
   const filters = useShopFilters({ view, initialTerm, navigationCategories, ...catalog });
+  const totalPages = Math.max(1, Math.ceil(filters.sorted.length / PRODUCTS_PER_PAGE));
+  const currentPage = Math.min(page, totalPages);
+  const visibleProducts = filters.sorted.slice(
+    (currentPage - 1) * PRODUCTS_PER_PAGE,
+    currentPage * PRODUCTS_PER_PAGE,
+  );
+
+  useEffect(() => {
+    setPage(1);
+  }, [
+    view,
+    initialTerm,
+    filters.term,
+    filters.sort,
+    filters.selectedFacet,
+    filters.selectedCategories,
+    filters.selectedConcerns,
+    filters.selectedBrands,
+  ]);
 
   return (
     <main className="shop-page page-width">
@@ -109,7 +132,7 @@ export function ShopPage({
 
           <ProductGrid
             className="shop-products"
-            products={filters.sorted}
+            products={visibleProducts}
             getId={shopProductId}
             wished={wished}
             cart={cart}
@@ -122,6 +145,11 @@ export function ShopPage({
               <ShopEmptyState onReset={filters.clearAllFilters} />
             )}
           </ProductGrid>
+          <ProductPagination
+            page={currentPage}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
         </section>
       </div>
     </main>

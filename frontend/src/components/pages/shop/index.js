@@ -1,4 +1,5 @@
 export { FacetDirectory } from "./FacetDirectory";
+export { ProductPagination } from "./ProductPagination";
 export { FilterGroup } from "./FilterGroup";
 export { FilterOption } from "./FilterOption";
 export { ShopEmptyState } from "./ShopEmptyState";

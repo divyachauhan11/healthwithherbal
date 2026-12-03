@@ -207,6 +207,66 @@ details summary {
   height: 260px;
 }
 
+.shop-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  margin-top: 32px;
+  padding: 30px 12px 0;
+  border-top: 1px solid var(--neutral-200);
+  color: var(--neutral-700);
+}
+
+.shop-pagination button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--neutral-300);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--neutral-900);
+  font: 600 16px/1 "DM Sans", sans-serif;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.shop-pagination button:hover:not(:disabled) {
+  border-color: var(--neutral-500);
+  background: transparent;
+}
+
+.shop-pagination button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--forest) 20%, transparent);
+  outline-offset: 2px;
+}
+
+.shop-pagination button:disabled {
+  color: var(--neutral-500);
+  cursor: not-allowed;
+}
+
+.shop-pagination .shop-pagination-first,
+.shop-pagination .shop-pagination-first:hover:not(:disabled) {
+  border-color: transparent;
+  background: transparent;
+}
+
+.shop-pagination-first:disabled {
+  opacity: 1;
+}
+
+.shop-pagination-status {
+  min-width: 124px;
+  color: var(--neutral-700);
+  font-size: 16px;
+  text-align: center;
+  white-space: nowrap;
+}
+
 .simple-page {
   padding: 75px 0 120px;
   min-height: 650px;
@@ -240,5 +300,24 @@ details summary {
   }
   .results-tools {
     margin-bottom: 10px;
+  }
+  .shop-pagination {
+    gap: 8px;
+    justify-content: space-between;
+    padding: 20px 0 0;
+  }
+  .shop-pagination button {
+    min-height: 44px;
+    gap: 5px;
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  .shop-pagination button svg {
+    width: 17px;
+    height: 17px;
+  }
+  .shop-pagination-status {
+    min-width: auto;
+    font-size: 13px;
   }
 }
