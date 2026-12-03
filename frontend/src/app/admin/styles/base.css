@@ -14,8 +14,8 @@
 
 .admin-shell {
   margin: 0;
-  background: #f7f5f0;
-  color: #27352f;
+  background: var(--paper);
+  color: var(--ink);
   font-family: Inter, "DM Sans", sans-serif;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
@@ -32,24 +32,42 @@
   font-size: 13px;
   letter-spacing: 1.5px;
   font-weight: 700;
-  color: #a25b43;
+  color: var(--gold);
 }
 
-.admin-shell h1, .admin-shell h2, .admin-shell p {
+.admin-shell :where(h1, h2, h3, p) {
   margin: 0;
 }
 
-.admin-shell h1 {
+.admin-shell :where(h1, h2, h3) {
   font-family: 'Playfair Display', serif;
-  color: #1d302a;
+  color: var(--forest);
+  line-height: 1.2;
+}
+
+.admin-shell h1 {
   font-size: 34px;
   margin: 2px 0 4px;
 }
 
+.admin-shell h2 {
+  font-size: 24px;
+}
+
+.admin-shell h3 {
+  font-size: 18px;
+}
+
+.admin-shell :where(p) {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
 .admin-shell .primary {
   border: 0;
-  background: #b65c3d;
-  color: white;
+  background: var(--forest);
+  color: var(--white);
   padding: 10px 15px;
   border-radius: 6px;
   display: inline-flex;
@@ -57,18 +75,18 @@
   gap: 8px;
   font-size: 11px;
   font-weight: 700;
-  box-shadow: 0 5px 12px #9b472622;
+  box-shadow: var(--shadow);
   justify-content: center;
 }
 
 .admin-shell .primary:hover {
-  background: #a44e33;
+  background: var(--forest-deep);
 }
 
 .admin-shell .text-button {
   border: 0;
-  background: transparent;
-  color: #a24f35;
+  background: var(--transparent);
+  color: var(--forest-soft);
   font-size: 9px;
   font-weight: 700;
   display: flex;
@@ -76,7 +94,7 @@
 }
 
 .admin-shell .muted {
-  color: #7b8781;
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -85,21 +103,21 @@
   font-weight: 600;
   padding: 3px 9px;
   border-radius: 12px;
-  background: #edf3ef;
-  color: #347055;
+  background: var(--success-soft);
+  color: var(--success);
   display: inline-block;
   white-space: nowrap;
   line-height: 1.35;
 }
 
 .admin-shell .status.packed {
-  background: #e5edf0;
-  color: #4d6d79;
+  background: var(--info-soft);
+  color: var(--info);
 }
 
 .admin-shell .status.paused {
-  background: #f1e5e1;
-  color: #a14e36;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .admin-shell .page-panel {
@@ -112,7 +130,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #ebe6dd;
+  border-bottom: 1px solid var(--line);
   gap: 14px;
   flex-wrap: wrap;
 }
@@ -135,11 +153,11 @@
 }
 
 .admin-shell .filters select {
-  border: 1px solid #ded8ce;
-  background: #fff;
+  border: 1px solid var(--line);
+  background: var(--white);
   border-radius: 6px;
   padding: 9px;
-  color: #65706b;
+  color: var(--muted);
   font-size: 9px;
 }
 
@@ -149,8 +167,8 @@
   align-items: end;
   gap: 12px;
   padding: 16px 18px;
-  background: #f8f4ec;
-  border-bottom: 1px solid #e8e2d8;
+  background: var(--cream);
+  border-bottom: 1px solid var(--line);
 }
 
 .admin-shell .inline-create label {
@@ -162,26 +180,26 @@
 }
 
 .admin-shell .inline-create input {
-  border: 1px solid #ddd7cd;
+  border: 1px solid var(--line);
   border-radius: 6px;
-  background: white;
+  background: var(--white);
   padding: 9px;
   font-size: 10px;
   outline: none;
 }
 
 .admin-shell .outline {
-  border: 1px solid #d8d1c6;
-  background: white;
+  border: 1px solid var(--line);
+  background: var(--white);
   border-radius: 5px;
   padding: 5px 10px;
   font-size: 9px;
-  color: #7a4c3e;
+  color: var(--forest-soft);
 }
 
 .admin-shell .section-intro {
   font-size: 11px;
-  color: #7f8783;
+  color: var(--muted);
 }
 
 .admin-shell .simple-grid {
@@ -192,21 +210,21 @@
 }
 
 .admin-shell .simple-card {
-  border: 1px solid #e8e2d8;
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 14px;
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #fff;
+  background: var(--white);
 }
 
 .admin-shell .simple-icon {
   width: 37px;
   height: 37px;
   border-radius: 7px;
-  background: #e9f0ec;
-  color: #225648;
+  background: var(--success-soft);
+  color: var(--success);
   display: grid;
   place-items: center;
 }
@@ -223,7 +241,7 @@
 
 .admin-shell .simple-card span {
   font-size: 8px;
-  color: #939995;
+  color: var(--muted);
   margin-top: 3px;
 }
 
@@ -232,8 +250,8 @@
 }
 
 .admin-shell .admin-alert {
-  background: #faece8;
-  color: #9b402e;
+  background: var(--danger-soft);
+  color: var(--danger);
   padding: 10px 12px;
   border-radius: 7px;
   font-size: 12px;
@@ -249,14 +267,14 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #4d9b70;
-  box-shadow: 0 0 0 3px #4d9b701b;
+  background: var(--success-indicator);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success-indicator) 12%, var(--transparent));
 }
 
 .admin-shell .admin-empty {
   padding: 28px;
   text-align: center;
-  color: #87908c;
+  color: var(--muted);
   font-size: 11px;
   white-space: normal;
 }
@@ -264,13 +282,13 @@
 .admin-shell .cell-subtitle {
   display: block;
   margin-top: 3px;
-  color: #7b8781;
+  color: var(--muted);
   font-size: 11.5px;
   line-height: 1.35;
 }
 
 .admin-shell .danger-text {
-  color: #a64735;
+  color: var(--danger);
 }
 
 .admin-shell .admin-loading {
@@ -278,7 +296,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 0;
-  color: #89918d;
+  color: var(--muted);
   font-size: 10px;
 }
 
@@ -286,7 +304,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #a95b3d;
+  background: var(--gold);
   animation: admin-pulse 1s ease infinite alternate;
 }
 
@@ -295,22 +313,22 @@
   bottom: 22px;
   right: 22px;
   z-index: 99999;
-  background: #183d33;
-  color: #fff;
+  background: var(--forest);
+  color: var(--white);
   border-radius: 9px;
   padding: 12px 16px;
   display: flex;
   align-items: center;
   gap: 9px;
   font-size: 12px;
-  box-shadow: 0 12px 36px #10281e35;
+  box-shadow: var(--shadow);
   transition: all 0.2s ease;
 }
 
 .admin-shell .admin-toast.danger {
-  background: #991b1b;
-  color: #fff;
-  box-shadow: 0 12px 36px rgba(153, 27, 27, 0.35);
+  background: var(--danger);
+  color: var(--white);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--danger) 35%, var(--transparent));
 }
 
 .admin-shell .search.small input {
@@ -320,7 +338,7 @@
 .admin-shell .muted-hint {
   font-size: 9px;
   font-weight: normal;
-  color: #838e88;
+  color: var(--muted);
 }
 
 @keyframes admin-pulse {

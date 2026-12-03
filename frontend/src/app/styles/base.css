@@ -2,25 +2,64 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap");
 
 :root {
-  --forest: #4a2413;
-  --forest-deep: #211209;
-  --forest-soft: #73381f;
-  --sage: #9d9175;
-  --sage-light: #e9dfc9;
-  --cream: #f3e6c9;
-  --paper: #fffaf0;
-  --white: #ffffff;
-  --ink: #1c150f;
-  --muted: #675b50;
-  --line: #d8c9ae;
-  --gold: #b47a32;
-  --gold-light: #ead6ab;
-  --rose: #e6d7cc;
-  --blue: #ded9cf;
-  --mint-bg: #eae0d4;
-  --mint-border: #d4c2b0;
-  --teal-accent: #4a2714;
-  --shadow: 0 18px 50px rgba(25, 12, 6, 0.12);
+  --forest: var(--color-4a2413);
+  --forest-deep: var(--color-211209);
+  --forest-soft: var(--color-73381f);
+  --sage: var(--color-9d9175);
+  --sage-light: var(--color-e9dfc9);
+  --cream: var(--color-f3e6c9);
+  --paper: var(--color-fffaf0);
+  --white: var(--color-ffffff);
+  --ink: var(--color-1c150f);
+  --muted: var(--color-675b50);
+  --line: var(--color-d8c9ae);
+  --gold: var(--color-b47a32);
+  --gold-light: var(--color-ead6ab);
+  --rose: var(--color-e6d7cc);
+  --blue: var(--color-ded9cf);
+  --mint-bg: var(--color-eae0d4);
+  --mint-border: var(--color-d4c2b0);
+  --teal-accent: var(--color-4a2714);
+  --success: var(--color-225648);
+  --success-soft: var(--color-e9f0ec);
+  --success-indicator: var(--color-4d9b70);
+  --success-overlay: var(--color-rgba-52-112-85-0p15);
+  --info: var(--color-4d6d79);
+  --info-soft: var(--color-e5edf0);
+  --danger: var(--color-a64735);
+  --danger-soft: var(--color-faece8);
+  --neutral-900: var(--color-111827);
+  --neutral-800: var(--color-1f2937);
+  --neutral-700: var(--color-374151);
+  --neutral-600: var(--color-4b5563);
+  --neutral-500: var(--color-6b7280);
+  --neutral-400: var(--color-9ca3af);
+  --neutral-300: var(--color-d1d5db);
+  --neutral-200: var(--color-e5e7eb);
+  --neutral-100: var(--color-f3f4f6);
+  --neutral-50: var(--color-f9fafb);
+  --danger-strong: var(--color-b91c1c);
+  --warning: var(--color-d97706);
+  --warning-dark: var(--color-92400e);
+  --warning-soft: var(--color-fffbeb);
+  --warning-light: var(--color-fef3c7);
+  --warning-border: var(--color-fde68a);
+  --info-strong: var(--color-1d4ed8);
+  --info-soft-blue: var(--color-eff6ff);
+  --shadow-color-soft: var(--color-rgba-0-0-0-0p03);
+  --shadow-color-faint: var(--color-rgba-0-0-0-0p02);
+  --shadow-color-subtle: var(--color-rgba-0-0-0-0p04);
+  --shadow-color-medium: var(--color-rgba-0-0-0-0p05);
+  --shadow-color-light: var(--color-rgba-0-0-0-0p08);
+  --shadow-color-brand: var(--color-rgba-25-12-6-0p12);
+  --overlay-dark: var(--color-rgba-20-10-4-0p9);
+  --overlay-dark-soft: var(--color-rgba-20-10-4-0p85);
+  --overlay-light: var(--color-rgba-255-255-255-0p1);
+  --overlay-light-soft: var(--color-rgba-255-255-255-0p25);
+  --paper-overlay-muted: var(--color-rgba-255-250-240-0p45);
+  --brand-overlay-soft: var(--color-rgba-74-36-19-0p05);
+  --shadow-color-deep: var(--color-28160d08);
+  --shadow: 0 18px 50px var(--shadow-color-brand);
   --radius: 18px;
   --container-max: 1440px;
   --container-gutter: 64px;
@@ -75,7 +114,7 @@ body {
   gap: 10px;
   min-height: 48px;
   padding: 0 26px;
-  border: 1px solid transparent;
+  border: 1px solid var(--transparent);
   border-radius: 2px;
   font: 600 12px/1 "DM Sans", sans-serif;
   letter-spacing: 0.1em;
@@ -85,7 +124,7 @@ body {
 }
 
 .app-button:hover {
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 25px var(--color-rgba-0-0-0-0p1);
   background: var(--white);
   color: var(--forest);
   transform: translateY(-1px);
@@ -93,10 +132,10 @@ body {
 
 .app-button.primary { background: var(--forest); color: var(--white); }
 .app-button.primary:hover { background: var(--forest-deep); color: var(--white); }
-.app-button.outline { background: transparent; border-color: #b9aba0; color: var(--forest); }
+.app-button.outline { background: var(--transparent); border-color: var(--color-b9aba0); color: var(--forest); }
 .app-button.light { background: var(--cream); color: var(--forest); }
-.app-button.ghost { background: transparent; color: var(--white); border-color: rgba(255, 255, 255, 0.4); }
-.app-button.ghost:hover { background: rgba(255, 255, 255, 0.12); border-color: var(--white); color: var(--white); }
+.app-button.ghost { background: var(--transparent); color: var(--white); border-color: var(--color-rgba-255-255-255-0p4); }
+.app-button.ghost:hover { background: var(--color-rgba-255-255-255-0p12); border-color: var(--white); color: var(--white); }
 
 /* Sections & States */
 .section-heading p { color: var(--muted); margin: 14px auto 0; font-size: 14px; }
@@ -133,7 +172,7 @@ body {
   padding: 9px 13px;
   border: 1px solid var(--line);
   border-radius: 99px;
-  background: rgba(255, 253, 248, 0.92);
+  background: var(--color-rgba-255-253-248-0p92);
   backdrop-filter: blur(9px);
   color: var(--forest);
 }
@@ -163,8 +202,8 @@ body {
   border-radius: 99px;
 }
 
-.receipt-card-header { padding-bottom: 14px; border-bottom: 1px solid #f3f4f6; }
-.receipt-card-header h2 { font-size: 16px; font-weight: 700; color: #111827; margin: 0; }
+.receipt-card-header { padding-bottom: 14px; border-bottom: 1px solid var(--neutral-100); }
+.receipt-card-header h2 { font-size: 16px; font-weight: 700; color: var(--neutral-900); margin: 0; }
 
 .receipt-status-pill {
   font-size: 11px;
@@ -172,15 +211,15 @@ body {
   padding: 4px 10px;
   border-radius: 20px;
   letter-spacing: 0.04em;
-  background: #ecfdf5;
-  color: #047857;
+  background: var(--color-ecfdf5);
+  color: var(--color-047857);
 }
-.receipt-status-pill.status-placed { background: #ecfeff; color: #0e7490; }
-.receipt-status-pill.status-processing { background: #fffbeb; color: #b45309; }
-.receipt-status-pill.status-shipped { background: #eff6ff; color: #1d4ed8; }
-.receipt-status-pill.status-cancelled { background: #fef2f2; color: #b91c1c; }
+.receipt-status-pill.status-placed { background: var(--color-ecfeff); color: var(--color-0e7490); }
+.receipt-status-pill.status-processing { background: var(--warning-soft); color: var(--color-b45309); }
+.receipt-status-pill.status-shipped { background: var(--info-soft-blue); color: var(--info-strong); }
+.receipt-status-pill.status-cancelled { background: var(--color-fef2f2); color: var(--danger-strong); }
 
-.rating-desc-text { display: block; min-height: 18px; font-size: 12.5px; font-weight: 600; color: #92400e; }
+.rating-desc-text { display: block; min-height: 18px; font-size: 12.5px; font-weight: 600; color: var(--warning-dark); }
 .rating {
   display: inline-flex;
   align-items: center;
@@ -190,8 +229,8 @@ body {
   color: var(--forest);
   vertical-align: middle;
 }
-.rating svg { color: #f59e0b; flex-shrink: 0; }
-.rating.no-rating svg { color: #c4b5a4; }
+.rating svg { color: var(--color-f59e0b); flex-shrink: 0; }
+.rating.no-rating svg { color: var(--color-c4b5a4); }
 .rating span { font-weight: 700; color: var(--forest-deep); line-height: 1; }
 
 /* Responsive Breakpoints */

@@ -4,11 +4,11 @@
   overflow: hidden;
   width: 100%;
   background-color: var(--forest-deep);
-  color: #dfcdbd;
+  color: var(--gold-light);
   padding: 8px 0;
   display: flex;
   user-select: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--color-rgba-255-255-255-0p08);
 }
 
 .announcement-marquee-wrapper:hover .announcement-marquee-track {
@@ -42,7 +42,7 @@
   display: inline-block;
   width: 1px;
   height: 12px;
-  background-color: rgba(255, 255, 255, 0.25);
+  background-color: var(--overlay-light-soft);
   margin-right: 16px;
 }
 
@@ -66,7 +66,7 @@
   display: flex;
   align-items: center;
   padding: 0;
-  background: transparent;
+  background: var(--transparent);
   border: 0;
   text-decoration: none;
 }
@@ -90,7 +90,7 @@
   background: var(--paper);
   padding: 3px;
   border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0,0,0,.2);
+  box-shadow: 0 8px 24px var(--color-rgba-0-0-0-p2);
 }
 
 .mobile-menu-logo {
@@ -105,7 +105,7 @@
   align-items: center;
   gap: 11px;
   border: 0;
-  background: transparent;
+  background: var(--transparent);
   color: var(--forest);
   text-align: left;
   padding: 0;
@@ -129,7 +129,7 @@
 
 .header-search {
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--white);
   border-radius: 99px;
   height: 46px;
   display: flex;
@@ -139,14 +139,14 @@
   max-width: 640px;
   width: 100%;
   margin-inline: auto;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2px 8px var(--shadow-color-subtle);
 }
 
 .header-search input {
   flex: 1;
   border: 0;
   outline: 0;
-  background: transparent;
+  background: var(--transparent);
   padding: 0 11px;
   font-size: 13.5px;
   min-width: 0;
@@ -164,7 +164,7 @@
   border: 0;
   border-radius: 99px;
   background: var(--forest);
-  color: #fff4df;
+  color: var(--color-fff4df);
   font-weight: 600;
   font-size: 12px;
   transition: background 0.2s ease;
@@ -183,7 +183,7 @@
 .icon-action {
   position: relative;
   border: 0;
-  background: transparent;
+  background: var(--transparent);
   color: var(--forest);
   display: grid;
   place-items: center;
@@ -217,7 +217,7 @@
   padding: 0 4px;
   border-radius: 50%;
   background: var(--gold);
-  color: white;
+  color: var(--color-ffffff);
   display: grid;
   place-items: center;
   font-size: 9px;
@@ -238,7 +238,7 @@
 
 .main-nav button {
   border: 0;
-  background: transparent;
+  background: var(--transparent);
   font-size: 18px;
   font-weight: 500;
   color: var(--muted);
@@ -284,7 +284,7 @@
   align-items: center;
   gap: 5px;
   border: 0;
-  background: transparent;
+  background: var(--transparent);
   font-size: 15px;
   font-weight: 600;
   color: var(--muted);
@@ -318,11 +318,11 @@
   left: 50%;
   transform: translateX(-50%) translateY(10px);
   width: 540px;
-  background: #ffffff;
+  background: var(--white);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 14px 16px;
-  box-shadow: 0 18px 45px rgba(25, 12, 6, 0.12);
+  box-shadow: 0 18px 45px var(--shadow-color-brand);
   z-index: 100;
   opacity: 0;
   visibility: hidden;
@@ -340,7 +340,7 @@
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 0 0 8px 8px;
-  box-shadow: 0 18px 38px rgba(25, 12, 6, 0.13);
+  box-shadow: 0 18px 38px var(--color-rgba-25-12-6-0p13);
   z-index: 120;
 }
 
@@ -358,7 +358,7 @@
 
 .header-mega-menu-heading button, .header-mega-group-title {
   border: 0;
-  background: transparent;
+  background: var(--transparent);
   color: var(--forest);
   font: inherit;
   cursor: pointer;
@@ -389,7 +389,7 @@
 .header-mega-link-list button {
   padding: 0;
   border: 0;
-  background: transparent;
+  background: var(--transparent);
   color: var(--muted);
   text-align: left;
   font-size: 14px;
@@ -421,12 +421,12 @@
 .header-category-group {
   min-width: 0;
   padding-top: 9px;
-  border-top: 2px solid #513521;
+  border-top: 2px solid var(--color-513521);
 }
 
 .header-category-group h3, .mobile-category-group h3 {
   margin: 0 0 8px;
-  color: #39261a;
+  color: var(--color-39261a);
   font-size: 15px;
   font-weight: 750;
   line-height: 1.4;
@@ -445,8 +445,8 @@
   width: 100%;
   padding: 0;
   border: 0;
-  background: transparent;
-  color: #77716c;
+  background: var(--transparent);
+  color: var(--color-77716c);
   text-align: left;
   font-size: 13px;
   line-height: 1.35;
@@ -462,7 +462,7 @@
 }
 
 .header-category-group li button:focus-visible {
-  outline: 2px solid #b9784a;
+  outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
 
@@ -500,7 +500,7 @@
   width: 100%;
   padding: 1px 0;
   border: 0;
-  background: transparent;
+  background: var(--transparent);
   color: var(--muted);
   text-align: left;
   font-size: 14px;
@@ -552,7 +552,7 @@
   overflow-y: auto;
   padding-right: 4px;
   scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
+  scrollbar-color: var(--line) var(--transparent);
 }
 
 .nav-dropdown-grid::-webkit-scrollbar {
@@ -570,8 +570,8 @@
   gap: 10px;
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px solid transparent;
-  background: transparent;
+  border: 1px solid var(--transparent);
+  background: var(--transparent);
   text-align: left;
   cursor: pointer;
   transition: all 0.18s ease;
@@ -599,7 +599,7 @@
 
 .nav-brand-link:hover .nav-brand-letter {
   background: var(--forest);
-  color: #ffffff;
+  color: var(--white);
 }
 
 .nav-brand-name {
@@ -628,7 +628,7 @@
   align-items: center;
   padding: 17px 0;
   border: 0;
-  background: transparent;
+  background: var(--transparent);
   color: var(--forest);
   font-size: 14px;
   font-weight: 600;
@@ -664,8 +664,8 @@
   width: 100%;
   padding: 7px 0 7px 10px;
   border: 0;
-  background: transparent;
-  color: #77716c;
+  background: var(--transparent);
+  color: var(--color-77716c);
   text-align: left;
   font-size: 12px;
   cursor: pointer;
@@ -682,7 +682,7 @@
   text-align: left;
   border: 1px solid var(--forest);
   background: var(--forest);
-  color: #ffffff;
+  color: var(--white);
   padding: 8px 12px;
   border-radius: 6px;
   font-size: 11px;
@@ -693,7 +693,7 @@
 
 .mobile-brand-pill {
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--white);
   color: var(--ink);
   padding: 7px 10px;
   border-radius: 6px;
@@ -712,7 +712,7 @@
 
 footer {
   background: var(--forest-deep);
-  color: #dfcdbd;
+  color: var(--gold-light);
   padding-top: 65px;
 }
 
@@ -724,20 +724,20 @@ footer {
 }
 
 .footer-brand .brandmark {
-  color: white;
+  color: var(--color-ffffff);
 }
 
 .footer-brand .brand-icon {
-  background: #dfbe82;
+  background: var(--gold-light);
   color: var(--forest);
 }
 
 .footer-brand .brandmark small {
-  color: #b7a89b;
+  color: var(--color-b7a89b);
 }
 
 .footer-brand > p {
-  color: #b7a89b;
+  color: var(--color-b7a89b);
   line-height: 1.7;
   max-width: 320px;
   font-size: 11px;
@@ -750,9 +750,9 @@ footer {
 }
 
 .footer-social button {
-  border: 1px solid rgba(255,255,255,0.25);
-  color: #dfcdbd;
-  background: transparent;
+  border: 1px solid var(--color-rgba-255-255-255-0p25);
+  color: var(--gold-light);
+  background: var(--transparent);
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -762,7 +762,7 @@ footer {
 }
 
 footer h4 {
-  color: white;
+  color: var(--color-ffffff);
   font-size: 11px;
   margin: 3px 0 20px;
   text-transform: uppercase;
@@ -772,8 +772,8 @@ footer h4 {
 .footer-grid > div:not(:first-child) button {
   display: block;
   border: 0;
-  background: transparent;
-  color: #c4b09e;
+  background: var(--transparent);
+  color: var(--sage);
   padding: 5px 0;
   font-size: 10px;
 }
@@ -802,19 +802,19 @@ footer h4 {
   padding: 5px 0;
   border: 0;
   border-radius: 0;
-  color: #dfbe82;
+  color: var(--gold-light);
   text-align: left;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .footer-grid button:hover {
-  color: #dfbe82 !important;
+  color: var(--gold-light) !important;
 }
 
 .trending {
-  border-top: 1px solid rgba(255,255,255,0.1);
-  border-bottom: 1px solid rgba(255,255,255,0.1);
+  border-top: 1px solid var(--color-rgba-255-255-255-0p1);
+  border-bottom: 1px solid var(--color-rgba-255-255-255-0p1);
   min-height: 54px;
   display: flex;
   align-items: center;
@@ -823,7 +823,7 @@ footer h4 {
 }
 
 .trending span {
-  color: white;
+  color: var(--color-ffffff);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .1em;
@@ -831,8 +831,8 @@ footer h4 {
 
 .trending button {
   border: 0;
-  background: transparent;
-  color: #c4b09e;
+  background: var(--transparent);
+  color: var(--sage);
   text-decoration: underline;
 }
 
@@ -841,7 +841,7 @@ footer h4 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #a49180;
+  color: var(--color-a49180);
   font-size: 9px;
 }
 .app-shell .footer-bottom .footer-credit,
@@ -849,11 +849,11 @@ footer h4 {
   font-size: 10px !important;
 }
 .footer-credit {
-  color: #c4b09e;
+  color: var(--sage);
   font-size: 12px;
 }
 .footer-credit a {
-  color: #dfbe82;
+  color: var(--gold-light);
   font-weight: 700;
   text-decoration: none;
 }
@@ -908,8 +908,8 @@ footer h4 {
   .mobile-trigger, .mobile-search {
     display: grid;
     border: 0;
-    background: transparent;
-    color: #eadbc6;
+    background: var(--transparent);
+    color: var(--color-eadbc6);
     padding: 0;
   }
   .mobile-trigger {
@@ -923,13 +923,13 @@ footer h4 {
     border-radius: 12px;
     padding: 12px 14px;
     gap: 10px;
-    background: #fff;
+    background: var(--white);
   }
   .mobile-searchbar input {
     flex: 1;
     border: 0;
     outline: 0;
-    background: transparent;
+    background: var(--transparent);
   }
   .mobile-search-overlay {
     position: fixed;
@@ -939,7 +939,7 @@ footer h4 {
     align-items: flex-start;
     justify-content: center;
     padding: max(20px, env(safe-area-inset-top)) 14px 20px;
-    background: rgba(28, 17, 10, .5);
+    background: var(--color-rgba-28-17-10-p5);
   }
   .mobile-search-popup {
     display: flex;
@@ -951,7 +951,7 @@ footer h4 {
     border: 1px solid var(--line);
     border-radius: 16px;
     background: var(--paper);
-    box-shadow: 0 18px 45px rgba(27, 14, 7, .22);
+    box-shadow: 0 18px 45px var(--color-rgba-27-14-7-p22);
   }
   .mobile-search-close {
     display: grid;
@@ -961,7 +961,7 @@ footer h4 {
     place-items: center;
     border: 0;
     border-radius: 50%;
-    background: #f2ece3;
+    background: var(--color-f2ece3);
     color: var(--forest);
     cursor: pointer;
   }
@@ -977,7 +977,7 @@ footer h4 {
     width: 100%;
     height: 100%;
     border: 0;
-    background: rgba(20, 12, 7, .58);
+    background: var(--color-rgba-20-12-7-p58);
     backdrop-filter: blur(3px);
   }
   .mobile-menu {
@@ -989,7 +989,7 @@ footer h4 {
     padding: max(18px, env(safe-area-inset-top)) 20px max(18px, env(safe-area-inset-bottom));
     overflow: hidden;
     background: var(--paper);
-    box-shadow: 16px 0 48px rgba(20, 12, 7, .2);
+    box-shadow: 16px 0 48px var(--color-rgba-20-12-7-p2);
     animation: mobile-menu-enter .22s ease-out both;
   }
   .mobile-menu-head {
@@ -1016,12 +1016,12 @@ footer h4 {
     place-items: center;
     border: 1px solid var(--line);
     border-radius: 50%;
-    background: #fffdf9;
+    background: var(--paper);
     color: var(--forest);
     cursor: pointer;
   }
   .mobile-menu-head button:active {
-    background: #f3e8d4;
+    background: var(--color-f3e8d4);
   }
   .mobile-menu-links {
     flex: 1;
@@ -1038,7 +1038,7 @@ footer h4 {
     padding: 0 4px;
     border: 0;
     border-bottom: 1px solid var(--line);
-    background: transparent;
+    background: var(--transparent);
     color: var(--forest);
     font: inherit;
     font-size: 16px;
@@ -1050,7 +1050,7 @@ footer h4 {
     color: var(--muted);
   }
   .mobile-menu-link:hover, .mobile-menu-link:focus-visible, .mobile-accordion-trigger:hover, .mobile-accordion-trigger:focus-visible {
-    color: var(--rust);
+    color: var(--forest-soft);
   }
   .mobile-menu .mobile-brands-accordion {
     border-top: 0;

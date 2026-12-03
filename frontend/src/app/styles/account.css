@@ -14,10 +14,10 @@
 /* Shared Card, Flex & Reset Primitives */
 .account-user-card, .account-nav-group, .account-main-content,
 .account-order-card, .account-address-card, .account-logged-out-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--white);
+  border: 1px solid var(--neutral-200);
   border-radius: 14px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 1px 4px var(--shadow-color-subtle);
 }
 
 .account-section-header, .form-box-header {
@@ -39,7 +39,7 @@
 
 .account-switch button, .account-view-all-link, .account-inline-cta, .form-close-btn {
   border: 0;
-  background: transparent;
+  background: var(--transparent);
   padding: 0;
 }
 
@@ -50,7 +50,7 @@
   margin-bottom: 24px;
   position: relative;
   isolation: isolate;
-  background: transparent;
+  background: var(--transparent);
   box-shadow: none;
   justify-content: center;
   text-align: center;
@@ -76,15 +76,15 @@
   padding-block: 65px 90px;
 }
 .account-visual {
-  background: linear-gradient(rgba(36, 20, 11, 0.45), rgba(36, 20, 11, 0.75)),
+  background: linear-gradient(var(--color-rgba-36-20-11-0p45), var(--color-rgba-36-20-11-0p75)),
     url("https://images.unsplash.com/photo-1768729341078-9da4e0ea959e?auto=format&fit=crop&w=1200&q=90") center / cover;
-  color: #ffffff;
+  color: var(--white);
   padding: 55px;
   display: flex;
   align-items: flex-end;
 }
 .account-visual h1 { font-family: "DM Serif Display", serif; font-size: 45px; font-weight: 400; line-height: 1.07; margin: 13px 0; }
-.account-visual p { color: #dde8e2; line-height: 1.7; font-size: 12px; }
+.account-visual p { color: var(--color-dde8e2); line-height: 1.7; font-size: 12px; }
 
 .account-form { padding: 60px 70px; background: var(--cream); }
 .account-form h2 { font-size: 36px; }
@@ -97,7 +97,7 @@
   margin-top: 7px;
   padding: 0 12px;
   border: 1px solid var(--line);
-  background: #ffffff;
+  background: var(--white);
   outline-color: var(--forest);
   font-size: 11px;
 }
@@ -107,8 +107,8 @@
 
 /* Address Pills, Chips & Checkboxes */
 .address-tag-pill {
-  background: #f3f4f6;
-  color: #374151;
+  background: var(--neutral-100);
+  color: var(--neutral-700);
   border: 1px solid var(--line);
   padding: 3px 8px;
   border-radius: 4px;
@@ -122,7 +122,7 @@
   padding: 6px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--white);
   font-size: 12px;
   font-weight: 600;
   color: var(--ink);
@@ -131,9 +131,9 @@
 .address-chip-btn:hover { background: var(--cream); border-color: var(--forest); color: var(--forest); }
 .address-chip-btn.selected {
   background: var(--forest);
-  color: #ffffff;
+  color: var(--white);
   border-color: var(--forest);
-  box-shadow: 0 2px 8px rgba(74, 36, 19, 0.2);
+  box-shadow: 0 2px 8px var(--color-rgba-74-36-19-0p2);
 }
 
 .checkout-address-form-modal .admin-checkbox, .address-modal-popup .admin-checkbox {
@@ -145,7 +145,7 @@
   margin: 6px 0 !important;
   font-size: 12.5px;
   font-weight: 600;
-  color: #2b3933;
+  color: var(--forest-deep);
   cursor: pointer;
 }
 .checkout-address-form-modal .admin-checkbox input[type="checkbox"],
@@ -153,7 +153,7 @@
   width: 17px !important;
   height: 17px !important;
   margin: 0 !important;
-  accent-color: #a75d3c;
+  accent-color: var(--forest-soft);
   cursor: pointer;
 }
 
@@ -165,15 +165,15 @@
 .account-user-card { padding: 22px 20px; }
 .account-user-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
 .account-user-meta { display: flex; flex-direction: column; gap: 4px; }
-.account-user-greeting { display: flex; align-items: center; gap: 4px; font-size: 15.5px; font-weight: 700; color: #111827; }
-.account-user-phone { font-size: 12.5px; color: #6b7280; }
-.account-avatar-badge { width: 44px; height: 44px; border-radius: 50%; background: #0284c7; color: #ffffff; font-weight: 700; font-size: 18px; flex-shrink: 0; }
-.account-stat-box { width: 110px; padding: 10px 14px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fdfdfd; }
-.account-stat-num { font-size: 19px; font-weight: 700; color: #111827; line-height: 1; }
-.account-stat-label { font-size: 11px; color: #6b7280; margin-top: 4px; }
+.account-user-greeting { display: flex; align-items: center; gap: 4px; font-size: 15.5px; font-weight: 700; color: var(--neutral-900); }
+.account-user-phone { font-size: 12.5px; color: var(--neutral-500); }
+.account-avatar-badge { width: 44px; height: 44px; border-radius: 50%; background: var(--info-strong); color: var(--white); font-weight: 700; font-size: 18px; flex-shrink: 0; }
+.account-stat-box { width: 110px; padding: 10px 14px; border: 1px solid var(--neutral-200); border-radius: 10px; background: var(--color-fdfdfd); }
+.account-stat-num { font-size: 19px; font-weight: 700; color: var(--neutral-900); line-height: 1; }
+.account-stat-label { font-size: 11px; color: var(--neutral-500); margin-top: 4px; }
 
 .account-nav-group { padding: 16px 0 8px; display: flex; flex-direction: column; }
-.account-nav-heading { font-size: 14px; font-weight: 700; color: #111827; padding: 4px 20px 12px; }
+.account-nav-heading { font-size: 14px; font-weight: 700; color: var(--neutral-900); padding: 4px 20px 12px; }
 .account-nav-item {
   position: relative;
   display: flex;
@@ -182,29 +182,29 @@
   width: 100%;
   padding: 13px 20px;
   border: 0;
-  background: transparent;
+  background: var(--transparent);
   text-align: left;
   transition: all 0.15s ease;
 }
-.account-nav-item:hover { background: #f9fafb; }
-.account-nav-item.active { background: #f4f5f1; }
+.account-nav-item:hover { background: var(--neutral-50); }
+.account-nav-item.active { background: var(--color-f4f5f1); }
 .account-nav-item.active::before { content: ""; position: absolute; inset-block: 0; left: 0; width: 3.5px; background: var(--forest); }
-.account-nav-icon { color: #4b5563; display: flex; align-items: center; flex-shrink: 0; }
+.account-nav-icon { color: var(--neutral-600); display: flex; align-items: center; flex-shrink: 0; }
 .account-nav-item.active .account-nav-icon { color: var(--forest); }
 .account-nav-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.account-nav-title { font-size: 14px; font-weight: 600; color: #1f2937; }
-.account-nav-sub { font-size: 11px; color: #6b7280; }
-.account-nav-arrow { color: #9ca3af; flex-shrink: 0; }
-.account-logout-item { margin-top: 8px; border-top: 1px solid #f3f4f6; padding-top: 14px; }
-.account-logout-item:hover { background: #fef2f2; }
-.logout-icon, .logout-text { color: #dc2626 !important; font-weight: 600; }
+.account-nav-title { font-size: 14px; font-weight: 600; color: var(--neutral-800); }
+.account-nav-sub { font-size: 11px; color: var(--neutral-500); }
+.account-nav-arrow { color: var(--neutral-400); flex-shrink: 0; }
+.account-logout-item { margin-top: 8px; border-top: 1px solid var(--neutral-100); padding-top: 14px; }
+.account-logout-item:hover { background: var(--danger-soft); }
+.logout-icon, .logout-text { color: var(--danger) !important; font-weight: 600; }
 
 /* Main Content, Orders & Empty States */
 .account-main-content { padding: 32px 36px; min-height: 520px; }
-.account-view-title { font-size: 24px; font-weight: 700; color: #111827; margin: 0 0 6px; }
-.account-view-sub { font-size: 13px; color: #6b7280; margin: 0 0 24px; }
+.account-view-title { font-size: 24px; font-weight: 700; color: var(--neutral-900); margin: 0 0 6px; }
+.account-view-sub { font-size: 13px; color: var(--neutral-500); margin: 0 0 24px; }
 .account-section-header { margin-bottom: 16px; }
-.account-section-title { font-size: 16px; font-weight: 700; color: #1f2937; margin: 0; }
+.account-section-title { font-size: 16px; font-weight: 700; color: var(--neutral-800); margin: 0; }
 .account-view-all-link { color: var(--forest); font-size: 13px; font-weight: 600; text-decoration: underline; }
 
 .account-empty-card {
@@ -212,56 +212,56 @@
   align-items: center;
   gap: 24px;
   padding: 24px 28px;
-  background: #fafaf9;
-  border: 1px solid #e5e7eb;
+  background: var(--paper);
+  border: 1px solid var(--neutral-200);
   border-radius: 12px;
 }
 .account-empty-icon-box { flex-shrink: 0; }
-.mock-box-3d, .mock-pin-3d { width: 64px; height: 64px; border-radius: 12px; background: #e9ecef; color: #6c757d; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05); }
-.account-empty-title { font-size: 15px; font-weight: 700; color: #1f2937; margin: 0 0 4px; }
-.account-empty-desc { font-size: 13px; color: #6b7280; margin: 0; }
-.account-inline-cta { color: #0284c7; font-weight: 600; text-decoration: underline; margin-left: 4px; }
+.mock-box-3d, .mock-pin-3d { width: 64px; height: 64px; border-radius: 12px; background: var(--color-e9ecef); color: var(--color-6c757d); box-shadow: inset 0 2px 4px var(--shadow-color-medium); }
+.account-empty-title { font-size: 15px; font-weight: 700; color: var(--neutral-800); margin: 0 0 4px; }
+.account-empty-desc { font-size: 13px; color: var(--neutral-500); margin: 0; }
+.account-inline-cta { color: var(--info-strong); font-weight: 600; text-decoration: underline; margin-left: 4px; }
 .account-order-card { border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
 
 /* Saved Addresses & Form */
 .account-addresses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 18px; }
-.account-address-card { border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02); }
-.account-address-card.is-default { border-color: #cbd5e1; background: #fdfefe; }
+.account-address-card { border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px var(--shadow-color-faint); }
+.account-address-card.is-default { border-color: var(--neutral-300); background: var(--color-fdfefe); }
 .address-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-.address-default-badge { gap: 4px; font-size: 11px; font-weight: 600; color: #059669; }
-.address-recipient { font-size: 14.5px; font-weight: 700; color: #111827; margin-bottom: 6px; }
-.address-lines { font-size: 13px; color: #4b5563; line-height: 1.5; margin-bottom: 10px; }
-.address-phone { font-size: 12.5px; color: #6b7280; margin-bottom: 12px; }
-.address-card-actions { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #f3f4f6; padding-top: 10px; }
+.address-default-badge { gap: 4px; font-size: 11px; font-weight: 600; color: var(--success); }
+.address-recipient { font-size: 14.5px; font-weight: 700; color: var(--neutral-900); margin-bottom: 6px; }
+.address-lines { font-size: 13px; color: var(--neutral-600); line-height: 1.5; margin-bottom: 10px; }
+.address-phone { font-size: 12.5px; color: var(--neutral-500); margin-bottom: 12px; }
+.address-card-actions { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--neutral-100); padding-top: 10px; }
 
 .address-edit-btn, .address-delete-btn { gap: 5px; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; transition: all 0.15s ease; }
-.address-edit-btn { border: 1px solid #dfd8cc; background: #ffffff; color: #2b3933; }
-.address-edit-btn:hover { background: #f7f4ee; border-color: #cdc4b5; color: #a75d3c; }
-.address-delete-btn { border: 1px solid transparent; background: transparent; color: #dc2626; gap: 4px; }
-.address-delete-btn:hover { background: #fee2e2; }
+.address-edit-btn { border: 1px solid var(--line); background: var(--white); color: var(--forest-deep); }
+.address-edit-btn:hover { background: var(--color-f7f4ee); border-color: var(--color-cdc4b5); color: var(--forest-soft); }
+.address-delete-btn { border: 1px solid var(--transparent); background: var(--transparent); color: var(--danger); gap: 4px; }
+.address-delete-btn:hover { background: var(--danger-soft); }
 
-.add-address-form-box { background: #fafaf9; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; margin: 18px 0 28px; }
-.form-box-header { margin-bottom: 18px; border-bottom: 1px solid #f3f4f6; padding-bottom: 12px; }
-.form-box-header h3 { font-size: 16px; font-weight: 700; color: #111827; margin: 0; }
-.form-close-btn { color: #6b7280; font-size: 13px; font-weight: 600; }
+.add-address-form-box { background: var(--paper); border: 1px solid var(--neutral-200); border-radius: 12px; padding: 24px; margin: 18px 0 28px; }
+.form-box-header { margin-bottom: 18px; border-bottom: 1px solid var(--neutral-100); padding-bottom: 12px; }
+.form-box-header h3 { font-size: 16px; font-weight: 700; color: var(--neutral-900); margin: 0; }
+.form-close-btn { color: var(--neutral-500); font-size: 13px; font-weight: 600; }
 .form-row-2, .form-row-3 { display: grid; gap: 16px; margin-bottom: 12px; }
 .form-row-2 { grid-template-columns: 1fr 1fr; }
 .form-row-3 { grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.address-checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #374151; margin: 16px 0; cursor: pointer; }
+.address-checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--neutral-700); margin: 16px 0; cursor: pointer; }
 .form-action-row { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
-.address-cancel-btn { height: 44px; padding: 0 20px; border: 1px solid #d1d5db; border-radius: 8px; background: #ffffff; font-size: 13.5px; font-weight: 600; color: #4b5563; }
+.address-cancel-btn { height: 44px; padding: 0 20px; border: 1px solid var(--neutral-300); border-radius: 8px; background: var(--white); font-size: 13.5px; font-weight: 600; color: var(--neutral-600); }
 
 /* Loading, Logged-Out & CTAs */
-.account-loading-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 48px; color: #6b7280; font-size: 13.5px; }
-.account-logged-out-card { max-width: 440px; margin: 60px auto; text-align: center; border-radius: 16px; padding: 48px 36px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); }
-.account-avatar-placeholder { width: 64px; height: 64px; border-radius: 50%; background: #f3f4f6; color: var(--forest); margin: 0 auto 18px; }
+.account-loading-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 48px; color: var(--neutral-500); font-size: 13.5px; }
+.account-logged-out-card { max-width: 440px; margin: 60px auto; text-align: center; border-radius: 16px; padding: 48px 36px; box-shadow: 0 4px 20px var(--shadow-color-medium); }
+.account-avatar-placeholder { width: 64px; height: 64px; border-radius: 50%; background: var(--neutral-100); color: var(--forest); margin: 0 auto 18px; }
 .account-orders-cta-btn {
   height: 48px;
   padding: 0 24px;
   gap: 8px;
   border: 1.5px solid var(--forest);
   border-radius: var(--radius);
-  background: #ffffff;
+  background: var(--white);
   color: var(--forest);
   font-size: 14px;
   font-weight: 600;
