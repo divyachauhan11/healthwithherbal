@@ -1,5 +1,6 @@
 import {
   CONTACT_EMAIL,
+  CONTENT_HERO_IMAGES,
   CONTENT_HERO_MODIFIERS,
   CONTENT_PAGE_ALIASES,
   CONTENT_PAGES,
@@ -43,6 +44,7 @@ export function getContentPageLayout(page) {
   const isPolicyPage = POLICY_PAGES.includes(page);
   return {
     heroClassName: `content-hero${hasOwn(CONTENT_HERO_MODIFIERS, page) ? CONTENT_HERO_MODIFIERS[page] : ""}`,
+    heroImageSrc: hasOwn(CONTENT_HERO_IMAGES, page) ? CONTENT_HERO_IMAGES[page] : null,
     isStoryPage: page === "Our Story",
     isContactPage: page === "Contact Us",
     isPolicyPage,

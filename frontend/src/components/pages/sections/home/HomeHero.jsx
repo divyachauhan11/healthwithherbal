@@ -1,5 +1,6 @@
 "use client";
 import { ArrowRight, Leaf } from "lucide-react";
+import { HeroBannerImage } from "@/components/pages/shared/HeroBannerImage";
 import { AppButton, Rating } from "@/components/pages/shared/primitives";
 
 /**
@@ -11,6 +12,7 @@ import { AppButton, Rating } from "@/components/pages/shared/primitives";
 export function HomeHero({ openCatalog, openContent }) {
   return (
     <section className="hero">
+      <HeroBannerImage src="/images/hero-bg.webp" className="hero-bg-img" />
       <div className="hero-glow" />
       <div className="page-width hero-grid">
         <div className="hero-copy">

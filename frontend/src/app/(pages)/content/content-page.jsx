@@ -35,7 +35,11 @@ export function ContentPage({ page: requestedPage, contactContext }) {
 
   return (
     <main className="content-page">
-      <ContentHero className={layout.heroClassName} content={content}>
+      <ContentHero
+        className={layout.heroClassName}
+        imageSrc={layout.heroImageSrc}
+        content={content}
+      >
         {layout.isStoryPage && <StoryHeroLink />}
         {layout.isStoryPage && <StoryHeroArt />}
       </ContentHero>

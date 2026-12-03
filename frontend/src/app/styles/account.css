@@ -57,15 +57,21 @@
 }
 .wishlist-page .shop-heading > div:first-child { margin-inline: auto; }
 .wishlist-page .shop-heading .shop-count { position: absolute; right: 20px; bottom: 34px; }
-.wishlist-page .shop-heading::before {
-  content: "";
+.wishlist-page .shop-heading-bg {
   position: absolute;
   z-index: -1;
   inset-block: 0;
   left: 50%;
   width: 100vw;
   transform: translateX(-50%);
-  background: url("/images/wishlist-hero-bg.png") center / cover no-repeat;
+  background: var(--forest-deep);
+  overflow: hidden;
+  pointer-events: none;
+}
+.wishlist-page .shop-heading-bg-img {
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
 }
 
 /* Auth Split Layout */

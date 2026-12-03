@@ -26,7 +26,7 @@ import {
  * cart, the route is read from the URL before the cart is restored, and the
  * cart is restored before it is synced.
  */
-export default function App() {
+export default function App({ initialRoute }) {
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [orderNote, setOrderNote] = useState("");
   useEffect(() => {
@@ -49,6 +49,7 @@ export default function App() {
   const storeData = useStoreData();
   const { products, categories, navigationCategories, brands, coupons } = storeData;
   const navigation = useStorefrontNavigation({
+    initialRoute,
     products,
     currentUser,
     sessionReady: session.sessionReady,
