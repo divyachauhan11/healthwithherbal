@@ -26,13 +26,13 @@
 
 .admin-shell .form-section {
   padding: 22px 24px;
-  border-bottom: 1px solid var(--color-eee9e0);
+  border-bottom: 1px solid var(--admin-border-soft);
 }
 
 .admin-shell .form-section h3 {
   font-family: 'Playfair Display';
   font-size: 16px;
-  color: var(--color-283a33);
+  color: var(--admin-forest-350);
   margin: 0 0 16px;
 }
 
@@ -60,7 +60,7 @@
 }
 
 .admin-shell .form-grid input, .admin-shell .form-grid select, .admin-shell .form-grid textarea {
-  border: 1px solid var(--color-ddd7cd);
+  border: 1px solid var(--admin-border-taupe);
   border-radius: 6px;
   background: var(--white);
   padding: 10px 11px;
@@ -70,14 +70,14 @@
 }
 
 .admin-shell .form-grid input:focus, .admin-shell .form-grid select:focus, .admin-shell .form-grid textarea:focus {
-  border-color: var(--color-8fa79e);
-  box-shadow: 0 0 0 3px var(--color-17483d0d);
+  border-color: var(--admin-sage-150);
+  box-shadow: 0 0 0 3px var(--admin-emerald-tint);
 }
 
 .markdown-editor {
   width: 100%;
   overflow: hidden;
-  border: 1px solid var(--color-d7dbe0);
+  border: 1px solid var(--admin-border-cool);
   border-radius: 12px;
   background: var(--white);
 }
@@ -89,8 +89,8 @@
   flex-wrap: wrap;
   gap: 3px;
   padding: 5px 9px;
-  border-bottom: 1px solid var(--color-e1e4e8);
-  background: var(--color-f5f6f8);
+  border-bottom: 1px solid var(--admin-border-slate);
+  background: var(--admin-surface-cool);
 }
 
 .markdown-tool-button, .markdown-mode-button {
@@ -102,13 +102,13 @@
   border: 0;
   border-radius: 5px;
   background: var(--transparent);
-  color: var(--color-38414a);
+  color: var(--admin-slate-800);
   cursor: pointer;
 }
 
 .markdown-tool-button:hover, .markdown-mode-button:hover, .markdown-mode-button.active {
-  background: var(--color-e5e9ee);
-  color: var(--color-1d2935);
+  background: var(--admin-border-mist);
+  color: var(--admin-slate-900);
 }
 
 .markdown-mode-button:disabled {
@@ -120,7 +120,7 @@
   width: 1px;
   height: 22px;
   margin: 0 5px;
-  background: var(--color-d4d8de);
+  background: var(--admin-border-silver);
 }
 
 .markdown-font-size {
@@ -129,7 +129,7 @@
   gap: 6px;
   height: 30px;
   padding: 0 8px;
-  border: 1px solid var(--color-d9dde2);
+  border: 1px solid var(--admin-border-frost);
   border-radius: 5px;
   background: var(--white);
   color: var(--neutral-600);
@@ -153,7 +153,7 @@
   display: inline-grid;
   place-items: center;
   width: 22px;
-  color: var(--color-606975);
+  color: var(--admin-slate-600);
 }
 
 .markdown-color-button {
@@ -161,13 +161,13 @@
   height: 15px;
   flex: none;
   padding: 0;
-  border: 1px solid var(--color-c4c8ce);
+  border: 1px solid var(--admin-slate-300);
   border-radius: 50%;
   cursor: pointer;
 }
 
 .markdown-color-button:hover {
-  outline: 2px solid var(--color-aeb6c0);
+  outline: 2px solid var(--admin-slate-400);
   outline-offset: 2px;
 }
 
@@ -202,8 +202,8 @@
   display: flex;
   justify-content: space-between;
   padding: 7px 12px;
-  border-top: 1px solid var(--color-edf0f3);
-  color: var(--color-78828e);
+  border-top: 1px solid var(--admin-surface-cool-tint);
+  color: var(--admin-slate-500);
   font-size: 9px;
 }
 
@@ -219,7 +219,7 @@
 
 .markdown-editor-preview h1, .markdown-editor-preview h2 {
   margin: 10px 0;
-  color: var(--color-24372e);
+  color: var(--admin-forest-600);
 }
 
 .markdown-editor-preview h1 {
@@ -238,7 +238,7 @@
   margin: 12px 0;
   padding-left: 13px;
   border-left: 3px solid var(--gold);
-  color: var(--color-6b6259);
+  color: var(--admin-taupe-680);
 }
 
 .markdown-editor-preview pre {
@@ -249,7 +249,7 @@
 }
 
 .markdown-editor-preview a {
-  color: var(--color-2c6fb7);
+  color: var(--admin-blue-ink);
   text-decoration: underline;
 }
 
@@ -296,22 +296,22 @@
 
 .admin-shell .form-actions button.outline {
   background: var(--white);
-  border: 1px solid var(--color-d5cec2);
+  border: 1px solid var(--admin-border-dune);
   color: var(--neutral-600);
   box-shadow: 0 1px 2px var(--shadow-color-subtle);
 }
 
 .admin-shell .form-actions button.outline:hover:not(:disabled) {
   background: var(--cream);
-  border-color: var(--color-beb4a3);
-  color: var(--color-203129);
+  border-color: var(--admin-border-khaki);
+  color: var(--admin-forest-700);
 }
 
 .admin-shell .form-actions button.primary {
   background: var(--forest-soft);
   border: 1px solid var(--forest-soft);
   color: var(--white);
-  box-shadow: 0 4px 12px var(--color-rgba-182-92-61-0p22);
+  box-shadow: 0 4px 12px var(--admin-terracotta-glow);
 }
 
 .admin-shell .form-actions button.primary:hover:not(:disabled) {
@@ -323,7 +323,7 @@
   flex-direction: row !important;
   align-items: flex-start;
   font-weight: 400 !important;
-  background: var(--color-f8f4ed);
+  background: var(--admin-surface-parchment);
   padding: 12px;
   border-radius: 7px;
 }
@@ -341,7 +341,7 @@
 
 .admin-shell .check small {
   font-weight: 400;
-  color: var(--color-7d8681);
+  color: var(--admin-sage-400);
   line-height: 1.5;
 }
 
@@ -350,7 +350,7 @@
 }
 
 .admin-shell .admin-form {
-  border-top: 1px solid var(--color-ebe6dd);
+  border-top: 1px solid var(--admin-border-ivory);
 }
 
 .admin-shell .admin-form-heading {
@@ -393,8 +393,8 @@
 }
 
 .admin-shell .image-upload-wrapper {
-  background: var(--color-fbf9f6);
-  border: 1px solid var(--color-e7e1d7);
+  background: var(--admin-surface-alabaster);
+  border: 1px solid var(--admin-border-parchment);
   border-radius: 10px;
   padding: 16px;
   margin: 6px 0 10px;
@@ -437,12 +437,12 @@
 }
 
 .admin-shell .text-link-btn:hover {
-  background: var(--color-edf4f0);
-  color: var(--color-1e4b38);
+  background: var(--admin-sage-tint);
+  color: var(--admin-forest-750);
 }
 
 .admin-shell .text-link-btn:disabled {
-  color: var(--color-9aa19d);
+  color: var(--admin-sage-50);
   cursor: not-allowed;
   opacity: .6;
 }
@@ -456,7 +456,7 @@
 .admin-shell .image-url-row input {
   flex: 1;
   background: var(--white);
-  border: 1px solid var(--color-dcd5c9);
+  border: 1px solid var(--admin-border-pale);
   border-radius: 6px;
   padding: 7px 10px;
   font-size: 11px;
@@ -468,9 +468,9 @@
 }
 
 .admin-shell .upload-error-alert {
-  background: var(--color-fef2f0);
-  border: 1px solid var(--color-f6d1cc);
-  color: var(--color-a63f30);
+  background: var(--admin-danger-rose);
+  border: 1px solid var(--admin-danger-border);
+  color: var(--admin-danger-crimson);
   font-size: 10px;
   padding: 8px 12px;
   border-radius: 6px;
@@ -478,7 +478,7 @@
 }
 
 .admin-shell .upload-dropzone {
-  border: 2px dashed var(--color-dcd5c9);
+  border: 2px dashed var(--admin-border-pale);
   background: var(--white);
   border-radius: 9px;
   padding: 22px 18px;
@@ -490,12 +490,12 @@
 
 .admin-shell .upload-dropzone:hover {
   border-color: var(--success);
-  background: var(--color-f7faf8);
+  background: var(--admin-mint-pale);
 }
 
 .admin-shell .upload-dropzone.dragover {
-  border-color: var(--color-276248);
-  background: var(--color-edf5f1);
+  border-color: var(--admin-forest-450);
+  background: var(--admin-mint-tint);
   transform: scale(0.995);
 }
 
@@ -505,25 +505,25 @@
 }
 
 .admin-shell .upload-dropzone.at-limit {
-  border-color: var(--color-d8d2c8);
-  background: var(--color-f5f3ef);
-  color: var(--color-8a8f8c);
+  border-color: var(--admin-border-ash);
+  background: var(--admin-surface-ivory-sand);
+  color: var(--admin-sage-300);
   cursor: not-allowed;
 }
 
 .admin-shell .upload-dropzone.at-limit:hover {
-  border-color: var(--color-d8d2c8);
-  background: var(--color-f5f3ef);
+  border-color: var(--admin-border-ash);
+  background: var(--admin-surface-ivory-sand);
 }
 
 .admin-shell .upload-dropzone.at-limit .upload-icon-circle, .admin-shell .upload-dropzone.at-limit:hover .upload-icon-circle {
-  background: var(--color-e8e5df);
-  color: var(--color-8a8f8c);
+  background: var(--admin-border-muted);
+  color: var(--admin-sage-300);
   transform: none;
 }
 
 .admin-shell .upload-dropzone.at-limit .dropzone-title {
-  color: var(--color-727a75);
+  color: var(--admin-sage-450);
 }
 
 .admin-shell .dropzone-content {
@@ -537,7 +537,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--color-edf4f0);
+  background: var(--admin-sage-tint);
   color: var(--success);
   display: grid;
   place-items: center;
@@ -554,17 +554,17 @@
 .admin-shell .dropzone-title {
   font-size: 11px;
   font-weight: 600;
-  color: var(--color-2a3832);
+  color: var(--admin-forest-300);
 }
 
 .admin-shell .dropzone-hint {
   font-size: 9px;
-  color: var(--color-8c9590);
+  color: var(--admin-sage-250);
 }
 
 .admin-shell .uploaded-gallery {
   margin-top: 16px;
-  border-top: 1px dashed var(--color-e6dfd4);
+  border-top: 1px dashed var(--admin-border-almond);
   padding-top: 12px;
 }
 
@@ -574,7 +574,7 @@
   align-items: center;
   font-size: 10px;
   font-weight: 600;
-  color: var(--color-495650);
+  color: var(--admin-sage-700);
   margin-bottom: 10px;
 }
 
@@ -587,10 +587,10 @@
 .admin-shell .uploaded-card {
   position: relative;
   background: var(--white);
-  border: 1px solid var(--color-e3ddd2);
+  border: 1px solid var(--admin-border-wheat);
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 2px 6px var(--color-rgba-0-0-0-0p04);
+  box-shadow: 0 2px 6px var(--admin-shadow-subtle);
   transition: all 0.15s ease;
 }
 
@@ -602,7 +602,7 @@
 .admin-shell .uploaded-card .card-thumb {
   width: 100%;
   aspect-ratio: 1;
-  background: var(--color-f5f1eb);
+  background: var(--admin-surface-blush-sand);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -624,7 +624,7 @@
   position: absolute;
   top: 4px;
   left: 4px;
-  background: var(--color-183e32);
+  background: var(--admin-forest-850);
   color: var(--white);
   font-size: 8px;
   font-weight: 700;
@@ -634,7 +634,7 @@
   align-items: center;
   gap: 3px;
   letter-spacing: 0.3px;
-  box-shadow: 0 2px 5px var(--color-rgba-0-0-0-0p2);
+  box-shadow: 0 2px 5px var(--admin-shadow-dark);
 }
 
 .admin-shell .make-cover-btn {
@@ -642,10 +642,10 @@
   bottom: 4px;
   left: 4px;
   right: 4px;
-  background: var(--color-rgba-255-255-255-0p95);
+  background: var(--admin-white-95);
   backdrop-filter: blur(4px);
-  border: 1px solid var(--color-d8d1c5);
-  color: var(--color-273831);
+  border: 1px solid var(--admin-border-clay-dark);
+  color: var(--admin-forest-500);
   font-size: 8px;
   font-weight: 600;
   padding: 3px 0;
@@ -673,8 +673,8 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--color-rgba-255-255-255-0p9);
-  border: 1px solid var(--color-eed6d2);
+  background: var(--admin-white-90);
+  border: 1px solid var(--admin-danger-line);
   color: var(--danger);
   display: grid;
   place-items: center;

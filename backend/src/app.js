@@ -55,8 +55,11 @@ app.use(
   rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 120,
-    // Don't throttle sign-in retries or authenticated media-upload retries.
-    skip: (req) => req.path === "/auth/login" || req.path === "/upload",
+    // Don't throttle sign-in retries, session verification, or media-upload retries.
+    skip: (req) =>
+      req.path === "/auth/login" ||
+      req.path === "/auth/session" ||
+      req.path === "/upload",
     standardHeaders: "draft-7",
     legacyHeaders: false,
   }),

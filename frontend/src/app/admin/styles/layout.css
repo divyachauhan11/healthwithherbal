@@ -3,6 +3,7 @@
 .admin-shell .app {
   min-height: 100vh;
   display: flex;
+  background: var(--admin-page-background);
 }
 
 .admin-shell .sidebar {
@@ -15,8 +16,8 @@
   display: flex;
   flex-direction: column;
   z-index: 30;
-  border-right: 1px solid var(--color-rgba-0-0-0-0p25);
-  box-shadow: 2px 0 20px var(--color-rgba-15-8-4-0p45);
+  border-right: 1px solid var(--admin-shadow-ink);
+  box-shadow: 2px 0 20px rgba(15,8,4,0.45);
   overflow: hidden;
 }
 
@@ -41,7 +42,7 @@
   align-items: center;
   gap: 11px;
   padding: 0 0 18px;
-  border-bottom: 1px solid var(--color-rgba-255-255-255-0p14);
+  border-bottom: 1px solid rgba(255,255,255,0.14);
   position: relative;
 }
 
@@ -53,7 +54,7 @@
   width: 100%;
   cursor: pointer;
   text-decoration: none;
-  background: var(--transparent);
+  background: transparent;
   border: 0;
   padding: 0;
   transition: transform 0.18s ease;
@@ -68,14 +69,14 @@
   max-width: 170px;
   height: 54px;
   max-height: 54px;
-  background: var(--color-fffbf1);
+  background: var(--admin-surface-ivory);
   border-radius: 12px;
   padding: 2px 6px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 16px var(--color-rgba-0-0-0-0p3);
-  border: 1px solid var(--color-rgba-255-255-255-0p15);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.15);
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -102,7 +103,7 @@
   text-transform: uppercase;
   color: var(--cream);
   background: var(--overlay-light);
-  border: 1px solid var(--color-rgba-243-229-201-0p3);
+  border: 1px solid rgba(243,229,201,0.3);
   padding: 3px 10px;
   border-radius: 12px;
   display: inline-block;
@@ -119,8 +120,8 @@
 .admin-shell .brand-mark {
   width: 39px;
   height: 39px;
-  border: 1px solid var(--color-d6bd79);
-  color: var(--color-e8d49d);
+  border: 1px solid #d6bd79;
+  color: #e8d49d;
   display: grid;
   place-items: center;
   border-radius: 50% 50% 44% 44%;
@@ -137,8 +138,8 @@
 
 .admin-shell .sidebar nav button {
   border: 0;
-  color: var(--color-e5d8cb);
-  background: var(--transparent);
+  color: #e5d8cb;
+  background: transparent;
   display: flex;
   align-items: center;
   gap: 13px;
@@ -156,16 +157,16 @@
 }
 
 .admin-shell .sidebar nav button.active {
-  background: var(--color-fffbf1);
+  background: var(--admin-surface-ivory);
   color: var(--forest-deep);
   font-weight: 700;
-  box-shadow: 0 3px 10px var(--color-rgba-0-0-0-0p25);
+  box-shadow: 0 3px 10px var(--admin-shadow-ink);
 }
 
 .admin-shell .sidebar nav button em {
   margin-left: auto;
-  background: var(--color-d46835);
-  color: var(--color-ffffff);
+  background: #d46835;
+  color: var(--admin-surface-white);
   font-style: normal;
   font-size: 10px;
   min-width: 20px;
@@ -178,14 +179,14 @@
 
 .admin-shell .sidebar-help {
   margin-top: auto;
-  border: 1px solid var(--color-rgba-255-255-255-0p12);
+  border: 1px solid rgba(255,255,255,0.12);
   border-radius: 10px;
-  background: var(--color-rgba-255-255-255-0p06);
+  background: rgba(255,255,255,0.06);
   padding: 13px;
 }
 
 .admin-shell .sidebar-help > span {
-  color: var(--color-d9c7b4);
+  color: #d9c7b4;
   font-size: 9px;
   letter-spacing: 1.3px;
   font-weight: 700;
@@ -198,7 +199,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: var(--color-f7ede3);
+  color: #f7ede3;
   font-weight: 600;
 }
 
@@ -206,12 +207,12 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--color-7ec48c);
-  box-shadow: 0 0 0 3px var(--color-rgba-126-196-140-0p25);
+  background: #7ec48c;
+  box-shadow: 0 0 0 3px rgba(126,196,140,0.25);
 }
 
 .admin-shell .sidebar-help small {
-  color: var(--color-d0beae);
+  color: #d0beae;
   font-size: 9px;
 }
 
@@ -222,7 +223,7 @@
 .admin-shell header {
   height: 72px;
   background: var(--paper);
-  border-bottom: 1px solid var(--color-e6e0d5);
+  border-bottom: 1px solid #e6e0d5;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -237,9 +238,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--color-8e948f);
-  background: var(--color-f5f3ed);
-  border: 1px solid var(--color-ece7dd);
+  color: #8e948f;
+  background: var(--admin-surface-sand);
+  border: 1px solid #ece7dd;
   padding: 9px 13px;
   border-radius: 8px;
 }
@@ -247,17 +248,17 @@
 .admin-shell .search input {
   border: 0;
   outline: 0;
-  background: var(--transparent);
+  background: transparent;
   width: 100%;
   font-size: 12px;
-  color: var(--color-28342f);
+  color: var(--admin-forest-400);
 }
 
 .admin-shell .search kbd {
   white-space: nowrap;
   font-size: 9px;
-  background: var(--color-ffffff);
-  border: 1px solid var(--color-e3ddd2);
+  background: var(--admin-surface-white);
+  border: 1px solid var(--admin-border-wheat);
   border-radius: 4px;
   padding: 2px 5px;
 }
@@ -274,14 +275,14 @@
   height: 34px;
   display: grid;
   place-items: center;
-  background: var(--transparent);
+  background: transparent;
   border: 0;
   border-radius: 7px;
   color: inherit;
 }
 
 .admin-shell .icon-button:hover {
-  background: var(--color-f1eee7);
+  background: var(--admin-surface-pebble);
 }
 
 .admin-shell .notification {
@@ -295,8 +296,8 @@
   right: 7px;
   width: 6px;
   height: 6px;
-  background: var(--color-b85d3c);
-  border: 1px solid var(--color-ffffff);
+  background: #b85d3c;
+  border: 1px solid var(--admin-surface-white);
   border-radius: 50%;
 }
 
@@ -304,8 +305,8 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--color-ead8c6);
-  color: var(--color-783d2e);
+  background: #ead8c6;
+  color: #783d2e;
   font-weight: 700;
   font-size: 11px;
   display: grid;
@@ -328,13 +329,13 @@
 
 .admin-shell .admin b {
   font-size: 11px;
-  color: var(--color-27332e);
+  color: #27332e;
 }
 
 .admin-shell .menu-button {
   display: none;
   border: 0;
-  background: var(--transparent);
+  background: transparent;
 }
 
 .admin-shell .content {
@@ -364,7 +365,7 @@
   place-items: center;
   border: 2px solid var(--paper);
   border-radius: 999px;
-  background: var(--color-a94d37);
+  background: #a94d37;
   color: var(--white);
   font-size: 8px;
   font-weight: 800;
@@ -384,8 +385,8 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--paper);
-  box-shadow: 0 18px 55px var(--color-24170e2a);
-  color: var(--color-3d2c20);
+  box-shadow: 0 18px 55px #24170e2a;
+  color: #3d2c20;
 }
 
 .admin-notification-popover > header {
@@ -394,7 +395,7 @@
   height: auto;
   min-height: 0;
   padding: 15px 16px;
-  border-bottom: 1px solid var(--color-eee7dc);
+  border-bottom: 1px solid var(--admin-border-cream);
   background: var(--paper);
   display: flex;
   align-items: center;
@@ -409,12 +410,12 @@
 
 .admin-notification-popover > header strong {
   font-size: 13px;
-  color: var(--color-39291e);
+  color: var(--admin-espresso-700);
 }
 
 .admin-notification-popover > header small {
   font-size: 10px;
-  color: var(--color-8b7e70);
+  color: #8b7e70;
 }
 
 .admin-notification-popover > header > div:last-child {
@@ -426,8 +427,8 @@
 .admin-notification-popover > header button {
   border: 1px solid var(--line);
   border-radius: 7px;
-  background: var(--color-ffffff);
-  color: var(--color-73553a);
+  background: var(--admin-surface-white);
+  color: #73553a;
   padding: 6px 9px;
   font-size: 10px;
   font-weight: 700;
@@ -451,7 +452,7 @@
   overflow: auto;
   padding: 5px 8px;
   scrollbar-width: thin;
-  scrollbar-color: var(--line) var(--transparent);
+  scrollbar-color: var(--line) transparent;
 }
 
 .admin-notification-list::-webkit-scrollbar {
@@ -459,7 +460,7 @@
 }
 
 .admin-notification-list::-webkit-scrollbar-track {
-  background: var(--transparent);
+  background: transparent;
 }
 
 .admin-notification-list::-webkit-scrollbar-thumb {
@@ -468,7 +469,7 @@
 }
 
 .admin-notification-list::-webkit-scrollbar-thumb:hover {
-  background: var(--color-d8cabb);
+  background: #d8cabb;
 }
 
 .admin-notification-item {
@@ -479,8 +480,8 @@
   gap: 10px;
   padding: 12px 9px;
   border: 0;
-  border-bottom: 1px solid var(--color-f0ebe3);
-  background: var(--transparent);
+  border-bottom: 1px solid #f0ebe3;
+  background: transparent;
   text-align: left;
   color: var(--muted);
   cursor: pointer;
@@ -488,7 +489,7 @@
 
 .admin-notification-item:hover {
   border-radius: 8px;
-  background: var(--color-f8f4ed);
+  background: var(--admin-surface-parchment);
 }
 
 .admin-notification-item:last-child {
@@ -500,19 +501,19 @@
   height: 7px;
   margin-top: 5px;
   border-radius: 50%;
-  background: var(--color-b66c43);
+  background: #b66c43;
 }
 
 .admin-notification-item.payment .admin-notification-dot {
-  background: var(--color-25806a);
+  background: #25806a;
 }
 
 .admin-notification-item.exchange .admin-notification-dot, .admin-notification-item.return .admin-notification-dot {
-  background: var(--color-bd8434);
+  background: #bd8434;
 }
 
 .admin-notification-item.review .admin-notification-dot, .admin-notification-item.comment .admin-notification-dot {
-  background: var(--color-8c6a9f);
+  background: #8c6a9f;
 }
 
 .admin-notification-copy {
@@ -522,40 +523,40 @@
 }
 
 .admin-notification-copy strong {
-  color: var(--color-3d2b20);
+  color: #3d2b20;
   font-size: 11px;
 }
 
 .admin-notification-copy small {
   overflow: hidden;
-  color: var(--color-70665d);
+  color: #70665d;
   font-size: 10px;
   line-height: 1.4;
   text-overflow: ellipsis;
 }
 
 .admin-notification-copy time {
-  color: var(--color-9a8b7a);
+  color: #9a8b7a;
   font-size: 9px;
 }
 
 .admin-notification-item > svg {
   margin-top: 4px;
-  color: var(--color-998875);
+  color: #998875;
 }
 
 .admin-notification-empty {
   padding: 32px 16px;
   text-align: center;
-  color: var(--color-86796c);
+  color: #86796c;
   font-size: 11px;
 }
 
 .admin-notification-popover > footer {
   padding: 10px 15px;
-  border-top: 1px solid var(--color-eee7dc);
+  border-top: 1px solid var(--admin-border-cream);
   background: var(--paper);
-  color: var(--color-948776);
+  color: #948776;
   font-size: 9px;
   text-align: center;
 }
@@ -570,7 +571,7 @@
   .admin-shell .sidebar {
     transform: translateX(-100%);
     transition: .25s;
-    box-shadow: 15px 0 40px var(--color-0d241e40);
+    box-shadow: 15px 0 40px #0d241e40;
   }
   .admin-shell .sidebar.open {
     transform: translateX(0);
@@ -579,7 +580,7 @@
     display: grid;
     margin-left: auto;
     border: 0;
-    background: var(--transparent);
+    background: transparent;
     color: var(--cream);
   }
   .admin-shell .menu-button {

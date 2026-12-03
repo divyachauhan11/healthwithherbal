@@ -39,7 +39,7 @@
 
 .account-switch button, .account-view-all-link, .account-inline-cta, .form-close-btn {
   border: 0;
-  background: var(--transparent);
+  background: transparent;
   padding: 0;
 }
 
@@ -50,7 +50,7 @@
   margin-bottom: 24px;
   position: relative;
   isolation: isolate;
-  background: var(--transparent);
+  background: transparent;
   box-shadow: none;
   justify-content: center;
   text-align: center;
@@ -76,7 +76,7 @@
   padding-block: 65px 90px;
 }
 .account-visual {
-  background: linear-gradient(var(--color-rgba-36-20-11-0p45), var(--color-rgba-36-20-11-0p75)),
+  background: linear-gradient(rgba(36,20,11,0.45), rgba(36,20,11,0.75)),
     url("https://images.unsplash.com/photo-1768729341078-9da4e0ea959e?auto=format&fit=crop&w=1200&q=90") center / cover;
   color: var(--white);
   padding: 55px;
@@ -84,7 +84,7 @@
   align-items: flex-end;
 }
 .account-visual h1 { font-family: "DM Serif Display", serif; font-size: 45px; font-weight: 400; line-height: 1.07; margin: 13px 0; }
-.account-visual p { color: var(--color-dde8e2); line-height: 1.7; font-size: 12px; }
+.account-visual p { color: #dde8e2; line-height: 1.7; font-size: 12px; }
 
 .account-form { padding: 60px 70px; background: var(--cream); }
 .account-form h2 { font-size: 36px; }
@@ -133,7 +133,7 @@
   background: var(--forest);
   color: var(--white);
   border-color: var(--forest);
-  box-shadow: 0 2px 8px var(--color-rgba-74-36-19-0p2);
+  box-shadow: 0 2px 8px rgba(74,36,19,0.2);
 }
 
 .checkout-address-form-modal .admin-checkbox, .address-modal-popup .admin-checkbox {
@@ -168,7 +168,7 @@
 .account-user-greeting { display: flex; align-items: center; gap: 4px; font-size: 15.5px; font-weight: 700; color: var(--neutral-900); }
 .account-user-phone { font-size: 12.5px; color: var(--neutral-500); }
 .account-avatar-badge { width: 44px; height: 44px; border-radius: 50%; background: var(--info-strong); color: var(--white); font-weight: 700; font-size: 18px; flex-shrink: 0; }
-.account-stat-box { width: 110px; padding: 10px 14px; border: 1px solid var(--neutral-200); border-radius: 10px; background: var(--color-fdfdfd); }
+.account-stat-box { width: 110px; padding: 10px 14px; border: 1px solid var(--neutral-200); border-radius: 10px; background: #fdfdfd; }
 .account-stat-num { font-size: 19px; font-weight: 700; color: var(--neutral-900); line-height: 1; }
 .account-stat-label { font-size: 11px; color: var(--neutral-500); margin-top: 4px; }
 
@@ -182,12 +182,12 @@
   width: 100%;
   padding: 13px 20px;
   border: 0;
-  background: var(--transparent);
+  background: transparent;
   text-align: left;
   transition: all 0.15s ease;
 }
 .account-nav-item:hover { background: var(--neutral-50); }
-.account-nav-item.active { background: var(--color-f4f5f1); }
+.account-nav-item.active { background: var(--surface-sage-pale); }
 .account-nav-item.active::before { content: ""; position: absolute; inset-block: 0; left: 0; width: 3.5px; background: var(--forest); }
 .account-nav-icon { color: var(--neutral-600); display: flex; align-items: center; flex-shrink: 0; }
 .account-nav-item.active .account-nav-icon { color: var(--forest); }
@@ -217,7 +217,7 @@
   border-radius: 12px;
 }
 .account-empty-icon-box { flex-shrink: 0; }
-.mock-box-3d, .mock-pin-3d { width: 64px; height: 64px; border-radius: 12px; background: var(--color-e9ecef); color: var(--color-6c757d); box-shadow: inset 0 2px 4px var(--shadow-color-medium); }
+.mock-box-3d, .mock-pin-3d { width: 64px; height: 64px; border-radius: 12px; background: #e9ecef; color: #6c757d; box-shadow: inset 0 2px 4px var(--shadow-color-medium); }
 .account-empty-title { font-size: 15px; font-weight: 700; color: var(--neutral-800); margin: 0 0 4px; }
 .account-empty-desc { font-size: 13px; color: var(--neutral-500); margin: 0; }
 .account-inline-cta { color: var(--info-strong); font-weight: 600; text-decoration: underline; margin-left: 4px; }
@@ -226,7 +226,7 @@
 /* Saved Addresses & Form */
 .account-addresses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 18px; }
 .account-address-card { border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px var(--shadow-color-faint); }
-.account-address-card.is-default { border-color: var(--neutral-300); background: var(--color-fdfefe); }
+.account-address-card.is-default { border-color: var(--neutral-300); background: #fdfefe; }
 .address-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .address-default-badge { gap: 4px; font-size: 11px; font-weight: 600; color: var(--success); }
 .address-recipient { font-size: 14.5px; font-weight: 700; color: var(--neutral-900); margin-bottom: 6px; }
@@ -236,8 +236,8 @@
 
 .address-edit-btn, .address-delete-btn { gap: 5px; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; transition: all 0.15s ease; }
 .address-edit-btn { border: 1px solid var(--line); background: var(--white); color: var(--forest-deep); }
-.address-edit-btn:hover { background: var(--color-f7f4ee); border-color: var(--color-cdc4b5); color: var(--forest-soft); }
-.address-delete-btn { border: 1px solid var(--transparent); background: var(--transparent); color: var(--danger); gap: 4px; }
+.address-edit-btn:hover { background: var(--surface-parchment); border-color: var(--border-taupe-warm); color: var(--forest-soft); }
+.address-delete-btn { border: 1px solid transparent; background: transparent; color: var(--danger); gap: 4px; }
 .address-delete-btn:hover { background: var(--danger-soft); }
 
 .add-address-form-box { background: var(--paper); border: 1px solid var(--neutral-200); border-radius: 12px; padding: 24px; margin: 18px 0 28px; }

@@ -2,6 +2,161 @@
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
 
+:root {
+  /* Surfaces */
+  --admin-surface-white: #ffffff;
+  --admin-surface-alabaster: #fbf9f6;
+  --admin-surface-cream: #faf8f4;
+  --admin-surface-warm: #fbf7f0;
+  --admin-surface-ivory: #fffbf1;
+  --admin-surface-parchment: #f8f4ed;
+  --admin-surface-ivory-sand: #f5f3ef;
+  --admin-surface-sand: #f5f3ed;
+  --admin-surface-linen: #f4efe7;
+  --admin-surface-oat: #f3eee6;
+  --admin-surface-pebble: #f1eee7;
+  --admin-surface-blush-sand: #f5f1eb;
+  --admin-surface-stone: #f0ece5;
+  --admin-surface-cool: #f5f6f8;
+  --admin-surface-cool-tint: #edf0f3;
+
+  /* Borders */
+  --admin-border-soft: #eee9e0;
+  --admin-border-cream: #eee7dc;
+  --admin-border-tan: #eee3d5;
+  --admin-border-oat: #ebe3d7;
+  --admin-border-ivory: #ebe6dd;
+  --admin-border-linen: #eae1d5;
+  --admin-border-muted: #e8e5df;
+  --admin-border-parchment: #e7e1d7;
+  --admin-border-clay: #ede7de;
+  --admin-border-warm: #e6e2d9;
+  --admin-border-almond: #e6dfd4;
+  --admin-border-stone: #e5ded3;
+  --admin-border-sand: #e4ded4;
+  --admin-border-wheat: #e3ddd2;
+  --admin-border-taupe: #ddd7cd;
+  --admin-border-pale: #dcd5c9;
+  --admin-border-ash: #d8d2c8;
+  --admin-border-clay-dark: #d8d1c5;
+  --admin-border-dune: #d5cec2;
+  --admin-border-khaki: #beb4a3;
+  --admin-border-mist: #e5e9ee;
+  --admin-border-slate: #e1e4e8;
+  --admin-border-frost: #d9dde2;
+  --admin-border-cool: #d7dbe0;
+  --admin-border-silver: #d4d8de;
+
+  /* Text */
+  --admin-espresso-900: #332217;
+  --admin-espresso-800: #332419;
+  --admin-espresso-750: #382719;
+  --admin-espresso-700: #39291e;
+  --admin-espresso-650: #392c21;
+  --admin-espresso-600: #3d2b1e;
+  --admin-espresso-550: #3d3027;
+  --admin-espresso-500: #403125;
+  --admin-espresso-450: #44362a;
+  --admin-taupe-700: #62564a;
+  --admin-taupe-680: #6b6259;
+  --admin-taupe-650: #6f6255;
+  --admin-taupe-600: #76695c;
+  --admin-taupe-550: #786b5c;
+  --admin-taupe-500: #82776b;
+  --admin-taupe-450: #8a7c6e;
+  --admin-taupe-400: #8d8174;
+  --admin-taupe-gold: #947c60;
+
+  /* Forest */
+  --admin-forest-900: #182a23;
+  --admin-forest-850: #183e32;
+  --admin-forest-800: #1e382b;
+  --admin-forest-750: #1e4b38;
+  --admin-forest-700: #203129;
+  --admin-forest-650: #23513d;
+  --admin-forest-600: #24372e;
+  --admin-forest-550: #244334;
+  --admin-forest-500: #273831;
+  --admin-forest-450: #276248;
+  --admin-forest-400: #28342f;
+  --admin-forest-350: #283a33;
+  --admin-forest-300: #2a3832;
+  --admin-forest-250: #2d3b32;
+  --admin-forest-200: #315743;
+  --admin-forest-150: #3e4d43;
+  --admin-forest-100: #3f6050;
+  --admin-sage-700: #495650;
+  --admin-sage-600: #55625b;
+  --admin-sage-500: #707d77;
+  --admin-sage-450: #727a75;
+  --admin-sage-400: #7d8681;
+  --admin-sage-350: #7e8981;
+  --admin-sage-300: #8a8f8c;
+  --admin-sage-250: #8c9590;
+  --admin-sage-200: #8c9691;
+  --admin-sage-150: #8fa79e;
+  --admin-sage-100: #9aa09c;
+  --admin-sage-50: #9aa19d;
+
+  /* Slate */
+  --admin-slate-900: #1d2935;
+  --admin-slate-800: #38414a;
+  --admin-slate-600: #606975;
+  --admin-slate-500: #78828e;
+  --admin-slate-400: #aeb6c0;
+  --admin-slate-300: #c4c8ce;
+
+  /* Accents */
+  --admin-terracotta: #ad5b3d;
+  --admin-terracotta-warm: #a96842;
+  --admin-terracotta-soft: #a968421a;
+  --admin-terracotta-glow: rgba(182, 92, 61, 0.22);
+  --admin-terracotta-tint: #fff4ed;
+  --admin-cocoa: #784a2e;
+  --admin-amber-dark: #805d3c;
+  --admin-amber-text: #95621e;
+  --admin-amber-strong: #8c580b;
+  --admin-amber-soft: #efe5d6;
+  --admin-amber-tint: #f4e8da;
+  --admin-amber-cream: #fef8eb;
+  --admin-olive: #527552;
+  --admin-sage-tint: #edf4f0;
+  --admin-mint-tint: #edf5f1;
+  --admin-mint-pale: #f7faf8;
+  --admin-blue-steel: #4c6b8a;
+  --admin-blue-soft: #e7eff7;
+  --admin-blue-ink: #2c6fb7;
+  --admin-indigo: #555b9b;
+  --admin-indigo-soft: #e9eaf6;
+  --admin-navy: #10233d;
+  --admin-danger-rust: #a34638;
+  --admin-danger-crimson: #a63f30;
+  --admin-danger-brick: #b84330;
+  --admin-danger-tint: #fae8e5;
+  --admin-danger-blush: #fae9e6;
+  --admin-danger-rose: #fef2f0;
+  --admin-danger-border: #f6d1cc;
+  --admin-danger-line: #eed6d2;
+  --admin-danger-glow: rgba(184, 58, 38, 0.08);
+
+  /* Effects */
+  --admin-shadow-ink: rgba(0, 0, 0, 0.25);
+  --admin-shadow-backdrop: rgba(20, 12, 6, 0.32);
+  --admin-shadow-dark: rgba(0, 0, 0, 0.2);
+  --admin-shadow-subtle: rgba(0, 0, 0, 0.04);
+  --admin-shadow-warm: #3c28100a;
+  --admin-shadow-green: #30483d08;
+  --admin-focus-forest: rgba(23, 72, 61, 0.12);
+  --admin-emerald-tint: #17483d0d;
+  --admin-emerald-pulse: rgba(16, 185, 129, 0.7);
+  --admin-emerald-pulse-end: rgba(16, 185, 129, 0);
+  --admin-orange-pulse: rgba(234, 88, 12, 0.7);
+  --admin-orange-pulse-end: rgba(234, 88, 12, 0);
+  --admin-white-95: rgba(255, 255, 255, 0.95);
+  --admin-white-90: rgba(255, 255, 255, 0.9);
+  --admin-white-00: #ffffff00;
+}
+
 @layer base {
   .admin-shell button, .admin-shell input, .admin-shell select {
     font: inherit;
@@ -13,8 +168,21 @@
 }
 
 .admin-shell {
+  --admin-page-background: #f7f4ee;
+  --paper: #fffdfa;
+  --white: #fffdfa;
+  --ink: #302015;
+  --muted: #817568;
+  --line: #e8dfd2;
+  --neutral-900: #211209;
+  --neutral-800: #302015;
+  --neutral-700: #49392d;
+  --neutral-600: #5e5348;
+  --neutral-500: #817568;
+  --neutral-400: #9b8c7b;
+  --shadow: 0 18px 50px rgba(25, 12, 6, 0.08);
   margin: 0;
-  background: var(--paper);
+  background: var(--admin-page-background);
   color: var(--ink);
   font-family: Inter, "DM Sans", sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -85,7 +253,7 @@
 
 .admin-shell .text-button {
   border: 0;
-  background: var(--transparent);
+  background: transparent;
   color: var(--forest-soft);
   font-size: 9px;
   font-weight: 700;
@@ -268,7 +436,7 @@
   height: 8px;
   border-radius: 50%;
   background: var(--success-indicator);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success-indicator) 12%, var(--transparent));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success-indicator) 12%, transparent);
 }
 
 .admin-shell .admin-empty {
@@ -328,7 +496,7 @@
 .admin-shell .admin-toast.danger {
   background: var(--danger);
   color: var(--white);
-  box-shadow: 0 12px 36px color-mix(in srgb, var(--danger) 35%, var(--transparent));
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--danger) 35%, transparent);
 }
 
 .admin-shell .search.small input {

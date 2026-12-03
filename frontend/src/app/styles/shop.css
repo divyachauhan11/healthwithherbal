@@ -59,7 +59,7 @@
 
 .filter-title button {
   border: 0;
-  background: var(--transparent);
+  background: transparent;
   color: var(--gold);
   font-size: 9px;
   text-decoration: underline;
@@ -75,7 +75,7 @@
 .filters > label input {
   width: 100%;
   border: 1px solid var(--line);
-  background: var(--color-ffffff);
+  background: var(--white);
   outline: 0;
   padding: 10px;
   margin-top: 7px;
@@ -135,7 +135,7 @@ details summary {
 
 .filter-count {
   font-size: 9px;
-  color: var(--color-8e9892);
+  color: #8e9892;
   font-weight: 500;
   flex-shrink: 0;
 }
@@ -145,7 +145,7 @@ details summary {
   overflow-y: auto;
   padding-right: 6px;
   scrollbar-width: thin;
-  scrollbar-color: var(--line) var(--transparent);
+  scrollbar-color: var(--line) transparent;
 }
 
 .filter-scrollable-list::-webkit-scrollbar {
@@ -177,7 +177,7 @@ details summary {
 
 .active-filter button {
   border: 0;
-  background: var(--transparent);
+  background: transparent;
   padding: 0;
   color: inherit;
 }
@@ -192,7 +192,7 @@ details summary {
 
 .results-tools select {
   border: 1px solid var(--line);
-  background: var(--color-ffffff);
+  background: var(--white);
   padding: 8px 25px 8px 10px;
   color: var(--ink);
   font-size: 10px;

@@ -1,7 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { Rating } from "@/components/pages/shared/primitives";
+import { sanitizeProductDescriptionHtml } from "./product-utils";
 import { ProductDeliveryNotes } from "./ProductDeliveryNotes";
 import { ProductDetailsAccordions } from "./ProductDetailsAccordions";
 import { ProductFeatureList } from "./ProductFeatureList";
@@ -38,6 +39,10 @@ export function ProductSummary({
   const [descriptionOpen, setDescriptionOpen] = useState(false);
   const description = product.description ||
     "A carefully selected herbal formulation inspired by the ancient science of Ayurveda. Made with plant-based ingredients to gently support your daily wellness ritual.";
+  const sanitizedDescription = useMemo(
+    () => sanitizeProductDescriptionHtml(description),
+    [description],
+  );
 
   return (
     <div className="detail-copy">
@@ -49,9 +54,10 @@ export function ProductSummary({
       </div>
       <ProductPrice product={product} />
       <div className="detail-description-wrap">
-        <p className={`detail-description ${descriptionOpen ? "is-expanded" : "is-collapsed"}`}>
-          {description}
-        </p>
+        <div
+          className={`detail-description ${descriptionOpen ? "is-expanded" : "is-collapsed"}`}
+          dangerouslySetInnerHTML={{ __html: sanitizedDescription }}
+        />
         <button
           type="button"
           className="detail-description-toggle"

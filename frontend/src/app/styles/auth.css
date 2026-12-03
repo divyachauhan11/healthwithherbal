@@ -3,7 +3,7 @@
 .auth-modal-overlay {
   position: fixed;
   inset: 0;
-  background: var(--color-rgba-20-14-10-0p7);
+  background: rgba(20,14,10,0.7);
   backdrop-filter: blur(5px);
   z-index: 250;
   display: grid;
@@ -18,7 +18,7 @@
   border-radius: 16px;
   padding: 42px 36px 36px;
   position: relative;
-  box-shadow: 0 25px 65px var(--color-rgba-25-12-6-0p18);
+  box-shadow: 0 25px 65px rgba(25,12,6,0.18);
   animation: authScaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   text-align: center;
 }
@@ -31,7 +31,7 @@
   height: 32px;
   border-radius: 50%;
   border: 0;
-  background: var(--color-f4f5f1);
+  background: var(--surface-sage-pale);
   color: var(--neutral-600);
   display: grid;
   place-items: center;
@@ -48,7 +48,7 @@
   font-family: "DM Sans", sans-serif;
   font-size: 27px;
   font-weight: 700;
-  color: var(--color-171d1a);
+  color: #171d1a;
   margin: 0 0 8px;
   letter-spacing: -0.02em;
 }
@@ -72,7 +72,7 @@
   gap: 8px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--color-334155);
+  color: #334155;
 }
 
 .required-star {
@@ -93,7 +93,7 @@
 
 .auth-input:focus {
   border-color: var(--forest);
-  box-shadow: 0 0 0 3px var(--color-rgba-74-39-20-0p12);
+  box-shadow: 0 0 0 3px rgba(74,39,20,0.12);
 }
 
 .auth-error-msg {
@@ -154,18 +154,18 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  border: 1px solid var(--color-dadce0);
+  border: 1px solid #dadce0;
   border-radius: 6px;
   background: var(--white);
-  color: var(--color-3c4043);
+  color: #3c4043;
   font: 500 14px Arial, sans-serif;
   cursor: pointer;
   transition: background .15s ease, box-shadow .15s ease;
 }
 
 .auth-google-login-btn:hover {
-  background: var(--color-f8faff);
-  box-shadow: 0 1px 3px var(--color-rgba-60-64-67-p25);
+  background: #f8faff;
+  box-shadow: 0 1px 3px rgba(60,64,67,.25);
 }
 
 .auth-google-login-btn:disabled {
@@ -201,7 +201,7 @@
 
 .auth-link-btn {
   border: 0;
-  background: var(--transparent);
+  background: transparent;
   color: var(--forest);
   font-weight: 700;
   cursor: pointer;
@@ -221,7 +221,7 @@
 }
 
 .auth-terms-note a {
-  color: var(--color-475569);
+  color: var(--text-slate-muted);
   text-decoration: underline;
 }
 
@@ -238,7 +238,7 @@
 
 .secured-brand {
   font-weight: 800;
-  color: var(--color-1e293b);
+  color: #1e293b;
 }
 
 .auth-otp-row {
@@ -258,14 +258,14 @@
   font-weight: 700;
   color: var(--forest);
   outline: none;
-  background: var(--color-fbfbf9);
+  background: #fbfbf9;
   transition: all 0.2s ease;
 }
 
 .auth-otp-box:focus {
   border-color: var(--forest);
   background: var(--white);
-  box-shadow: 0 0 0 3px var(--color-rgba-74-39-20-0p14);
+  box-shadow: 0 0 0 3px rgba(74,39,20,0.14);
 }
 
 .auth-otp-resend {
@@ -280,7 +280,7 @@
 
 .auth-back-link {
   border: 0;
-  background: var(--transparent);
+  background: transparent;
   color: var(--neutral-500);
   font-size: 11.5px;
   cursor: pointer;

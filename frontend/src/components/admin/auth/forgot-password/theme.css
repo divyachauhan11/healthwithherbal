@@ -1,13 +1,13 @@
 :root {
-  --fp-bg-page: var(--color-f6f4ee);
+  --fp-bg-page: #f6f4ee;
   --fp-bg-card: var(--paper);
-  --fp-text-primary: var(--color-243d35);
-  --fp-text-muted: var(--color-77827c);
-  --fp-primary: var(--color-b85f3e);
-  --fp-primary-hover: var(--color-9d4d31);
-  --fp-border: var(--color-e8ded0);
-  --fp-error-bg: var(--color-fbece8);
-  --fp-error-text: var(--color-a33422);
+  --fp-text-primary: #243d35;
+  --fp-text-muted: #77827c;
+  --fp-primary: #b85f3e;
+  --fp-primary-hover: #9d4d31;
+  --fp-border: #e8ded0;
+  --fp-error-bg: #fbece8;
+  --fp-error-text: #a33422;
   --fp-radius-card: 22px;
   --fp-radius-input: 10px;
 }
@@ -27,7 +27,7 @@
   border: 1px solid var(--fp-border);
   border-radius: var(--fp-radius-card);
   background: var(--fp-bg-card);
-  box-shadow: 0 24px 64px var(--color-rgb-34-28-20-9pct);
+  box-shadow: 0 24px 64px rgb(34 28 20/9%);
 }
 
 .fp-brand { display: flex; justify-content: center; margin-bottom: 30px; }
@@ -41,20 +41,20 @@
 .fp-email-icon { position: absolute; top: 50%; left: 15px; width: 18px; height: 18px; transform: translateY(-50%); color: var(--fp-text-muted); pointer-events: none; }
 .fp-input { display: block; width: 100%; min-height: 52px; padding: 12px 14px; border: 1px solid var(--fp-border); border-radius: var(--fp-radius-input); background: var(--white); color: var(--fp-text-primary); font: inherit; font-size: .95rem; transition: border-color .18s ease, box-shadow .18s ease; }
 .fp-email-input { padding-left: 46px; }
-.fp-input::placeholder { color: var(--color-929b95); }
-.fp-input:focus { outline: 2px solid color-mix(in srgb, var(--fp-primary) 25%, var(--transparent)); border-color: var(--fp-primary); }
-.fp-button { display: inline-flex; min-height: 50px; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: var(--fp-radius-input); padding: 12px 18px; background: var(--fp-primary); color: var(--color-ffffff); font: inherit; font-size: .94rem; font-weight: 700; text-decoration: none; box-shadow: 0 8px 18px var(--color-rgb-155-77-49-16pct); transition: background .18s ease, transform .18s ease, box-shadow .18s ease; }
+.fp-input::placeholder { color: #929b95; }
+.fp-input:focus { outline: 2px solid color-mix(in srgb, var(--fp-primary) 25%, transparent); border-color: var(--fp-primary); }
+.fp-button { display: inline-flex; min-height: 50px; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: var(--fp-radius-input); padding: 12px 18px; background: var(--fp-primary); color: #ffffff; font: inherit; font-size: .94rem; font-weight: 700; text-decoration: none; box-shadow: 0 8px 18px rgb(155 77 49/16%); transition: background .18s ease, transform .18s ease, box-shadow .18s ease; }
 .fp-button:hover:not(:disabled) { background: var(--fp-primary-hover); }
-.fp-button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 11px 22px var(--color-rgb-155-77-49-20pct); }
-.fp-button:disabled { cursor: wait; background: var(--color-d49a82); box-shadow: none; }
+.fp-button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 11px 22px rgb(155 77 49/20%); }
+.fp-button:disabled { cursor: wait; background: #d49a82; box-shadow: none; }
 .fp-button-full { width: 100%; }
-.fp-back { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; border: 0; border-radius: 7px; padding: 5px 9px; background: var(--transparent); color: var(--forest); font: inherit; font-size: .82rem; font-weight: 600; text-decoration: none; cursor: pointer; }
-.fp-back:hover { background: var(--color-f5eee6); color: var(--forest-soft); }
+.fp-back { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; border: 0; border-radius: 7px; padding: 5px 9px; background: transparent; color: var(--forest); font: inherit; font-size: .82rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+.fp-back:hover { background: #f5eee6; color: var(--forest-soft); }
 .fp-back:focus-visible { outline: 2px solid var(--fp-primary); outline-offset: 2px; }
 .fp-back:disabled { cursor: not-allowed; opacity: .6; }
-.fp-error { margin: 18px 0; border: 1px solid color-mix(in srgb, var(--fp-error-text) 18%, var(--transparent)); border-radius: var(--fp-radius-input); padding: 12px 14px; background: var(--fp-error-bg); color: var(--fp-error-text); font-size: .88rem; line-height: 1.5; }
+.fp-error { margin: 18px 0; border: 1px solid color-mix(in srgb, var(--fp-error-text) 18%, transparent); border-radius: var(--fp-radius-input); padding: 12px 14px; background: var(--fp-error-bg); color: var(--fp-error-text); font-size: .88rem; line-height: 1.5; }
 .fp-success { text-align: center; }
-.fp-success-icon { display: grid; width: 58px; height: 58px; place-items: center; margin: 0 auto 20px; border: 1px solid var(--color-d6e9dc); border-radius: 50%; background: var(--color-edf6ef); color: var(--success); box-shadow: 0 5px 16px var(--color-rgb-40-115-77-9pct); }
+.fp-success-icon { display: grid; width: 58px; height: 58px; place-items: center; margin: 0 auto 20px; border: 1px solid #d6e9dc; border-radius: 50%; background: #edf6ef; color: var(--success); box-shadow: 0 5px 16px rgb(40 115 77/9%); }
 .fp-success .fp-eyebrow { margin-bottom: 9px; }
 .fp-success .fp-subtitle { max-width: 390px; margin: 12px auto 18px; }
 .fp-email-chip { display: flex; min-height: 48px; align-items: center; justify-content: center; gap: 10px; margin: 0 auto 12px; border: 1px solid var(--fp-border); border-radius: 10px; padding: 10px 14px; background: var(--paper); color: var(--fp-text-primary); }
@@ -63,23 +63,23 @@
 .fp-delivery-note { margin: 0 0 22px; color: var(--fp-text-muted); font-size: .78rem; line-height: 1.5; }
 .fp-resend-wrap { position: relative; }
 .fp-countdown { margin-left: 5px; font-size: .78rem; font-weight: 500; opacity: .9; }
-.fp-cooldown-track { height: 3px; overflow: hidden; margin: 7px 8px 0; border-radius: 9px; background: var(--color-f0e4d9); }
+.fp-cooldown-track { height: 3px; overflow: hidden; margin: 7px 8px 0; border-radius: 9px; background: #f0e4d9; }
 .fp-cooldown-track span { display: block; height: 100%; border-radius: inherit; background: var(--fp-primary); transition: width 1s linear; }
 .fp-footer { display: flex; justify-content: center; margin-top: 20px; }
 .fp-success .fp-back { min-height: 38px; padding: 5px 12px; border: 1px solid var(--fp-border); background: var(--paper); }
-.fp-success .fp-back:hover { border-color: var(--color-d8bba9); background: var(--color-f8f2ea); }
+.fp-success .fp-back:hover { border-color: #d8bba9; background: #f8f2ea; }
 .fp-reset-field { margin-bottom: 17px; }
 .fp-reset-field-confirm { margin-bottom: 22px; }
 .fp-password-wrap { position: relative; }
 .fp-password-wrap .fp-input { min-height: 54px; }
 .fp-password-input { padding-right: 48px; padding-left: 43px; }
 .fp-password-icon { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--fp-text-muted); pointer-events: none; }
-.fp-password-toggle { position: absolute; top: 50%; right: 8px; display: grid; width: 34px; height: 34px; place-items: center; transform: translateY(-50%); border: 0; border-radius: 7px; background: var(--transparent); color: var(--fp-text-muted); cursor: pointer; }
-.fp-password-toggle:hover:not(:disabled) { background: var(--color-f5eee6); color: var(--fp-primary-hover); }
+.fp-password-toggle { position: absolute; top: 50%; right: 8px; display: grid; width: 34px; height: 34px; place-items: center; transform: translateY(-50%); border: 0; border-radius: 7px; background: transparent; color: var(--fp-text-muted); cursor: pointer; }
+.fp-password-toggle:hover:not(:disabled) { background: #f5eee6; color: var(--fp-primary-hover); }
 .fp-password-toggle:focus-visible { outline: 2px solid var(--fp-primary); outline-offset: 1px; }
 .fp-password-toggle:disabled { cursor: not-allowed; opacity: .55; }
 .fp-password-hint { display: flex; align-items: center; gap: 6px; margin-top: 7px; color: var(--fp-text-muted); font-size: .75rem; }
-.fp-password-hint svg { color: var(--color-9ba49e); }
+.fp-password-hint svg { color: #9ba49e; }
 .fp-password-hint.is-valid { color: var(--success); }
 .fp-password-hint.is-valid svg { color: var(--success); }
 .fp-password-hint.is-invalid { color: var(--fp-error-text); }

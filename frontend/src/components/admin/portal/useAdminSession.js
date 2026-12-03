@@ -78,7 +78,9 @@ export function useAdminSession({ busy, setBusy, notify, setPage }) {
     }
     let active = true;
     let hasValidatedSession = false;
+    let shouldKeepPolling = true;
     const refreshStaffAccess = async () => {
+      if (!shouldKeepPolling) return;
       try {
         const result = await fetchAdminSession(token);
         if (!active) return;
@@ -95,6 +97,7 @@ export function useAdminSession({ busy, setBusy, notify, setPage }) {
         if (!active) return;
         if (error.status !== 401 && !hasValidatedSession) {
           setSessionCheckError(error.message || "Could not reach the admin session service.");
+          shouldKeepPolling = false;
         }
       } finally {
         if (active) setSessionReady(true);

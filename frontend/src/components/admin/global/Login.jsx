@@ -18,7 +18,7 @@ export function Login({ onLogin, busy, error }) {
 
   return (
     <main className="admin-login-wrap">
-      <form className="admin-login" onSubmit={onLogin} autoComplete="off">
+      <form className="admin-login" onSubmit={onLogin} autoComplete="on">
         <AdminLoginLogo />
         <span className="eyebrow">ADMIN PORTAL</span>
         <h1>Welcome back</h1>
@@ -29,7 +29,7 @@ export function Login({ onLogin, busy, error }) {
           <input
             name="email"
             type="email"
-            autoComplete="off"
+            autoComplete="username"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder="admin@yourstore.com"

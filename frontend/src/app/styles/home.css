@@ -17,11 +17,11 @@
 }
 
 .hero {
-  background-color: var(--color-35190d);
+  background-color: #35190d;
   background-image: url("/images/hero-bg.png");
   background-position: center bottom;
   background-size: cover;
-  color: var(--color-ffffff);
+  color: var(--white);
   position: relative;
   min-height: 650px;
 }
@@ -31,9 +31,9 @@
   position: absolute;
   inset: 0;
   opacity: .09;
-  background-image: radial-gradient(var(--white) 0.7px, var(--transparent) 0.7px);
+  background-image: radial-gradient(var(--white) 0.7px, transparent 0.7px);
   background-size: 13px 13px;
-  mask-image: linear-gradient(to right, var(--color-000000), var(--transparent) 60%);
+  mask-image: linear-gradient(to right, var(--black), transparent 60%);
 }
 
 .hero-glow {
@@ -41,7 +41,7 @@
   width: 560px;
   height: 560px;
   border-radius: 50%;
-  background: var(--color-d98a50);
+  background: #d98a50;
   filter: blur(100px);
   right: 3%;
   top: 5%;
@@ -69,12 +69,12 @@
 }
 
 .hero h1 em {
-  color: var(--color-d8bd78);
+  color: #d8bd78;
   font-weight: 400;
 }
 
 .hero-copy > p {
-  color: var(--color-dfd8d0);
+  color: #dfd8d0;
   font-size: 17px;
   line-height: 1.8;
   max-width: 560px;
@@ -116,7 +116,7 @@
 }
 
 .avatars span:nth-child(2) {
-  background: var(--color-b39b84);
+  background: #b39b84;
 }
 
 .avatars span:nth-child(3) {
@@ -125,7 +125,7 @@
 
 .hero-proof small {
   display: block;
-  color: var(--color-dfd4ca);
+  color: #dfd4ca;
   font-size: 9px;
   margin-top: 2px;
 }
@@ -144,7 +144,7 @@
   top: 15px;
   overflow: hidden;
   border-radius: 210px 210px 12px 12px;
-  box-shadow: 0 28px 70px var(--color-rgba-20-8-3-p28);
+  box-shadow: 0 28px 70px rgba(20,8,3,.28);
 }
 
 /* The hero background now contains the product scene, so hide the duplicate
@@ -158,7 +158,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, var(--transparent) 60%, var(--color-rgba-36-20-11-p45));
+  background: linear-gradient(180deg, transparent 60%, rgba(36,20,11,.45));
 }
 
 .hero-image-main img, .hero-image-small img {
@@ -172,10 +172,10 @@
   height: 290px;
   left: 0;
   bottom: 10px;
-  border: 7px solid var(--color-4b2514);
+  border: 7px solid #4b2514;
   overflow: hidden;
   border-radius: 120px 120px 12px 12px;
-  box-shadow: 0 18px 45px var(--color-rgba-20-8-3-p24);
+  box-shadow: 0 18px 45px rgba(20,8,3,.24);
 }
 
 .hero-note {
@@ -215,9 +215,9 @@
 }
 
 .trust-strip {
-  border-bottom: 1px solid var(--color-1a2b2d);
-  background: var(--color-1f3132);
-  color: var(--color-f5eee2);
+  border-bottom: 1px solid #1a2b2d;
+  background: #1f3132;
+  color: #f5eee2;
 }
 
 .trust-strip .page-width {
@@ -231,16 +231,16 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  border-right: 1px solid var(--color-rgba-255-255-255-p1);
+  border-right: 1px solid var(--overlay-light);
 }
 
 .trust-strip .page-width > div:first-child {
-  border-left: 1px solid var(--color-rgba-255-255-255-p1);
+  border-left: 1px solid var(--overlay-light);
 }
 
 .trust-strip svg {
   width: 23px;
-  color: var(--color-d7b76e);
+  color: #d7b76e;
 }
 
 .trust-strip strong, .trust-strip small {
@@ -248,12 +248,13 @@
 }
 
 .trust-strip strong {
-  font-size: 11px;
+  font-size: 14px;
 }
 
+.app-shell .trust-strip small,
 .trust-strip small {
-  color: var(--color-acb8b6);
-  font-size: 9px;
+  color: #acb8b6;
+  font-size: 14px !important;
   margin-top: 3px;
 }
 
@@ -262,7 +263,7 @@
 }
 
 .bestsellers-section {
-  background-image: linear-gradient(var(--color-rgba-243-230-201-0p22), var(--color-rgba-243-230-201-0p22)), url("/images/bestsellers-bg.jpg");
+  background-image: linear-gradient(rgba(243,230,201,0.22), rgba(243,230,201,0.22)), url("/images/bestsellers-bg.jpg");
   background-position: center;
   background-size: cover;
 }
@@ -295,7 +296,7 @@
   transition: .25s;
   border-radius: 8px;
   color: var(--paper);
-  box-shadow: 0 12px 26px var(--color-rgba-50-30-13-p16);
+  box-shadow: 0 12px 26px rgba(50,30,13,.16);
 }
 
 .category-card:hover {
@@ -308,15 +309,15 @@
 }
 
 .category-card.green {
-  background: var(--color-a24f35);
+  background: #a24f35;
 }
 
 .category-card.rose {
-  background: var(--color-c58b22);
+  background: #c58b22;
 }
 
 .category-card.blue {
-  background: var(--color-526775);
+  background: #526775;
 }
 
 .category-letter {
@@ -325,7 +326,7 @@
   right: 12px;
   bottom: -31px;
   font-size: 120px;
-  color: var(--color-rgba-255-255-255-p09);
+  color: rgba(255,255,255,.09);
 }
 
 .category-card > span:nth-child(2) {
@@ -344,7 +345,7 @@
 }
 
 .category-card small {
-  color: var(--color-rgba-255-255-255-p72);
+  color: rgba(255,255,255,.72);
   margin-top: 5px;
   font-size: 10px;
 }
@@ -372,7 +373,7 @@
 
 .product-card {
   background: var(--paper);
-  border: 1px solid var(--color-b9aa8f);
+  border: 1px solid #b9aa8f;
   border-radius: 8px;
   overflow: hidden;
   min-width: 0;
@@ -407,7 +408,7 @@
 }
 
 .product-card.is-out-of-stock .product-image-wrap {
-  background: var(--color-d2d0cc);
+  background: #d2d0cc;
 }
 
 .product-card.is-out-of-stock .product-image-wrap::after {
@@ -415,7 +416,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: var(--color-rgba-90-88-84-p18);
+  background: rgba(90,88,84,.18);
   pointer-events: none;
 }
 
@@ -430,9 +431,9 @@
   justify-content: center;
   gap: 8px;
   padding: 10px 20px;
-  background: var(--color-c77b5e);
-  border: 1px solid var(--color-rgba-255-255-255-p8);
-  box-shadow: 0 3px 12px var(--color-rgba-24-18-14-p25);
+  background: #c77b5e;
+  border: 1px solid rgba(255,255,255,.8);
+  box-shadow: 0 3px 12px rgba(24,18,14,.25);
   color: var(--white);
   font-size: 11px;
   line-height: 1;
@@ -459,26 +460,15 @@
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 3px 8px var(--color-rgba-115-55-35-p2);
+  box-shadow: 0 3px 8px rgba(115,55,35,.2);
   transition: background .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
 }
 
-.view-similar-button::after {
-  content: "→";
-  font-size: 14px;
-  line-height: 1;
-  transition: transform .2s ease;
-}
-
 .view-similar-button:hover {
-  background: var(--color-88462f);
-  border-color: var(--color-88462f);
-  box-shadow: 0 5px 12px var(--color-rgba-115-55-35-p25);
+  background: var(--brand-terracotta-deep);
+  border-color: var(--brand-terracotta-deep);
+  box-shadow: 0 5px 12px rgba(115,55,35,.25);
   transform: translateY(-1px);
-}
-
-.view-similar-button:hover::after {
-  transform: translateX(2px);
 }
 
 .view-similar-button:focus-visible {
@@ -489,7 +479,7 @@
 .image-button {
   border: 0;
   padding: 0;
-  background: var(--transparent);
+  background: transparent;
   width: 100%;
   height: 100%;
 }
@@ -516,7 +506,7 @@
   width: 34px;
   height: 34px;
   border: 0;
-  background: var(--color-rgba-255-255-255-p9);
+  background: rgba(255,255,255,.9);
   color: var(--forest);
   border-radius: 50%;
   display: grid;
@@ -524,7 +514,7 @@
 }
 
 .wish-button.active {
-  color: var(--color-8f4228);
+  color: #8f4228;
 }
 
 .product-copy {
@@ -550,7 +540,7 @@
   width: 100%;
   text-align: left;
   border: 0;
-  background: var(--transparent);
+  background: transparent;
   padding: 9px 0 4px;
   font-family: "DM Serif Display", serif;
   font-size: 18px;
@@ -593,7 +583,7 @@
 }
 
 .price del {
-  color: var(--color-9c948b);
+  color: #9c948b;
   font-size: 10px;
 }
 
@@ -607,7 +597,7 @@
   justify-content: center;
   gap: 5px;
   background: var(--forest);
-  color: var(--color-ffffff);
+  color: var(--white);
   border-radius: 99px;
   transition: .2s ease;
 }
@@ -635,11 +625,11 @@
 }
 
 .section-row > .app-button {
-  border-color: var(--transparent);
+  border-color: transparent;
 }
 
 .new-launches-heading-row h2 {
-  background: var(--transparent) !important;
+  background: transparent !important;
   padding: 0 !important;
 }
 
@@ -675,7 +665,7 @@
   background: var(--forest);
   color: var(--white);
   border-color: var(--forest);
-  box-shadow: 0 6px 18px var(--color-rgba-25-12-6-0p2);
+  box-shadow: 0 6px 18px rgba(25,12,6,0.2);
 }
 
 .carousel-arrow.prev {
@@ -715,11 +705,11 @@
   color: var(--white);
   border-color: var(--forest);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px var(--color-rgba-25-12-6-0p15);
+  box-shadow: 0 4px 12px rgba(25,12,6,0.15);
 }
 
 .story-section {
-  background-image: linear-gradient(var(--color-rgba-255-250-240-0p24), var(--color-rgba-255-250-240-0p24)), url("/images/promise-bg.jpg");
+  background-image: linear-gradient(rgba(255,250,240,0.24), rgba(255,250,240,0.24)), url("/images/promise-bg.jpg");
   background-position: center;
   background-size: cover;
   color: var(--forest-deep);
@@ -751,12 +741,12 @@
 }
 
 .story-section h2 {
-  color: var(--color-ffffff);
+  color: var(--white);
   margin-top: 15px;
 }
 
 .story-grid > div:nth-child(2) p {
-  color: var(--color-dcd3ca);
+  color: #dcd3ca;
   line-height: 1.8;
   margin: 0 0 20px;
   font-size: 14px;
@@ -764,7 +754,7 @@
 
 .text-link {
   border: 0;
-  background: var(--transparent);
+  background: transparent;
   padding: 0 0 5px;
   border-bottom: 1px solid currentColor;
   display: inline-flex;
@@ -779,7 +769,7 @@
 }
 
 .story-stat {
-  border-top: 1px solid var(--color-rgba-74-36-19-p28);
+  border-top: 1px solid rgba(74,36,19,.28);
   padding-top: 22px;
   display: flex;
   align-items: baseline;
@@ -811,7 +801,7 @@
 
 .tabs button {
   border: 0;
-  background: var(--transparent);
+  background: transparent;
   color: var(--muted);
   font-size: 11px;
   padding: 6px 0;
@@ -825,7 +815,7 @@
 
 .brand-slider-section {
   padding: 85px 0 95px;
-  background-image: linear-gradient(var(--color-rgba-255-250-240-0p52), var(--color-rgba-255-250-240-0p52)), url("/images/brands-trust-bg.jpg");
+  background-image: linear-gradient(rgba(255,250,240,0.52), rgba(255,250,240,0.52)), url("/images/brands-trust-bg.jpg");
   background-position: center;
   background-size: cover;
   overflow: hidden;
@@ -855,7 +845,7 @@
   height: 42px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--color-c8bcb0);
+  border: 1px solid #c8bcb0;
   border-radius: 50%;
   background: var(--paper);
   color: var(--forest);
@@ -876,8 +866,8 @@
   overflow: hidden;
   position: relative;
   padding: 10px 0 20px;
-  mask-image: linear-gradient(to right, var(--transparent) 0%, var(--color-000000) 4%, var(--color-000000) 96%, var(--transparent) 100%);
-  -webkit-mask-image: linear-gradient(to right, var(--transparent) 0%, var(--color-000000) 4%, var(--color-000000) 96%, var(--transparent) 100%);
+  mask-image: linear-gradient(to right, transparent 0%, var(--black) 4%, var(--black) 96%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, var(--black) 4%, var(--black) 96%, transparent 100%);
 }
 
 .brand-marquee-container {
@@ -908,7 +898,7 @@
   flex-shrink: 0;
   cursor: pointer;
   transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
-  box-shadow: 0 4px 14px var(--color-rgba-25-12-6-0p04);
+  box-shadow: 0 4px 14px var(--shadow-color-espresso-04);
 }
 
 .brand-logo-card:hover {
@@ -1005,7 +995,7 @@ button.brand-logo-only-card {
   width: 220px;
   height: 125px;
   background: var(--white);
-  border: 1px solid var(--color-rgba-200-188-176-0p5);
+  border: 1px solid rgba(200,188,176,0.5);
   border-radius: 20px;
   display: flex !important;
   align-items: center !important;
@@ -1013,7 +1003,7 @@ button.brand-logo-only-card {
   padding: 4px 1px;
   flex-shrink: 0;
   cursor: pointer;
-  box-shadow: 0 3px 12px var(--color-rgba-25-12-6-0p04);
+  box-shadow: 0 3px 12px var(--shadow-color-espresso-04);
   transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
   overflow: hidden;
 }
@@ -1100,7 +1090,7 @@ button.brand-logo-only-card:hover .brand-logo-img {
 }
 
 .why-heading p {
-  color: var(--color-4b3d33);
+  color: #4b3d33;
   font-size: 16px;
   font-weight: 500;
   margin: 9px 0 0;
@@ -1120,8 +1110,8 @@ button.brand-logo-only-card:hover .brand-logo-img {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: 0 4px 18px var(--color-rgba-25-12-6-0p05);
-  border: 1px solid var(--color-rgba-255-255-255-0p85);
+  box-shadow: 0 4px 18px rgba(25,12,6,0.05);
+  border: 1px solid rgba(255,255,255,0.85);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
   position: relative;
   overflow: hidden;
@@ -1129,7 +1119,7 @@ button.brand-logo-only-card:hover .brand-logo-img {
 
 .why-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 10px 28px var(--color-rgba-25-12-6-0p09);
+  box-shadow: 0 10px 28px rgba(25,12,6,0.09);
 }
 
 .why-card.glow-amber {
@@ -1236,7 +1226,7 @@ button.brand-logo-only-card:hover .brand-logo-img {
 .why-disclaimer {
   text-align: center;
   font-size: 11.5px;
-  color: var(--color-63554b);
+  color: #63554b;
   font-style: italic;
   margin-top: 36px;
   margin-bottom: 0;
@@ -1248,7 +1238,7 @@ button.brand-logo-only-card:hover .brand-logo-img {
   overflow-x: auto;
   padding: 20px 0 4px;
   scrollbar-width: thin;
-  scrollbar-color: var(--color-d8c9b7) var(--color-f6efe6);
+  scrollbar-color: var(--border-linen) var(--surface-oat-warm);
 }
 
 .brand-directory::-webkit-scrollbar {
@@ -1256,19 +1246,19 @@ button.brand-logo-only-card:hover .brand-logo-img {
 }
 
 .brand-directory::-webkit-scrollbar-track {
-  background: var(--color-f6efe6);
+  background: var(--surface-oat-warm);
   border-radius: 999px;
 }
 
 .brand-directory::-webkit-scrollbar-thumb {
-  background: var(--color-d8c9b7);
+  background: var(--border-linen);
   border-radius: 999px;
 }
 
 .brand-directory button {
   white-space: nowrap;
   border: 1px solid var(--line);
-  background: var(--color-ffffff);
+  background: var(--white);
   color: var(--forest);
   border-radius: 99px;
   padding: 9px 13px;
@@ -1277,12 +1267,12 @@ button.brand-logo-only-card:hover .brand-logo-img {
 
 .brand-directory button:hover {
   background: var(--forest);
-  color: var(--color-ffffff);
+  color: var(--white);
 }
 
 .brand-directory button.active {
   background: var(--forest);
-  color: var(--color-ffffff);
+  color: var(--white);
   border-color: var(--forest);
 }
 
@@ -1320,7 +1310,7 @@ button.brand-logo-only-card:hover .brand-logo-img {
   position: absolute;
   inset: 0;
   opacity: 0.08;
-  background-image: radial-gradient(var(--white) 0.7px, var(--transparent) 0.7px);
+  background-image: radial-gradient(var(--white) 0.7px, transparent 0.7px);
   background-size: 13px 13px;
 }
 
