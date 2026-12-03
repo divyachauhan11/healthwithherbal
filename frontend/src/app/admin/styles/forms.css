@@ -14,12 +14,12 @@
 
 .admin-shell .form-heading h2 {
   font-family: 'Playfair Display';
-  font-size: 19px;
+  font-size: 21px;
   color: #24352f;
 }
 
 .admin-shell .form-heading p {
-  font-size: 10px;
+  font-size: 12px;
   color: #89908c;
   margin-top: 4px;
 }
@@ -31,7 +31,7 @@
 
 .admin-shell .form-section h3 {
   font-family: 'Playfair Display';
-  font-size: 14px;
+  font-size: 16px;
   color: #283a33;
   margin: 0 0 16px;
 }
@@ -222,6 +222,14 @@
   color: #24372e;
 }
 
+.markdown-editor-preview h1 {
+  font-size: 28px;
+}
+
+.markdown-editor-preview h2 {
+  font-size: 21.5px;
+}
+
 .markdown-editor-preview ul, .markdown-editor-preview ol {
   padding-left: 23px;
 }
@@ -357,13 +365,13 @@
   margin: 0;
   color: #24352f;
   font-family: 'Playfair Display';
-  font-size: 18px;
+  font-size: 20px;
 }
 
 .admin-shell .admin-form-heading p {
   margin: 5px 0 0;
   color: #89908c;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .admin-shell .admin-form-heading .outline {

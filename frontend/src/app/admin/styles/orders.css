@@ -258,7 +258,7 @@
 
 .order-detail-eyebrow {
   color: #aa6441;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: .14em;
   text-transform: uppercase;
@@ -267,7 +267,7 @@
 .order-detail-header h2 {
   margin: 5px 0;
   color: #2f2017;
-  font: 400 28px "DM Serif Display",Georgia,serif;
+  font: 400 30px "DM Serif Display",Georgia,serif;
 }
 
 .order-detail-header p {
@@ -355,7 +355,7 @@
 .order-detail-card h3, .order-detail-items h3 {
   margin: 0 0 10px;
   color: #402b1d;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -385,7 +385,7 @@
 
 .order-detail-section-heading span {
   color: #86796d;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .order-detail-item {
@@ -592,7 +592,7 @@
     padding: 18px 18px 15px;
   }
   .order-detail-header h2 {
-    font-size: 23px;
+    font-size: 25px;
   }
   .order-detail-content {
     padding: 15px 18px 22px;

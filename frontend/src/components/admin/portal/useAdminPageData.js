@@ -97,24 +97,44 @@ export function useAdminPageData({
   }, [token, page, productCategoryScope]);
 
   useEffect(() => {
-    if (!token || page !== ADMIN_PAGE_IDS.DASHBOARD) return undefined;
+    const liveInventoryPages = [
+      ADMIN_PAGE_IDS.DASHBOARD,
+      ADMIN_PAGE_IDS.PRODUCTS,
+      ADMIN_PAGE_IDS.LOW_STOCK,
+    ];
+    if (!token || !liveInventoryPages.includes(page)) return undefined;
     let active = true;
-    const refreshDashboard = async () => {
-      try {
-        const fresh = await fetchAdminDashboard(token);
-        if (active) setData((current) => ({ ...current, Dashboard: fresh }));
-      } catch (error) {
-        if (isAdminSessionError(error)) {
-          sessionExpiredRef.current?.(error.message || "Your admin session expired. Sign in again to continue.");
+    const refreshInventoryData = () => {
+      const refreshDashboard = async () => {
+        try {
+          const fresh = await fetchAdminDashboard(token);
+          if (active) setData((current) => ({ ...current, Dashboard: fresh }));
+        } catch (error) {
+          if (active && isAdminSessionError(error)) {
+            sessionExpiredRef.current?.(error.message || "Your admin session expired. Sign in again to continue.");
+          }
         }
+      };
+      refreshDashboard();
+
+      if (page === ADMIN_PAGE_IDS.LOW_STOCK) {
+        fetchAdminPageData(ADMIN_PAGE_IDS.LOW_STOCK, { token })
+          .then((fresh) => {
+            if (active) setData((current) => ({ ...current, [ADMIN_PAGE_IDS.LOW_STOCK]: fresh }));
+          })
+          .catch((error) => {
+            if (active && isAdminSessionError(error)) {
+              sessionExpiredRef.current?.(error.message || "Your admin session expired. Sign in again to continue.");
+            }
+          });
       }
     };
-    const interval = window.setInterval(refreshDashboard, 30000);
-    window.addEventListener("focus", refreshDashboard);
+    const interval = window.setInterval(refreshInventoryData, 30000);
+    window.addEventListener("focus", refreshInventoryData);
     return () => {
       active = false;
       window.clearInterval(interval);
-      window.removeEventListener("focus", refreshDashboard);
+      window.removeEventListener("focus", refreshInventoryData);
     };
   }, [token, page]);
 

@@ -7,8 +7,9 @@ import { CartLineItem } from "./CartLineItem";
  * @param {{start: string, end: string}} props.deliveryDates Estimated delivery window.
  * @param {(id: string|number, change: number) => void} props.onChangeQuantity Changes a quantity by ±1.
  * @param {(id: string|number) => void} props.onRemove Removes a product.
+ * @param {(id: string|number) => void} props.onOpen Opens a product page.
  */
-export function CartLineItems({ items, deliveryDates, onChangeQuantity, onRemove }) {
+export function CartLineItems({ items, deliveryDates, onChangeQuantity, onRemove, onOpen }) {
   return (
     <div className="cart-items-scroll">
       {items.map((item) => (
@@ -18,6 +19,7 @@ export function CartLineItems({ items, deliveryDates, onChangeQuantity, onRemove
           deliveryDates={deliveryDates}
           onChangeQuantity={onChangeQuantity}
           onRemove={onRemove}
+          onOpen={onOpen}
         />
       ))}
     </div>

@@ -184,7 +184,7 @@ export const CONTENT_PAGES = {
     eyebrow: "How we handle your information",
     title: "Privacy Policy",
     intro:
-      "HEALTHWITHHERBAL DOT COM is committed to safeguarding your privacy online. We value your trust in us.",
+      "Health with Herbal is committed to safeguarding your privacy online. We value your trust in us.",
     sections: [
       {
         title: "Information needed for orders",

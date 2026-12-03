@@ -9,7 +9,14 @@ export function FooterBottom() {
       <span>
         © {new Date().getFullYear()} Health with Herbal. All rights reserved.
       </span>
-      <span>Natural care, sent with love worldwide.</span>
+      <div className="footer-bottom-right">
+        <span className="footer-credit">
+          DESIGNED AND DEVELOPED BY{" "}
+          <a href="https://jinraitech.com/" target="_blank" rel="noreferrer">
+            JINRAI TECHNOLOGIES
+          </a>
+        </span>
+      </div>
     </div>
   );
 }

@@ -4,6 +4,7 @@ const { validate } = require("../middleware/validate");
 const { validateObjectId } = require("../middleware/validateObjectId");
 
 const inventoryService = require("../services/inventoryService");
+const lowStockProductFilter = require("../utils/lowStockFilter");
 
 function registerAdminProductRoutes({
   router,
@@ -53,7 +54,7 @@ function registerAdminProductRoutes({
           ...legacyProducts.map((product) => String(product._id)),
         ])];
         const products = productIds.length
-          ? await Product.find({ _id: { $in: productIds } }).sort({ createdAt: -1 }).limit(500).lean()
+          ? await Product.find({ _id: { $in: productIds } }).sort({ createdAt: -1 }).lean()
           : [];
         return res.json({ items: products, total: products.length });
       }
@@ -69,7 +70,6 @@ function registerAdminProductRoutes({
         : {};
       const products = await Product.find(filter)
         .sort({ createdAt: -1 })
-        .limit(500)
         .lean();
       res.json({ items: products, total: await Product.countDocuments(filter) });
     }),
@@ -79,13 +79,7 @@ function registerAdminProductRoutes({
     "/low-stock",
     asyncHandler(async (req, res) => {
       const q = String(req.query.q || "").slice(0, 100);
-      const filter = {
-        active: true,
-        $or: [
-          { stockQty: { $lt: 10 } },
-          { $expr: { $lte: ["$stockQty", "$lowStockThreshold"] } },
-        ],
-      };
+      const filter = lowStockProductFilter();
       if (q) {
         const regex = new RegExp(escapeRegex(q), "i");
         filter.$and = [
@@ -101,7 +95,6 @@ function registerAdminProductRoutes({
       }
       const products = await Product.find(filter)
         .sort({ stockQty: 1, title: 1 })
-        .limit(500)
         .lean();
       res.json({ items: products, total: products.length });
     }),

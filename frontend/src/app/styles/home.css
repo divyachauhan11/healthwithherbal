@@ -17,7 +17,10 @@
 }
 
 .hero {
-  background: linear-gradient(112deg, #35190d 0%, #4b2514 51%, #6f351f 100%);
+  background-color: #35190d;
+  background-image: url("/images/hero-bg.png");
+  background-position: center bottom;
+  background-size: cover;
   color: white;
   position: relative;
   min-height: 650px;
@@ -90,6 +93,10 @@
   gap: 13px;
 }
 
+.hero-proof .rating span {
+  color: #fff;
+}
+
 .avatars {
   display: flex;
 }
@@ -140,6 +147,13 @@
   box-shadow: 0 28px 70px rgba(20,8,3,.28);
 }
 
+/* The hero background now contains the product scene, so hide the duplicate
+   foreground image layers while retaining the botanical callout. */
+.hero-image-main,
+.hero-image-small {
+  display: none;
+}
+
 .hero-image-main:after {
   content: "";
   position: absolute;
@@ -166,7 +180,7 @@
 
 .hero-note {
   position: absolute;
-  right: 0;
+  right: clamp(-78px, -4vw, -36px);
   bottom: 7px;
   background: var(--paper);
   color: var(--ink);
@@ -245,6 +259,20 @@
 
 .section {
   padding-block: 92px;
+}
+
+.bestsellers-section {
+  background-image: linear-gradient(rgba(243, 230, 201, 0.22), rgba(243, 230, 201, 0.22)), url("/images/bestsellers-bg.jpg");
+  background-position: center;
+  background-size: cover;
+}
+
+.bestsellers-section .section-heading > .eyebrow {
+  font-size: 18px !important;
+}
+
+.bestsellers-section .section-heading > p {
+  font-size: 17px !important;
 }
 
 .category-grid {
@@ -348,6 +376,7 @@
   border-radius: 8px;
   overflow: hidden;
   min-width: 0;
+  cursor: pointer;
   transition: .25s;
 }
 
@@ -596,7 +625,7 @@
 
 .new-launches-section {
   background: var(--paper);
-  padding-block: 92px;
+  padding-block: 52px;
   position: relative;
 }
 
@@ -690,8 +719,28 @@
 }
 
 .story-section {
-  background: var(--forest);
-  color: white;
+  background-image: linear-gradient(rgba(255, 250, 240, 0.24), rgba(255, 250, 240, 0.24)), url("/images/promise-bg.jpg");
+  background-position: center;
+  background-size: cover;
+  color: var(--forest-deep);
+}
+
+.story-section .eyebrow.light,
+.story-section h2 {
+  color: var(--forest-deep);
+}
+
+.story-section .eyebrow.light {
+  font-size: 18px !important;
+}
+
+.story-section .story-grid > div:nth-child(2) p {
+  color: var(--forest);
+  font-size: 18px !important;
+}
+
+.story-section .text-link.light {
+  color: var(--forest);
 }
 
 .story-grid {
@@ -730,7 +779,7 @@
 }
 
 .story-stat {
-  border-top: 1px solid rgba(255,255,255,.18);
+  border-top: 1px solid rgba(74,36,19,.28);
   padding-top: 22px;
   display: flex;
   align-items: baseline;
@@ -744,13 +793,13 @@
 .story-stat strong {
   font-family: "DM Serif Display", serif;
   font-size: 36px;
-  color: #dfbe82;
+  color: var(--forest);
   font-weight: 400;
 }
 
 .story-stat span {
   font-size: 10px;
-  color: #cfc4b8;
+  color: var(--forest);
   text-transform: uppercase;
   letter-spacing: .08em;
 }
@@ -776,7 +825,9 @@
 
 .brand-slider-section {
   padding: 85px 0 95px;
-  background: #ede4d8;
+  background-image: linear-gradient(rgba(255, 250, 240, 0.52), rgba(255, 250, 240, 0.52)), url("/images/brands-trust-bg.jpg");
+  background-position: center;
+  background-size: cover;
   overflow: hidden;
   border-bottom: 1px solid var(--line);
   position: relative;
@@ -784,6 +835,14 @@
 
 .brand-section-header {
   margin-bottom: 35px;
+}
+
+.brand-slider-section .section-heading > .eyebrow {
+  font-size: 18px !important;
+}
+
+.brand-slider-section .section-heading > p {
+  font-size: 17px !important;
 }
 
 .slider-controls {
@@ -1074,15 +1133,60 @@ button.brand-logo-only-card:hover .brand-logo-img {
 }
 
 .why-card.glow-amber {
-  background: linear-gradient(135deg, #ffffff 76%, #f5ece1 100%);
+  background-image: url("/images/happy-seekers-bg.jpg");
+  background-position: center;
+  background-size: cover;
+  border-color: rgba(255, 250, 240, 0.45);
+}
+
+.why-card.glow-amber .why-card-top h3,
+.why-card.glow-amber .why-card-text,
+.why-card.glow-amber .why-card-text strong {
+  color: #fffaf0;
+  text-shadow: 0 1px 3px rgba(20, 10, 4, 0.85);
+}
+
+.why-card.glow-amber .why-badge.users > svg {
+  color: #fffaf0;
+  filter: drop-shadow(0 1px 2px rgba(20, 10, 4, 0.9));
 }
 
 .why-card.glow-blue {
-  background: linear-gradient(135deg, #ffffff 76%, #ede3d6 100%);
+  background-image: url("/images/pure-tested-bg.jpg");
+  background-position: center;
+  background-size: cover;
+  border-color: rgba(255, 250, 240, 0.45);
+}
+
+.why-card.glow-blue .why-card-top h3,
+.why-card.glow-blue .why-card-text,
+.why-card.glow-blue .why-card-text strong {
+  color: #fffaf0;
+  text-shadow: 0 1px 3px rgba(20, 10, 4, 0.85);
+}
+
+.why-card.glow-blue .why-badge.leaf svg {
+  color: #fffaf0;
+  filter: drop-shadow(0 1px 2px rgba(20, 10, 4, 0.9));
 }
 
 .why-card.glow-teal {
-  background: linear-gradient(135deg, #ffffff 76%, #e8dbcc 100%);
+  background-image: url("/images/rooted-sustainable-bg.jpg");
+  background-position: center;
+  background-size: cover;
+  border-color: rgba(255, 250, 240, 0.45);
+}
+
+.why-card.glow-teal .why-card-top h3,
+.why-card.glow-teal .why-card-text,
+.why-card.glow-teal .why-card-text strong {
+  color: #fffaf0;
+  text-shadow: 0 1px 3px rgba(20, 10, 4, 0.85);
+}
+
+.why-card.glow-teal .why-badge.tree svg {
+  color: #fffaf0;
+  filter: drop-shadow(0 1px 2px rgba(20, 10, 4, 0.9));
 }
 
 .why-card-top {
@@ -1561,7 +1665,7 @@ button.brand-logo-only-card:hover .brand-logo-img {
     border-left: 0 !important;
   }
   .new-launches-section {
-    padding-block: 65px;
+    padding-block: 44px;
   }
   .carousel-arrow {
     display: none;

@@ -30,6 +30,7 @@ export function OrderPlacedPage({
   navigate,
   openContent,
   currentUser,
+  openProduct,
   detailMode = false,
 }) {
   const { copied, copy } = useCopyToClipboard();
@@ -76,6 +77,7 @@ export function OrderPlacedPage({
             order={displayOrder}
             status={currentStatus}
             onReviewItem={setReviewModalItem}
+            onOpenProduct={openProduct}
           />
         </div>
 
