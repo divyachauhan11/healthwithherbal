@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     const apiServerUrl = (
       // process.env.API_SERVER_URL || "http://127.0.0.1:4000/api"
-      process.env.API_SERVER_URL || "https://brilliant-snow-whale-59.hostingersite.com/api"
+      process.env.API_SERVER_URL || "https://api.healthwithherbal.in/api"
     ).replace(/\/$/, "");
 
     return [
