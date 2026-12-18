@@ -3,7 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   async rewrites() {
     const apiServerUrl = (
-      process.env.API_SERVER_URL || "http://127.0.0.1:4000/api"
+      // process.env.API_SERVER_URL || "http://127.0.0.1:4000/api"
+      process.env.API_SERVER_URL || "https://brilliant-snow-whale-59.hostingersite.com/api"
     ).replace(/\/$/, "");
 
     return [
