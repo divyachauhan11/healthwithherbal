@@ -2,39 +2,24 @@ const express = require("express");
 const mongoose = require("mongoose");
 const Product = require("../models/Product");
 const asyncHandler = require("../middleware/asyncHandler");
-const escapeRegex = require("../utils/escapeRegex");
-const { toStorefrontProduct } = require("../services/storeMarket");
+const pagination = require("../utils/pagination");
+const { productQuery, sorts, serializeProduct } = require("../utils/productQuery");
 
 const router = express.Router();
 
 router.get(
   "/",
   asyncHandler(async (req, res) => {
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(48, Math.max(1, Number.parseInt(req.query.limit, 10) || 24));
-    const filter = { active: true };
-
-    if (req.query.category) filter.category = String(req.query.category);
-    if (req.query.brand) filter.brand = String(req.query.brand);
-    if (req.query.q) {
-      const search = new RegExp(escapeRegex(String(req.query.q).slice(0, 80)), "i");
-      filter.$or = [{ title: search }, { brand: search }, { category: search }, { description: search }];
-    }
-
-    const sortOptions = {
-      price_asc: { price: 1 },
-      price_desc: { price: -1 },
-      rating: { rating: -1 },
-      newest: { createdAt: -1 },
-    };
-    const sort = sortOptions[req.query.sort] || { legacyId: 1 };
+    const { page, limit, skip } = pagination(req.query, 24, 48);
+    const filter = productQuery(req.query);
+    const sort = sorts[req.query.sort] || { legacyId: 1, _id: 1 };
     const [items, total] = await Promise.all([
-      Product.find(filter).sort(sort).skip((page - 1) * limit).limit(limit).lean(),
+      Product.find(filter).select("-description").sort(sort).skip(skip).limit(limit).lean(),
       Product.countDocuments(filter),
     ]);
 
     res.json({
-      items: items.map(toStorefrontProduct),
+      items: items.map(serializeProduct),
       page,
       limit,
       total,
@@ -43,17 +28,85 @@ router.get(
   })
 );
 
+/** Facet counts are the same for every visitor of a view; keep them briefly. */
+const FACET_CACHE_TTL_MS = 60 * 1000;
+const MAX_CACHED_VIEWS = 300;
+const facetCache = new Map();
+
+/** Aggregation stages counting products per lower-cased value of `field`. */
+const countBy = (field) => [
+  {
+    $group: {
+      _id: { $toLower: { $trim: { input: { $ifNull: ["$" + field, ""] } } } },
+      count: { $sum: 1 },
+    },
+  },
+];
+
+// GET /api/products/facets - How many products of a catalogue view fall in
+// each category and brand. The shop sidebar uses it to show counts and to
+// leave out options that would return nothing in that view. Sidebar
+// selections and the search text are deliberately not part of it.
+router.get(
+  "/facets",
+  asyncHandler(async (req, res) => {
+    const view = {
+      view: req.query.view,
+      viewCategory: req.query.viewCategory,
+      facet: req.query.facet,
+    };
+    const key = JSON.stringify(view);
+    const cached = facetCache.get(key);
+    if (cached && cached.expiresAt > Date.now()) return res.json(cached.body);
+
+    const [result] = await Product.aggregate([
+      { $match: productQuery(view) },
+      {
+        $facet: {
+          categories: countBy("category"),
+          brands: countBy("brand"),
+          total: [{ $count: "count" }],
+        },
+      },
+    ]);
+    const toMap = (rows) =>
+      Object.fromEntries(rows.filter((row) => row._id).map((row) => [row._id, row.count]));
+    const body = {
+      categories: toMap(result.categories),
+      brands: toMap(result.brands),
+      total: result.total[0]?.count || 0,
+    };
+
+    if (facetCache.size >= MAX_CACHED_VIEWS) facetCache.clear();
+    facetCache.set(key, { body, expiresAt: Date.now() + FACET_CACHE_TTL_MS });
+    res.json(body);
+  }),
+);
+
+router.get(
+  "/lookup",
+  asyncHandler(async (req, res) => {
+    const ids = String(req.query.ids || "").split(",").filter(Boolean).slice(0, 100);
+    const objectIds = ids.filter((id) => mongoose.isValidObjectId(id));
+    const legacyIds = ids.filter((id) => /^\d+$/.test(id)).map(Number).filter(Number.isSafeInteger);
+    const items = await Product.find({ active: true, $or: [
+      { _id: { $in: objectIds } }, { legacyId: { $in: legacyIds } },
+    ] }).select("-description").limit(100).lean();
+    res.json({ items: items.map(serializeProduct) });
+  }),
+);
+
 router.get(
   "/:id",
   asyncHandler(async (req, res) => {
     const numericId = Number(req.params.id);
     const conditions = Number.isSafeInteger(numericId) ? [{ legacyId: numericId }] : [];
     if (mongoose.isValidObjectId(req.params.id)) conditions.push({ _id: req.params.id });
-    if (!conditions.length) return res.status(400).json({ error: "Invalid product ID." });
+    conditions.push({ slug: String(req.params.id).slice(0, 200).toLowerCase() });
 
     const product = await Product.findOne({ active: true, $or: conditions }).lean();
     if (!product) return res.status(404).json({ error: "Product not found." });
-    res.json(toStorefrontProduct(product));
+    res.json(serializeProduct(product));
   })
 );
 

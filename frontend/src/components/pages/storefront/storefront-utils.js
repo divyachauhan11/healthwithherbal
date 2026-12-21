@@ -32,6 +32,7 @@ export const contentLabel = (slug) => CONTENT_PAGES.find((label) => contentSlug(
  * @returns {object}
  */
 export const normalizeStoreData = (data = {}) => ({
+  homeProducts: data.homeProducts || {},
   products: Array.isArray(data.products) ? data.products : [],
   categories: Array.isArray(data.categories) ? data.categories : [],
   navigationCategories: Array.isArray(data.navigationCategories)
@@ -87,12 +88,11 @@ export function pagePath(next, options, contentPage) {
 
 /**
  * Product shown on the product page: the one matching `selectedId` (by id,
- * `_id` or slug), else the first product, else null.
+ * `_id` or slug), or null until the matching record loads.
  * @param {Array<object>} products
  * @param {string|number|null} selectedId
  * @returns {object|null}
  */
 export const findSelectedProduct = (products, selectedId) =>
-  (selectedId ? products.find((product) => product.id === selectedId || product._id === selectedId || product.slug === selectedId) : null) ||
-  products[0] ||
+  (selectedId ? products.find((product) => String(product.id) === String(selectedId) || product._id === selectedId || product.slug === selectedId) : null) ||
   null;

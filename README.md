@@ -27,9 +27,8 @@ npm ci
 npm run dev                 # http://localhost:3000, admin portal at /admin
 ```
 
-In development the storefront talks to the API on `http://127.0.0.1:4000/api`.
-A production build (`npm run build`) made without `API_SERVER_URL` talks to the
-**live** API, so set `API_SERVER_URL` when building locally.
+Unless `API_SERVER_URL` is set, the storefront talks to the API on
+`http://127.0.0.1:4000/api`.
 Without a Brevo key, sign-in codes are printed in the API log and returned in
 the response so you can sign in; this shortcut is off when `NODE_ENV=production`.
 
@@ -75,7 +74,7 @@ them is secret.
 
 | Setting | Needed for |
 | --- | --- |
-| `API_SERVER_URL` | Where `/api/*` is proxied. Defaults to `http://127.0.0.1:4000/api` in development and `https://api.healthwithherbal.in/api` in a production build. |
+| `API_SERVER_URL` | Where `/api/*` is proxied. Defaults to `http://127.0.0.1:4000/api`; a deployed site must set it to its API (e.g. `https://api.healthwithherbal.in/api`). |
 | `NEXT_PUBLIC_STORE_CURRENCY` | `INR` (default) or `USD`; must match the API's `STORE_CURRENCY`. |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Shows the Google button. Must be the same client ID as the backend's `GOOGLE_CLIENT_ID`. |
 | `NEXT_PUBLIC_INSTAGRAM_URL` | Shows the Instagram icon in the footer. Empty (the default) hides it. |
@@ -157,6 +156,9 @@ Limits of the international store today:
   add rupees and dollars together. Only the dashboard separates them.
 - Admin catalogue screens always show rupee prices; USD prices are visible in
   the product form.
+- The shop's price sorting orders products by their rupee price. A product
+  whose USD price is not in line with its rupee price can appear out of order
+  in the international store.
 - Announcement-bar texts are typed by admins and are shared, so a rupee offer
   written there appears in both stores.
 - Tax, customs duties and country-specific address formats are not handled.
@@ -176,10 +178,14 @@ After a dependency change, run `npm ci` on the server. The lockfile, not
 
 ## How the parts fit
 
-- **Storefront data**: the browser loads the whole catalogue from
-  `GET /api/store/init`. The API keeps that payload in memory
+- **Storefront data**: the browser first loads `GET /api/store/init`
+  (categories, brands, coupons, settings and the home page's product
+  sections). The API keeps that payload in memory
   (`backend/src/services/storeInitService.js`), refreshes it in the background
-  and rebuilds it right after any admin change or paid order.
+  and rebuilds it right after any admin change or paid order. The shop loads
+  products page by page from `GET /api/products`, with filtering, search and
+  sorting done by the API, and reads the sidebar's per-category and per-brand
+  counts from `GET /api/products/facets`.
 - **Sessions**: signed tokens kept in the browser and sent as
   `Authorization: Bearer …`. Customer and admin tokens are different types and
   are not interchangeable.

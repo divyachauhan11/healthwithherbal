@@ -29,7 +29,7 @@ export function useHeaderMenus({ openCatalog, onSearch, navigate }) {
   const [mobileExpandedMenu, setMobileExpandedMenu] = useState("");
 
   const selectCategory = (categoryName) => {
-    openCatalog("All Products", categoryName);
+    openCatalog(categoryName);
     setActiveMegaMenu("");
     setMobile(false);
     setMobileExpandedMenu("");

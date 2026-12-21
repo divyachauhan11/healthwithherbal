@@ -22,7 +22,7 @@ export default function DashboardPage({ dashboard = {}, stats = {}, onNavigate, 
       <DashboardPanel title="Recent orders" description="Latest customer purchases" className="recent" action={<button type="button" className="text-button" onClick={() => onNavigate?.("Orders")}>View all <ChevronRight size={15} /></button>}>
         <OrderTable rows={dashboard.recentOrders || []} compact pageSize={7} onStatus={onRefresh} />
       </DashboardPanel>
-      <InventoryAlert products={dashboard.lowStockProducts || []} activeProductCount={activeProductCount} onViewAll={() => onNavigate?.("Low Stock")} />
+      <InventoryAlert totalCount={stats.lowStock} products={dashboard.lowStockProducts || []} activeProductCount={activeProductCount} onViewAll={() => onNavigate?.("Low Stock")} />
     </section>
   </>;
 }

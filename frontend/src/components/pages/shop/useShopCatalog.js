@@ -1,67 +1,37 @@
 "use client";
 import { useEffect, useState } from "react";
-import { fetchStoreInit } from "@/lib/api";
+import { fetchProductsPage } from "@/lib/api";
 
-/**
- * Owns the shop's live catalogue: starts from the storefront's store data,
- * refetches `/store/init` on mount and follows later prop updates.
- * @param {object} options
- * @param {Array<object>} options.products Products from the storefront.
- * @param {Array<object>} options.categories Categories from the storefront.
- * @param {Array<object>} options.brands Brands from the storefront.
- * @returns {{products: Array<object>, categories: Array<object>, brands: Array<object>}}
- *   The live lists, falling back to the given ones while the live list is empty.
- */
-export function useShopCatalog({
-  products: productsProp,
-  categories: categoriesProp,
-  brands: brandsProp,
-}) {
-  // Live state synchronized with backend
-  const [catalogProducts, setCatalogProducts] = useState(productsProp || []);
-  const [catalogCategories, setCatalogCategories] = useState(categoriesProp || []);
-  const [catalogBrands, setCatalogBrands] = useState(brandsProp || []);
-
-  // Always fetch fresh backend catalog data on mount
+/** Fetch one page; debounce changes and show only the current query's result. */
+export function useShopCatalog({ query, page, registerProducts }) {
+  const requestKey = `${page}:${query}`;
+  const [response, setResponse] = useState(null);
   useEffect(() => {
-    let active = true;
-    fetchStoreInit()
-      .then((data) => {
-        if (!active || !data) return;
-        if (Array.isArray(data.products)) {
-          setCatalogProducts(data.products);
-        }
-        if (Array.isArray(data.categories)) {
-          setCatalogCategories(data.categories);
-        }
-        if (Array.isArray(data.brands)) {
-          setCatalogBrands(data.brands);
-        }
-      })
-      .catch((err) => {
-        console.warn("Could not load backend store init data:", err);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  // Sync state if props change from parent
-  useEffect(() => {
-    if (productsProp) setCatalogProducts(productsProp);
-  }, [productsProp]);
-
-  useEffect(() => {
-    if (categoriesProp) setCatalogCategories(categoriesProp);
-  }, [categoriesProp]);
-
-  useEffect(() => {
-    if (brandsProp) setCatalogBrands(brandsProp);
-  }, [brandsProp]);
-
+    const controller = new AbortController();
+    setResponse({ key: requestKey, loading: true });
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams(query);
+      params.set("page", String(page));
+      params.set("limit", "24");
+      fetchProductsPage(params, { signal: controller.signal })
+        .then((data) => {
+          if (controller.signal.aborted) return;
+          registerProducts?.(data.items || []);
+          setResponse({ key: requestKey, data, loading: false });
+        })
+        .catch((error) => {
+          if (!controller.signal.aborted) setResponse({ key: requestKey, error: error.message, loading: false });
+        });
+    }, 250);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [query, page, requestKey, registerProducts]);
+  const current = response?.key === requestKey ? response : null;
   return {
-    products: catalogProducts.length > 0 ? catalogProducts : (productsProp || []),
-    categories: catalogCategories.length > 0 ? catalogCategories : (categoriesProp || []),
-    brands: catalogBrands.length > 0 ? catalogBrands : (brandsProp || []),
+    items: current?.data?.items || [],
+    total: current?.data?.total || 0,
+    pages: current?.data?.pages || 0,
+    page,
+    loading: current?.loading ?? true,
+    error: current?.error || "",
   };
 }

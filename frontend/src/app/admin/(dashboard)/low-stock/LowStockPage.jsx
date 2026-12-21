@@ -9,6 +9,8 @@ import { LowStockPanelActions, LowStockTable, useLowStock } from "@/components/a
  */
 export default function LowStockPage({
   rows = [],
+  serverPagination,
+  loading,
   query = "",
   setQuery,
   form,
@@ -32,12 +34,13 @@ export default function LowStockPage({
     setCustomStockInput,
     quickRestock,
     setExactStock,
-  } = useLowStock({ rows, query, token, onRefresh });
+  } = useLowStock({ rows, query, token, onRefresh, serverPagination });
 
   return (
     <section className="low-stock-page">
       <PageStats
         page="Low Stock"
+        stats={{ stockCounts: serverPagination?.stockCounts }}
         rows={lowStockItems}
         activeFilter={stockFilter}
         onStockFilterChange={setStockFilter}
@@ -59,6 +62,8 @@ export default function LowStockPage({
 
         <LowStockTable
           items={displayedItems}
+          serverPagination={serverPagination}
+          loading={loading}
           query={query}
           restockingId={restockingId}
           customStockInputs={customStockInputs}

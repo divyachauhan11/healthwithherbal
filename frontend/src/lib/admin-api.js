@@ -43,7 +43,7 @@ function handleAdminUnauthorized(error) {
  */
 export async function adminRequest(
   path,
-  { token, method = "GET", body, query, useStoredSession = true, timeout } = {},
+  { token, method = "GET", body, query, useStoredSession = true, timeout, signal } = {},
 ) {
   try {
     return await apiRequest(`/admin${path}`, {
@@ -51,6 +51,7 @@ export async function adminRequest(
       body,
       query,
       timeout,
+      signal,
       cache: "no-store",
       token,
       auth: useStoredSession ? "admin" : undefined,
@@ -114,12 +115,14 @@ const ADMIN_PAGE_ROUTES = Object.freeze({
  * @returns {Promise<object|Array>} The stats payload for pages that have one
  *   (dashboard), otherwise the page's list of items.
  */
-export async function fetchAdminPageData(pageId, { token, parentCategoryId } = {}) {
+export async function fetchAdminPageData(pageId, { token, parentCategoryId, page = 1, limit = 25, q = "", stock, sort, direction, signal, paginated = false } = {}) {
   const route = ADMIN_PAGE_ROUTES[pageId] || `/${pageId.toLowerCase()}`;
-  const query =
-    pageId === ADMIN_PAGE_IDS.PRODUCTS && parentCategoryId ? { parentCategoryId } : undefined;
-  const result = await adminRequest(route, { token, query });
-  return result.stats ? result : result.items || [];
+  const query = {
+    ...(pageId === ADMIN_PAGE_IDS.PRODUCTS && parentCategoryId ? { parentCategoryId } : {}),
+    ...(paginated ? { page, limit, q, stock, sort, direction } : {}),
+  };
+  const result = await adminRequest(route, { token, query, signal });
+  return paginated || result.stats ? result : result.items || [];
 }
 
 /** @returns {Promise<{brands: Array, categories: Array}>} Catalog lookups for product forms. */
@@ -133,6 +136,11 @@ export async function fetchAdminCatalog(token) {
 
 /** @returns {Promise<object>} Dashboard statistics. */
 export const fetchAdminDashboard = (token) => adminRequest("/dashboard", { token });
+
+export async function fetchAdminProduct(id, token) {
+  const result = await adminRequest(apiPath`/products/${id}`, { token });
+  return result.item;
+}
 
 /** @returns {Promise<Array>} Current admin notifications. */
 export async function fetchAdminNotifications(token) {

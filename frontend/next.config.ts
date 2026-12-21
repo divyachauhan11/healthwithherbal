@@ -1,17 +1,14 @@
 import type { NextConfig } from "next";
 
-/** API used when `API_SERVER_URL` is not set. */
-const DEFAULT_API_SERVER_URL =
-  process.env.NODE_ENV === "production"
-    ? "https://api.healthwithherbal.in/api"
-    : "http://127.0.0.1:4000/api";
+/** API used when `API_SERVER_URL` is not set: the one started by `npm run dev` in `backend/`. */
+const DEFAULT_API_SERVER_URL = "http://127.0.0.1:4000/api";
 
 /**
  * Base URL of the Express API that `/api/*` is proxied to.
  *
  * Next.js evaluates rewrites when the app is built (`next build`) or the dev
- * server starts, so `API_SERVER_URL` must be present in the build environment;
- * setting it only at `next start` has no effect.
+ * server starts, so a deployed site must have `API_SERVER_URL` in its build
+ * environment; setting it only at `next start` has no effect.
  */
 const apiServerUrl = (process.env.API_SERVER_URL || DEFAULT_API_SERVER_URL).replace(/\/+$/, "");
 

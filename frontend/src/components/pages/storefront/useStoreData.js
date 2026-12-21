@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
-import { fetchStoreInit } from "@/lib/api";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { fetchProductsByIds, fetchStoreInit } from "@/lib/api";
 import { getCachedStoreData, saveCachedStoreData } from "@/lib/session";
 import { STORE_CURRENCY } from "@/lib/money";
 import { applyShippingConfig } from "@/lib/store-market";
+import { mergeProductCache } from "@/lib/product-cache";
 import { normalizeStoreData } from "./storefront-utils";
 
 /**
@@ -43,13 +44,42 @@ export function useStoreData() {
     reviews: [],
   });
 
+  const productsRef = useRef([]);
+  const pending = useRef(new Set());
+  const unavailable = useRef(new Set());
+  const pinned = useRef(new Set());
+  const registerProducts = useCallback((items) => {
+    setStoreData((current) => {
+      return { ...current, products: mergeProductCache(current.products, items, pinned.current) };
+    });
+  }, []);
+  productsRef.current = storeData.products;
+  const ensureProducts = useCallback(async (ids) => {
+    ids.forEach((id) => pinned.current.add(String(id)));
+    const missing = [...new Set(ids.map(String))].filter((id) =>
+      !pending.current.has(id) && !unavailable.current.has(id) &&
+      !productsRef.current.some((p) => String(p.id) === id || String(p._id) === id));
+    if (!missing.length) return;
+    missing.forEach((id) => pending.current.add(id));
+    try {
+      const items = await fetchProductsByIds(missing);
+      missing.forEach((id) => {
+        if (!items.some((p) => String(p.id) === id || String(p._id) === id)) unavailable.current.add(id);
+      });
+      registerProducts(items);
+    } finally {
+      missing.forEach((id) => pending.current.delete(id));
+    }
+  }, [registerProducts]);
+
   useEffect(() => {
     let active = true;
     let hasCachedCatalog = false;
     try {
       const cachedCatalog = getCachedStoreData();
-      if (cachedCatalog && Array.isArray(cachedCatalog.products)) {
+      if (cachedCatalog?.homeProducts && Array.isArray(cachedCatalog.products)) {
         applyShippingConfig(cachedCatalog.shippingConfig);
+        cachedCatalog.products.forEach((p) => pinned.current.add(String(p.id)));
         setStoreData(normalizeStoreData(cachedCatalog));
         hasCachedCatalog = true;
       }
@@ -63,7 +93,8 @@ export function useStoreData() {
         warnOnStoreMismatch(data.store);
         applyShippingConfig(data.shippingConfig);
         const freshCatalog = normalizeStoreData(data);
-        setStoreData(freshCatalog);
+        freshCatalog.products.forEach((p) => pinned.current.add(String(p.id)));
+        setStoreData((current) => ({ ...freshCatalog, products: mergeProductCache(current.products, freshCatalog.products, pinned.current) }));
         try {
           saveCachedStoreData(freshCatalog);
         } catch (error) {
@@ -82,5 +113,5 @@ export function useStoreData() {
     };
   }, []);
 
-  return storeData;
+  return { ...storeData, registerProducts, ensureProducts };
 }

@@ -1,3 +1,4 @@
+const pagination = require("../utils/pagination");
 const escapeRegex = require("../utils/escapeRegex");
 const { slugify } = require("../utils/string");
 const { validate } = require("../middleware/validate");
@@ -5,6 +6,11 @@ const { validateObjectId } = require("../middleware/validateObjectId");
 
 const inventoryService = require("../services/inventoryService");
 const lowStockProductFilter = require("../utils/lowStockFilter");
+
+const adminSort = (query, fallback) => {
+  const allowed = ["title", "sku", "brand", "category", "stockQty", "price", "badge", "active"];
+  return allowed.includes(query.sort) ? { [query.sort]: query.direction === "desc" ? -1 : 1, _id: 1 } : fallback;
+};
 
 function registerAdminProductRoutes({
   router,
@@ -21,6 +27,7 @@ function registerAdminProductRoutes({
   router.get(
     "/products",
     asyncHandler(async (req, res) => {
+      const { page, limit, skip } = pagination(req.query, 25, 50);
       const q = String(req.query.q || "").slice(0, 100);
       const parentCategoryId = String(req.query.parentCategoryId || "");
       if (parentCategoryId) {
@@ -29,74 +36,72 @@ function registerAdminProductRoutes({
           .select("_id name")
           .lean();
         const childCategoryIds = childCategories.map((category) => category._id);
-        const childCategoryNames = childCategories.map((category) => category.name?.toLowerCase().trim()).filter(Boolean);
-        const [linkedProductIds, legacyProducts] = await Promise.all([
-          childCategoryIds.length
-            ? ProductCategory.distinct("productId", { categoryId: { $in: childCategoryIds } })
-            : [],
-          childCategoryNames.length
-            ? Product.aggregate([
-                {
-                  $project: {
-                    _id: 1,
-                    categoryName: {
-                      $toLower: { $trim: { input: { $ifNull: ["$category", ""] } } },
-                    },
-                  },
-                },
-                { $match: { categoryName: { $in: childCategoryNames } } },
-                { $project: { _id: 1 } },
-              ])
-            : [],
+        const childCategoryNames = childCategories.map((category) =>
+          new RegExp(`^${escapeRegex(category.name?.trim() || "")}$`, "i"));
+        // Keep category-link matching inside MongoDB instead of downloading
+        // every matching product ID before paginating.
+        const scopedPipeline = [
+          { $match: q ? { $text: { $search: q } } : {} },
+          { $project: { description: 0 } },
+          { $lookup: {
+            from: ProductCategory.collection.name, localField: "_id", foreignField: "productId",
+            pipeline: [{ $match: { categoryId: { $in: childCategoryIds } } }, { $limit: 1 }, { $project: { _id: 1 } }],
+            as: "categoryLinks",
+          } },
+          { $match: { $or: [{ category: { $in: childCategoryNames } }, { "categoryLinks.0": { $exists: true } }] } },
+        ];
+        const [items, counts] = await Promise.all([
+          Product.aggregate([...scopedPipeline,
+            { $sort: adminSort(req.query, { createdAt: -1, _id: -1 }) },
+            { $skip: skip }, { $limit: limit }, { $project: { categoryLinks: 0 } },
+          ]).allowDiskUse(true),
+          Product.aggregate([...scopedPipeline, { $count: "total" }]),
         ]);
-        const productIds = [...new Set([
-          ...linkedProductIds.map(String),
-          ...legacyProducts.map((product) => String(product._id)),
-        ])];
-        const products = productIds.length
-          ? await Product.find({ _id: { $in: productIds } }).sort({ createdAt: -1 }).lean()
-          : [];
-        return res.json({ items: products, total: products.length });
+        const total = counts[0]?.total || 0;
+        return res.json({ items, total, page, limit, pages: Math.ceil(total / limit) });
       }
-      const filter = q
-        ? {
-            $or: [
-              {
-                title: new RegExp(escapeRegex(q), "i"),
-              },
-              { sku: new RegExp(escapeRegex(q), "i") },
-            ],
-          }
-        : {};
+      const filter = q ? { $text: { $search: q } } : {};
       const products = await Product.find(filter)
-        .sort({ createdAt: -1 })
+        .select("-description").sort(adminSort(req.query, { createdAt: -1, _id: -1 })).skip(skip).limit(limit)
         .lean();
-      res.json({ items: products, total: await Product.countDocuments(filter) });
+      const total = await Product.countDocuments(filter);
+      res.json({ items: products, total, page, limit, pages: Math.ceil(total / limit) });
     }),
   );
 
   router.get(
     "/low-stock",
     asyncHandler(async (req, res) => {
+      const { page, limit, skip } = pagination(req.query, 25, 50);
       const q = String(req.query.q || "").slice(0, 100);
       const filter = lowStockProductFilter();
-      if (q) {
-        const regex = new RegExp(escapeRegex(q), "i");
-        filter.$and = [
-          {
-            $or: [
-              { title: regex },
-              { sku: regex },
-              { category: regex },
-              { brand: regex },
-            ],
-          },
-        ];
-      }
+      if (q) filter.$text = { $search: q };
+      const summaryFilter = { ...filter };
+      const bands = { out: { $lte: 0 }, critical: { $gt: 0, $lte: 4 }, warning: { $gte: 5, $lt: 10 } };
+      if (bands[req.query.stock]) filter.stockQty = bands[req.query.stock];
       const products = await Product.find(filter)
-        .sort({ stockQty: 1, title: 1 })
+        .select("-description").sort(adminSort(req.query, { stockQty: 1, title: 1, _id: 1 })).skip(skip).limit(limit)
         .lean();
-      res.json({ items: products, total: products.length });
+      const [total, counts] = await Promise.all([
+        Product.countDocuments(filter),
+        Product.aggregate([{ $match: summaryFilter }, { $group: {
+          _id: null, total: { $sum: 1 },
+          out: { $sum: { $cond: [{ $lte: [{ $ifNull: ["$stockQty", 0] }, 0] }, 1, 0] } },
+          critical: { $sum: { $cond: [{ $and: [{ $gt: ["$stockQty", 0] }, { $lte: ["$stockQty", 4] }] }, 1, 0] } },
+          warning: { $sum: { $cond: [{ $and: [{ $gte: ["$stockQty", 5] }, { $lt: ["$stockQty", 10] }] }, 1, 0] } },
+        } }]),
+      ]);
+      res.json({ items: products, total, page, limit, pages: Math.ceil(total / limit), stockCounts: counts[0] || { total: 0, out: 0, critical: 0, warning: 0 } });
+    }),
+  );
+
+  router.get(
+    "/products/:id",
+    validateObjectId("id", { message: "Invalid product ID." }),
+    asyncHandler(async (req, res) => {
+      const item = await Product.findById(req.params.id).lean();
+      if (!item) return res.status(404).json({ error: "Product not found." });
+      res.json({ item });
     }),
   );
 

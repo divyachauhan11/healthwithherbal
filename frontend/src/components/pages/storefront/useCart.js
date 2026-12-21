@@ -37,7 +37,7 @@ import {
  *   changeQuantity: (id: string|number, change: number) => void,
  * }}
  */
-export function useCart({ products, notify, setCartOpen }) {
+export function useCart({ products, ensureProducts, notify, setCartOpen }) {
   const [cart, setCart] = useState([]);
   const cartRef = useRef([]);
   const [cartSessionId, setCartSessionId] = useState("");
@@ -57,6 +57,10 @@ export function useCart({ products, notify, setCartOpen }) {
       console.warn("Could not save local cart:", error);
     }
   };
+
+  useEffect(() => {
+    if (cart.length) ensureProducts(cart).catch((error) => console.warn("Could not load bag products:", error));
+  }, [cart, products, ensureProducts]);
 
   // A PayU return page announces a paid order; empty the bag.
   useEffect(() => {

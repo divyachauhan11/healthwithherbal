@@ -8,6 +8,10 @@ import { StockHealthSegment } from "./StockHealthSegment";
 export function StockHealthBreakdown({ inventory }) {
   const { safeStockItems, criticalStockItems, outOfStockItems, totalSkus } = inventory;
 
+  const safeCount = inventory.safeCount ?? safeStockItems.length;
+  const criticalCount = inventory.criticalCount ?? criticalStockItems.length;
+  const outCount = inventory.outCount ?? outOfStockItems.length;
+
   return (
     <div style={{ marginBottom: "20px" }}>
       <div
@@ -34,9 +38,9 @@ export function StockHealthBreakdown({ inventory }) {
           gap: "2px",
         }}
       >
-        <StockHealthSegment count={safeStockItems.length} total={totalSkus} color="#10b981" title={`Safe stock: ${safeStockItems.length}`} />
-        <StockHealthSegment count={criticalStockItems.length} total={totalSkus} color="#f59e0b" title={`Critical stock: ${criticalStockItems.length}`} />
-        <StockHealthSegment count={outOfStockItems.length} total={totalSkus} color="#ef4444" title={`Out of stock: ${outOfStockItems.length}`} />
+        <StockHealthSegment count={safeCount} total={totalSkus} color="#10b981" title={`Safe stock: ${safeCount}`} />
+        <StockHealthSegment count={criticalCount} total={totalSkus} color="#f59e0b" title={`Critical stock: ${criticalCount}`} />
+        <StockHealthSegment count={outCount} total={totalSkus} color="#ef4444" title={`Out of stock: ${outCount}`} />
       </div>
 
       <div
@@ -48,9 +52,9 @@ export function StockHealthBreakdown({ inventory }) {
           color: "#6b7570",
         }}
       >
-        <StockHealthLegendItem color="#10b981" label="Healthy (5+): " count={safeStockItems.length} />
-        <StockHealthLegendItem color="#f59e0b" label="Low (1-4): " count={criticalStockItems.length} />
-        <StockHealthLegendItem color="#ef4444" label="Out of stock: " count={outOfStockItems.length} />
+        <StockHealthLegendItem color="#10b981" label="Healthy (5+): " count={safeCount} />
+        <StockHealthLegendItem color="#f59e0b" label="Low (1-4): " count={criticalCount} />
+        <StockHealthLegendItem color="#ef4444" label="Out of stock: " count={outCount} />
       </div>
     </div>
   );

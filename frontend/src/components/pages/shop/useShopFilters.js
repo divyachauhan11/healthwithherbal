@@ -1,16 +1,17 @@
 "use client";
 import { useMemo, useState } from "react";
 import {
-  countFilterMatches,
-  filterShopProducts,
+  buildShopQuery,
+  buildShopViewQuery,
   getCategoryViewNames,
+  getInitialShopFilters,
   getBrandOptions,
   getConcernOptions,
   getFormCategoryOptions,
   getShopHeading,
-  sortShopProducts,
   toggleListValue,
 } from "./shop-utils";
+import { useShopFacets } from "./useShopFacets";
 
 /**
  * Options that have at least one product, plus any that are checked.
@@ -24,7 +25,7 @@ const withMatches = (options, counts, selected) =>
 
 /**
  * Owns the shop's search, facet, checkbox filters and sort order, and derives
- * the filter options, their counts and the filtered, sorted products.
+ * the filter options and the query sent to the backend.
  * @param {object} options
  * @param {string} [options.view] Catalogue view ("All Products", "Brands", "Shop by Concern" or a category/brand).
  * @param {string} [options.initialTerm] Initial search text.
@@ -32,18 +33,30 @@ const withMatches = (options, counts, selected) =>
  * @param {Array<object>} options.categories
  * @param {Array<object>} options.brands
  * @returns {object} Filter state, setters/toggles, `content` (heading copy),
- *   sidebar options with at least one match in the view (`activeBrands`,
- *   `activeAyurvedicSubs`, `activeConcernSubs`), all facet pills
- *   (`facetBrands`, `facetConcerns`),
+ *   options (`activeBrands`, `activeAyurvedicSubs`, `activeConcernSubs`),
  *   `filterCounts`, `filtered`, `sorted`, `activeFilterLabel` and `hasActiveFilters`.
  */
-export function useShopFilters({ view, initialTerm, products, categories, brands, navigationCategories = [] }) {
+export function useShopFilters({ view, initialTerm, categories, brands, navigationCategories = [] }) {
   const [sort, setSort] = useState("Featured");
-  const [term, setTerm] = useState(initialTerm || "");
-  const [selectedFacet, setSelectedFacet] = useState("");
+  const [term, setTerm] = useState(() => getInitialShopFilters(view, initialTerm).term);
   const [selectedCategories, setSelectedCategories] = useState([]);
-  const [selectedConcerns, setSelectedConcerns] = useState([]);
-  const [selectedBrands, setSelectedBrands] = useState([]);
+  const [selectedConcerns, setSelectedConcerns] = useState(() =>
+    view === "Shop by Concern" && initialTerm ? [initialTerm] : []);
+  const [selectedBrands, setSelectedBrands] = useState(() =>
+    view === "Brands" && initialTerm ? [initialTerm] : []);
+  // Directory pills and checkboxes share one selection, so they cannot
+  // silently apply conflicting filters for the same field.
+  const selectedFacet = view === "Brands" && selectedBrands.length === 1
+    ? selectedBrands[0]
+    : view === "Shop by Concern" && selectedConcerns.length === 1
+      ? selectedConcerns[0]
+      : "";
+
+  const allBrands = useMemo(() => getBrandOptions(brands), [brands]);
+  // Form / Product Category from backend (type === "form" or untyped)
+  const allCategories = useMemo(() => getFormCategoryOptions(categories), [categories]);
+  // Health Concerns from backend (type === "concern")
+  const activeConcernSubs = useMemo(() => getConcernOptions(categories), [categories]);
 
   const content = useMemo(() => getShopHeading(view), [view]);
   const categoryViewNames = useMemo(
@@ -51,57 +64,30 @@ export function useShopFilters({ view, initialTerm, products, categories, brands
     [view, navigationCategories],
   );
 
-  // Products of the current view (a category, a brand, a picked facet) before
-  // the sidebar filters and search are applied. The sidebar is built from
-  // these, so its counts match what a filter can return here and an option
-  // that would lead to an empty page is not offered.
-  const viewProducts = useMemo(
-    () =>
-      filterShopProducts(products, {
-        view,
-        categoryViewNames,
-        selectedFacet,
-        selectedCategories: [],
-        selectedConcerns: [],
-        selectedBrands: [],
-        term: "",
-      }),
-    [products, view, categoryViewNames, selectedFacet],
-  );
-
-  const allBrands = useMemo(() => getBrandOptions(brands), [brands]);
-  const allCategories = useMemo(() => getFormCategoryOptions(categories), [categories]);
-  // Health concerns (categories of type "concern")
-  const allConcerns = useMemo(() => getConcernOptions(categories), [categories]);
-
-  const filterCounts = useMemo(
-    () => countFilterMatches(viewProducts, allConcerns),
-    [viewProducts, allConcerns],
-  );
-
-  // Options that match at least one product of the view; a checked option
-  // stays listed so it can always be unchecked.
+  // Counts of the current view (a category, a brand, a picked facet), before
+  // the sidebar filters and search. Once they are known, the sidebar offers
+  // only categories and brands that have products in this view, so a filter
+  // cannot lead to an empty page; a checked option stays listed so it can be
+  // unchecked. Concerns are matched by text on the server and are not counted.
+  // The picked brand / concern pill is one of those sidebar selections, so it
+  // is not part of the view either.
+  const viewQuery = buildShopViewQuery({ view, categoryViewNames });
+  const facets = useShopFacets(viewQuery);
   const activeBrands = useMemo(
-    () => withMatches(allBrands, filterCounts.brandMap, selectedBrands),
-    [allBrands, filterCounts, selectedBrands],
+    () => (facets.ready ? withMatches(allBrands, facets.counts.brandMap, selectedBrands) : allBrands),
+    [facets.ready, facets.counts, allBrands, selectedBrands],
   );
   const activeAyurvedicSubs = useMemo(
-    () => withMatches(allCategories, filterCounts.catMap, selectedCategories),
-    [allCategories, filterCounts, selectedCategories],
-  );
-  const activeConcernSubs = useMemo(
-    () => withMatches(allConcerns, filterCounts.concernMap, selectedConcerns),
-    [allConcerns, filterCounts, selectedConcerns],
+    () =>
+      facets.ready
+        ? withMatches(allCategories, facets.counts.catMap, selectedCategories)
+        : allCategories,
+    [facets.ready, facets.counts, allCategories, selectedCategories],
   );
 
-  const filtered = filterShopProducts(products, {
-    view,
-    categoryViewNames,
-    selectedFacet,
-    selectedCategories,
-    selectedConcerns,
-    selectedBrands,
-    term,
+  const query = buildShopQuery({
+    view, term, selectedFacet, sort, categoryViewNames,
+    selectedCategories, selectedBrands, selectedConcerns,
   });
 
   const toggleCategory = (cat) => {
@@ -115,23 +101,21 @@ export function useShopFilters({ view, initialTerm, products, categories, brands
   };
 
   const selectBrandFacet = (brand) => {
-    setSelectedFacet(brand);
-    setTerm(brand);
+    setSelectedBrands([brand]);
+    setTerm("");
   };
   const selectConcernFacet = (concern) => {
-    setSelectedFacet(concern);
+    setSelectedConcerns([concern]);
     setTerm("");
   };
 
   const clearAllFilters = () => {
     setTerm("");
-    setSelectedFacet("");
     setSelectedCategories([]);
     setSelectedConcerns([]);
     setSelectedBrands([]);
   };
 
-  const sorted = sortShopProducts(filtered, sort);
 
   return {
     sort,
@@ -147,11 +131,10 @@ export function useShopFilters({ view, initialTerm, products, categories, brands
     activeConcernSubs,
     // Brand / concern pills above the results list every option of the store.
     facetBrands: allBrands,
-    facetConcerns: allConcerns,
-    filterCounts,
+    facetConcerns: activeConcernSubs,
+    filterCounts: facets.counts,
+    query,
     content,
-    filtered,
-    sorted,
     activeFilterLabel: term ? `Search: ${term}` : selectedFacet || content.title,
     hasActiveFilters: Boolean(
       term ||

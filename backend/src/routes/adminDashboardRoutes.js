@@ -219,7 +219,13 @@ function registerAdminDashboardRoutes({
         reviewCount,
         pendingReviews,
       ] = await Promise.all([
-        Product.countDocuments(),
+        Product.aggregate([{ $group: { _id: null,
+          count: { $sum: 1 }, inventoryVal: { $sum: { $multiply: ["$price", "$stockQty"] } },
+          totalUnits: { $sum: "$stockQty" }, avgUnitPrice: { $avg: "$price" },
+          outCount: { $sum: { $cond: [{ $lte: ["$stockQty", 0] }, 1, 0] } },
+          criticalCount: { $sum: { $cond: [{ $and: [{ $gt: ["$stockQty", 0] }, { $lte: ["$stockQty", 4] }] }, 1, 0] } },
+          safeCount: { $sum: { $cond: [{ $gte: ["$stockQty", 5] }, 1, 0] } },
+        } }]),
         Product.countDocuments({ active: true }),
         Product.countDocuments(lowStockFilter),
         Order.countDocuments(),
@@ -277,7 +283,7 @@ function registerAdminDashboardRoutes({
           { $sort: { _id: 1 } },
         ]),
         Order.find().sort({ createdAt: -1 }).limit(7).lean(),
-        Product.find(lowStockFilter).sort({ stockQty: 1, title: 1 }).lean(),
+        Product.find(lowStockFilter).select("title category image stockQty lowStockThreshold").sort({ stockQty: 1, title: 1, _id: 1 }).limit(7).lean(),
         getSalesByCategory({}),
         getSalesByCategory({ createdAt: { $gte: startOfMonth } }),
         Product.aggregate([
@@ -297,7 +303,8 @@ function registerAdminDashboardRoutes({
       });
       res.json({
         stats: {
-          productCount,
+          productCount: productCount[0]?.count || 0,
+          inventory: { ...(productCount[0] || {}), totalSkus: productCount[0]?.count || 0 },
           activeProducts,
           lowStock,
           orderCount,

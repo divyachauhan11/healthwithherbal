@@ -33,4 +33,15 @@ const productSchema = new mongoose.Schema(
   { timestamps: true, versionKey: false }
 );
 
+// Indexes for bounded catalog pages and server-side search.
+productSchema.index({ title: "text", brand: "text", category: "text", description: "text", sku: "text" },
+  { weights: { title: 10, sku: 10, brand: 5, category: 3, description: 1 }, name: "product_search" });
+productSchema.index({ active: 1, legacyId: 1, _id: 1 });
+productSchema.index({ active: 1, createdAt: -1, _id: -1 });
+productSchema.index({ active: 1, price: 1, _id: 1 });
+productSchema.index({ active: 1, rating: -1, reviews: -1, _id: 1 });
+productSchema.index({ active: 1, reviews: -1, legacyId: 1, _id: 1 });
+productSchema.index({ createdAt: -1, _id: -1 });
+productSchema.index({ active: 1, stockQty: 1, title: 1, _id: 1 });
+
 module.exports = mongoose.model("Product", productSchema);
