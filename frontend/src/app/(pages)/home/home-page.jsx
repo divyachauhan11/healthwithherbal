@@ -46,6 +46,7 @@ export function HomePage({
   const {
     shelf,
     setShelf,
+    shelfTabs,
     shelfProducts,
     bestsellerProducts,
     featuredCategories,
@@ -83,6 +84,7 @@ export function HomePage({
 
       <HerbalShelfSection
         shelf={shelf}
+        tabs={shelfTabs}
         onShelfChange={setShelf}
         products={shelfProducts}
         {...productActions}

@@ -2,6 +2,8 @@
  * Pure helpers that pick and order the products and categories shown on the home page.
  */
 
+import { parseProductBadges } from "@/components/pages/shared/product-utils";
+
 /** Colour tone classes cycled through the featured category cards. */
 export const CATEGORY_TONES = ["ochre", "green", "rose", "blue"];
 
@@ -52,25 +54,59 @@ export const getBestsellers = (products) =>
     })
     .slice(0, 4);
 
+/** Number of products a herbal-shelf tab shows. */
+const SHELF_SIZE = 4;
+
+const timestamp = (value) => {
+  const time = value ? new Date(value).getTime() : NaN;
+  return Number.isNaN(time) ? 0 : time;
+};
+
+/** Selection and ordering rule of each herbal-shelf tab. */
+const SHELF_RULES = {
+  // Newest first; products added together keep the higher (later) id first.
+  Latest: (products) =>
+    [...products].sort(
+      (a, b) =>
+        timestamp(b.createdAt) - timestamp(a.createdAt) ||
+        (Number(b.id) || 0) - (Number(a.id) || 0),
+    ),
+  // Only products customers have rated, best first.
+  "Top rated": (products) =>
+    products
+      .filter((product) => Number(product.rating) > 0)
+      .sort(
+        (a, b) =>
+          (Number(b.rating) || 0) - (Number(a.rating) || 0) ||
+          (Number(b.reviews) || 0) - (Number(a.reviews) || 0),
+      ),
+  // Products the admin badged "Featured".
+  Featured: (products) =>
+    products.filter((product) =>
+      parseProductBadges(product.badge).some((badge) => badge.toLowerCase() === "featured"),
+    ),
+};
+
 /**
- * Four products for a herbal-shelf tab: the top rated for "Top rated",
- * otherwise the first four.
+ * Up to four products for a herbal-shelf tab: the newest for "Latest", the
+ * best rated (rated products only) for "Top rated" and the products badged
+ * "Featured" for "Featured".
  * @param {Array<object>} products
  * @param {string} shelf One of {@link SHELF_TABS}.
  * @returns {Array<object>}
  */
 export const getShelfProducts = (products, shelf) =>
-  shelf === "Top rated"
-    ? [...products]
-        .sort(
-          (a, b) =>
-            (Number(b.rating) || 0) - (Number(a.rating) || 0) ||
-            (Number(b.reviews) || 0) - (Number(a.reviews) || 0),
-        )
-        .slice(0, 4)
-    : shelf === "Featured"
-      ? products.slice(0, 4)
-      : products.slice(0, 4);
+  (SHELF_RULES[shelf] || SHELF_RULES.Latest)(products).slice(0, SHELF_SIZE);
+
+/**
+ * Herbal-shelf tabs that have at least one product to show, in
+ * {@link SHELF_TABS} order. A tab with nothing in it (no rated products yet,
+ * nothing badged "Featured") is left out rather than shown empty.
+ * @param {Array<object>} products
+ * @returns {string[]}
+ */
+export const getAvailableShelfTabs = (products) =>
+  SHELF_TABS.filter((tab) => getShelfProducts(products, tab).length > 0);
 
 /**
  * Products badged "new", or the first six when none are.
