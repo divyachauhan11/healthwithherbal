@@ -1,4 +1,5 @@
 "use client";
+import { DEFAULT_COUNTRY } from "@/lib/store-market";
 import { useEffect, useMemo, useState } from "react";
 import {
   deleteUserAddress,
@@ -57,7 +58,7 @@ export function useCheckoutAddresses({ currentUser }) {
     city: "",
     state: "",
     postalCode: "",
-    country: "India",
+    country: DEFAULT_COUNTRY,
   });
 
   const applyAddressToForm = (addr) => {

@@ -1,4 +1,5 @@
 "use client";
+import { formatMoney } from "@/lib/money";
 import { useEffect, useMemo, useState } from "react";
 import { listCoupons, validateCoupon } from "@/lib/api";
 import { couponDiscountFor, couponSavingsLabel, toCouponOffers } from "./cart-utils";
@@ -64,7 +65,7 @@ export function useCartCoupons({ initialCoupons, subtotal, initialCoupon = null,
       if (dbCoupon.minOrderAmount && subtotal < dbCoupon.minOrderAmount) {
         setDiscountMsg({
           type: "error",
-          text: `This coupon requires a minimum cart total of Rs. ${dbCoupon.minOrderAmount}`,
+          text: `This coupon requires a minimum cart total of ${formatMoney(dbCoupon.minOrderAmount)}`,
         });
         return;
       }

@@ -1,6 +1,8 @@
 /**
  * Pure helpers shared by the cart drawer (and the checkout totals).
  */
+import { formatMoney } from "@/lib/money";
+import { DESTINATION_COUNTRIES, isDomesticCountry, shippingFeeFor } from "@/lib/store-market";
 
 /** Indian states offered by the drawer's shipping estimator. */
 export const ALL_INDIAN_STATES = [
@@ -29,32 +31,17 @@ export const ALL_INDIAN_STATES = [
 ];
 
 /** Destination countries offered by the drawer's shipping estimator. */
-export const COUNTRIES = [
-  "India",
-  "United States",
-  "United Kingdom",
-  "Canada",
-  "Australia",
-  "United Arab Emirates",
-  "Singapore",
-  "Germany",
-];
+export const COUNTRIES = DESTINATION_COUNTRIES;
 
 /** Delay (ms) before the drawer pushes cart changes to the backend. */
 export const CART_SYNC_DELAY_MS = 600;
 
 /**
- * Format an amount in the drawer's rupee style, e.g. `Rs. 1,139.00`.
+ * Format an amount in the store's currency, e.g. `₹1,139.00` or `$13.40`.
  * @param {number|string} val
  * @returns {string}
  */
-export const formatPrice = (val) => {
-  const num = Number(val || 0);
-  return `Rs. ${num.toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-};
+export const formatPrice = (val) => formatMoney(val);
 
 /**
  * MRP shown by the drawer: the product's `original` price, or the selling
@@ -158,14 +145,16 @@ export function couponDiscountFor(coupon, subtotal) {
 
 /**
  * Shipping charge for the chosen option; free with a free-shipping coupon.
- * @param {{price?: number|string}} shippingOption
+ * The fee comes from the store's fee for the option's method (the figure the
+ * API charges), not from a price remembered when the option was picked.
+ * @param {{method?: string}} shippingOption
  * @param {object|null} coupon
  * @returns {number}
  */
 export const shippingCostFor = (shippingOption, coupon) =>
   coupon?.discountType === "free_shipping"
     ? 0
-    : Math.max(0, Number(shippingOption.price) || 0);
+    : Math.max(0, shippingFeeFor(shippingOption?.method || "standard"));
 
 /**
  * Default shipping option for a destination country (a new object per call).
@@ -173,9 +162,9 @@ export const shippingCostFor = (shippingOption, coupon) =>
  * @returns {{method: string, name: string, price: number, estimatedDays: string}}
  */
 export const defaultShippingOptionFor = (country) =>
-  country === "India"
-    ? { method: "standard", name: "Standard Shipping", price: 0, estimatedDays: "3-5 business days" }
-    : { method: "international_express", name: "International Express", price: 450, estimatedDays: "7-10 business days" };
+  isDomesticCountry(country)
+    ? { method: "standard", name: "Standard Shipping", price: shippingFeeFor("standard"), estimatedDays: "3-5 business days" }
+    : { method: "international_express", name: "International Express", price: shippingFeeFor("international_express"), estimatedDays: "7-10 business days" };
 
 /**
  * Shipping method key for an estimated rate.
@@ -184,7 +173,7 @@ export const defaultShippingOptionFor = (country) =>
  * @returns {"international_express"|"express"|"standard"}
  */
 export const shippingMethodForRate = (rate, country) =>
-  country !== "India"
+  !isDomesticCountry(country)
     ? "international_express"
     : rate.name.toLowerCase().includes("express") ? "express" : "standard";
 
@@ -246,7 +235,7 @@ export const toCouponOffers = (coupons) =>
   }));
 
 /**
- * Coupon value as an "... OFF" label, e.g. `10% OFF` or `Rs. 150 OFF`.
+ * Coupon value as an "... OFF" label, e.g. `10% OFF` or `₹150.00 OFF`.
  * @param {{discountType: string, discountValue: number}} coupon
  * @param {string} freeShippingLabel Label used for free-shipping coupons.
  * @returns {string}
@@ -256,10 +245,10 @@ export const couponOffLabel = (coupon, freeShippingLabel) =>
     ? `${coupon.discountValue}% OFF`
     : coupon.discountType === "free_shipping"
       ? freeShippingLabel
-      : `Rs. ${coupon.discountValue} OFF`;
+      : `${formatMoney(coupon.discountValue)} OFF`;
 
 /**
- * What a coupon saves, for the "applied" message, e.g. `10%` or `Rs. 150`.
+ * What a coupon saves, for the "applied" message, e.g. `10%` or `₹150.00`.
  * @param {{discountType: string, discountValue: number}} coupon
  * @returns {string}
  */
@@ -268,7 +257,7 @@ export const couponSavingsLabel = (coupon) =>
     ? `${coupon.discountValue}%`
     : coupon.discountType === "free_shipping"
       ? "Free Shipping"
-      : `Rs. ${coupon.discountValue}`;
+      : formatMoney(coupon.discountValue);
 
 /**
  * One-line postal address (line1, line2, city, state, PIN, country).

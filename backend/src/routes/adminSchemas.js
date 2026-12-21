@@ -12,6 +12,11 @@ const loginSchema = z.object({
   email: z.string().email().max(254),
   password: z.string().min(1).max(200),
 });
+// "" or null clears the USD price; leaving the field out keeps the stored one.
+const optionalUsdAmount = z.preprocess(
+  (value) => (value === undefined ? undefined : value === "" || value === null ? null : Number(value)),
+  z.number().min(0).max(1000000).nullable().optional(),
+);
 const productSchema = z.object({
   title: z.string().trim().min(2).max(180),
   sku: z.string().trim().min(2).max(80),
@@ -20,6 +25,9 @@ const productSchema = z.object({
   description: z.string().trim().min(1).max(50000),
   original: z.coerce.number().min(0),
   price: z.coerce.number().min(0),
+  // Prices of the international (USD) store; empty means "convert the rupee price".
+  priceUsd: optionalUsdAmount,
+  originalUsd: optionalUsdAmount,
   stockQty: z.coerce.number().int().min(0),
   image: z.string().optional().default(""),
   images: z.array(z.string()).max(9, "A product can have at most 9 images.").optional().default([]),

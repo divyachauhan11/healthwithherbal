@@ -1,11 +1,12 @@
+import { formatMoney } from "@/lib/money";
 import { dateLabelLong } from "@/components/admin/global/admin-utils";
 
 /**
  * Rupee amount with two decimals (non-numeric values count as 0).
  * @param {*} value
- * @returns {string} e.g. "₹729.00"
+ * @returns {string} e.g. "₹729.00" (or "$8.50" in the international store)
  */
-export const money = (value) => `₹${(Number(value) || 0).toFixed(2)}`;
+export const money = (value) => formatMoney(value);
 
 /** Long date label used on the invoice. */
 export const invoiceDate = dateLabelLong;

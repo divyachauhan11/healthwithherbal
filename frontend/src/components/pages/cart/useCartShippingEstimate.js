@@ -1,4 +1,8 @@
 "use client";
+import { DEFAULT_COUNTRY, isDomesticCountry } from "@/lib/store-market";
+
+/** Indian state preselected in the estimator. */
+const DEFAULT_PROVINCE = "Jharkhand";
 import { useEffect, useState } from "react";
 import { estimateShipping, fetchUserAddresses } from "@/lib/api";
 import { defaultShippingOptionFor } from "./cart-utils";
@@ -23,8 +27,8 @@ import { defaultShippingOptionFor } from "./cart-utils";
  * }}
  */
 export function useCartShippingEstimate({ activeModal, currentUser, subtotal, onSelectShipping }) {
-  const [shippingCountry, setShippingCountry] = useState("India");
-  const [shippingProvince, setShippingProvince] = useState("Jharkhand");
+  const [shippingCountry, setShippingCountry] = useState(DEFAULT_COUNTRY);
+  const [shippingProvince, setShippingProvince] = useState(DEFAULT_PROVINCE);
   const [shippingZip, setShippingZip] = useState("");
   const [shippingFeedback, setShippingFeedback] = useState(null);
   const [availableShippingRates, setAvailableShippingRates] = useState([]);
@@ -51,8 +55,8 @@ export function useCartShippingEstimate({ activeModal, currentUser, subtotal, on
         const preferred = saved.find((address) => address.isDefault) || saved[0];
         if (preferred) {
           setSelectedShippingAddressId(preferred._id);
-          setShippingCountry(preferred.country || "India");
-          setShippingProvince(preferred.state || "Jharkhand");
+          setShippingCountry(preferred.country || DEFAULT_COUNTRY);
+          setShippingProvince(preferred.state || DEFAULT_PROVINCE);
           setShippingZip(preferred.postalCode || "");
         } else {
           setSelectedShippingAddressId("");
@@ -80,11 +84,11 @@ export function useCartShippingEstimate({ activeModal, currentUser, subtotal, on
     const address = savedShippingAddresses.find((item) => item._id === addressId);
     setSelectedShippingAddressId(addressId);
     if (!address) return;
-    setShippingCountry(address.country || "India");
-    setShippingProvince(address.state || "Jharkhand");
+    setShippingCountry(address.country || DEFAULT_COUNTRY);
+    setShippingProvince(address.state || DEFAULT_PROVINCE);
     setShippingZip(address.postalCode || "");
     resetEstimate();
-    onSelectShipping(defaultShippingOptionFor(String(address.country || "India")));
+    onSelectShipping(defaultShippingOptionFor(String(address.country || DEFAULT_COUNTRY)));
   };
 
   const changeCountry = (country) => {
@@ -103,12 +107,16 @@ export function useCartShippingEstimate({ activeModal, currentUser, subtotal, on
     resetEstimate();
   };
 
+  const domestic = isDomesticCountry(shippingCountry);
+  const postalLabel = domestic ? "postal PIN code" : "postal code";
+  const place = domestic ? `${shippingProvince}, ${shippingCountry}` : shippingCountry;
+
   const calculate = async () => {
     const cleanZip = (shippingZip || "").trim();
     if (!cleanZip) {
       setShippingFeedback({
         type: "error",
-        text: `Please enter a postal PIN code for ${shippingProvince}, ${shippingCountry}`,
+        text: `Please enter a ${postalLabel} for ${place}`,
       });
       return;
     }
@@ -119,7 +127,7 @@ export function useCartShippingEstimate({ activeModal, currentUser, subtotal, on
     try {
       const result = await estimateShipping({
         country: shippingCountry,
-        province: shippingProvince,
+        province: domestic ? shippingProvince : "",
         postalCode: cleanZip,
         orderTotal: subtotal,
       });
@@ -135,7 +143,7 @@ export function useCartShippingEstimate({ activeModal, currentUser, subtotal, on
         type: "error",
         text:
           err.message ||
-          `Enter a valid PIN code for ${shippingProvince}, ${shippingCountry}`,
+          `Enter a valid ${postalLabel} for ${place}`,
       });
     } finally {
       setCalculatingShipping(false);

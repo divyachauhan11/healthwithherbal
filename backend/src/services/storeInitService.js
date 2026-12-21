@@ -10,7 +10,7 @@ const config = require("../config");
 const { isCouponExpired } = require("../utils/couponExpiry");
 const { attachBlogMetrics } = require("../utils/blogMetrics");
 const { createCachedLoader } = require("../utils/cachedLoader");
-const { serializeProduct } = require("../utils/productQuery");
+const storeMarket = require("./storeMarket");
 const { BLOG_POST_STATUSES } = require("../constants/statuses");
 
 /** Active leaf categories (those that are not a parent of another category). */
@@ -88,7 +88,7 @@ async function buildStoreInit() {
     : parentCategories.slice(0, 4).map((category) => String(category._id));
 
   const [latest, topRated, featured] = productGroups.map((items) =>
-    items.map(serializeProduct),
+    items.map(storeMarket.toStorefrontProduct),
   );
   const products = [
     ...new Map([...latest, ...topRated, ...featured].map((p) => [String(p._id), p])).values(),
@@ -102,14 +102,21 @@ async function buildStoreInit() {
     navigationCategories,
     featuredCategoryIds: effectiveFeaturedCategoryIds,
     brands,
-    coupons,
+    coupons: coupons.map(storeMarket.toStoreCoupon),
     announcements: Array.isArray(announcementSetting?.value) ? announcementSetting.value : [],
     returnExchangeEnabled: returnExchangeSetting?.value !== false,
+    // Which store this is, so the storefront can check it was built for it.
+    store: {
+      currency: storeMarket.CURRENCY,
+      international: storeMarket.IS_INTERNATIONAL,
+      destinationCountries: storeMarket.DESTINATION_COUNTRIES,
+    },
     shippingConfig: {
       freeShippingThreshold: 0,
-      defaultStandardRate: 0,
-      defaultExpressRate: 99,
-      currency: "INR",
+      defaultStandardRate: storeMarket.shippingFee("standard"),
+      defaultExpressRate: storeMarket.shippingFee("express"),
+      internationalRate: storeMarket.shippingFee("international_express"),
+      currency: storeMarket.CURRENCY,
     },
     blogs: blogsWithMetrics.map((b) => ({
       ...b,

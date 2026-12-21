@@ -1,3 +1,4 @@
+import { DEFAULT_COUNTRY } from "@/lib/store-market";
 import { FileText } from "lucide-react";
 import { OrderInfoCard } from "./OrderInfoCard";
 
@@ -20,7 +21,7 @@ export function OrderBillingAddressCard({ address }) {
         {address.city},{" "}
         {address.postalCode}
         <br />
-        {address.country || "India"}
+        {address.country || DEFAULT_COUNTRY}
       </p>
     </OrderInfoCard>
   );

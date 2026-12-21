@@ -1,3 +1,4 @@
+import { CURRENCY_SYMBOL, IS_INTERNATIONAL_STORE } from "@/lib/money";
 const CATEGORY_PALETTE = [
   "#17483d",
   "#b65c3d",
@@ -7,7 +8,6 @@ const CATEGORY_PALETTE = [
   "#2b6b66",
 ];
 
-const CURRENCY_SYMBOL = "₹";
 
 /**
  * Categories with sales, with colours and
@@ -89,17 +89,21 @@ export function formatExactPct(pct) {
 }
 
 /**
- * Short rupee amount: ₹1.2Cr, ₹3.4L, ₹12k or the full value below 1,000.
+ * Short amount in the store's currency: ₹1.2Cr, ₹3.4L, ₹12k in India,
+ * $1.2M, $12k elsewhere, or the full value below 1,000.
  * @param {number} amount
  * @returns {string}
  */
 export const formatCompactAmount = (amount) => {
   const val = Number(amount || 0);
-  if (val >= 10000000)
-    return `${CURRENCY_SYMBOL}${(val / 10000000).toFixed(1)}Cr`;
-  if (val >= 100000) return `${CURRENCY_SYMBOL}${(val / 100000).toFixed(1)}L`;
+  if (IS_INTERNATIONAL_STORE) {
+    if (val >= 1000000) return `${CURRENCY_SYMBOL}${(val / 1000000).toFixed(1)}M`;
+  } else {
+    if (val >= 10000000) return `${CURRENCY_SYMBOL}${(val / 10000000).toFixed(1)}Cr`;
+    if (val >= 100000) return `${CURRENCY_SYMBOL}${(val / 100000).toFixed(1)}L`;
+  }
   if (val >= 1000) return `${CURRENCY_SYMBOL}${Math.round(val / 1000)}k`;
-  return `${CURRENCY_SYMBOL}${val.toLocaleString("en-IN")}`;
+  return `${CURRENCY_SYMBOL}${val.toLocaleString(IS_INTERNATIONAL_STORE ? "en-US" : "en-IN")}`;
 };
 
 /**

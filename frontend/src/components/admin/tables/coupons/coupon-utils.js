@@ -1,3 +1,4 @@
+import { CATALOGUE_CURRENCY } from "@/lib/money";
 import { currency } from "../../global/admin-utils";
 import { toCalendarDateKey } from "../shared/date-utils";
 
@@ -44,7 +45,7 @@ export const getCouponStatus = (coupon) => {
 export const formatCouponValue = (coupon) =>
   coupon.discountType === "percent"
     ? `${coupon.discountValue}%`
-    : currency(coupon.discountValue);
+    : currency(coupon.discountValue, CATALOGUE_CURRENCY);
 
 /**
  * Usage count, with the limit when there is one ("3 / 100").

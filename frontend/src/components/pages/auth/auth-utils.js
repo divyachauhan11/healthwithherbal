@@ -1,3 +1,5 @@
+import { PHONE_RULES, isCompletePhone, normalizePhoneDigits } from "@/lib/store-market";
+
 /** Six empty OTP digits. */
 export const emptyOtp = () => ["", "", "", "", "", ""];
 
@@ -8,18 +10,13 @@ export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const digitsOnly = (value) => value.replace(/\D/g, "");
 
 /**
- * Ten-digit mobile number from the signup field's input. More than ten digits
- * means a country code ("91") or trunk prefix ("0") was entered or pasted,
- * so that prefix is dropped instead of cutting off the end of the number.
+ * Phone digits from the signup field's input, as this store keeps them (see
+ * `normalizePhoneDigits`): ten digits in India, the full number with its
+ * country code in the international store.
  * @param {string} value Raw input value.
- * @returns {string} Up to ten digits.
+ * @returns {string}
  */
-export const normalizeMobileNumber = (value) => {
-  let digits = digitsOnly(value);
-  if (digits.length > 10 && digits.startsWith("91")) digits = digits.slice(2);
-  else if (digits.length > 10 && digits.startsWith("0")) digits = digits.slice(1);
-  return digits.slice(0, 10);
-};
+export const normalizeMobileNumber = (value) => normalizePhoneDigits(value);
 
 /**
  * Validate the login identifier (email, or a mobile number with at least 10 digits).
@@ -32,9 +29,8 @@ export function validateLoginIdentifier(cleanInput) {
   }
   const isEmail = cleanInput.includes("@");
   if (!isEmail) {
-    const cleanPhone = digitsOnly(cleanInput);
-    if (cleanPhone.length < 10) {
-      return "Please enter a valid 10-digit mobile number or email address.";
+    if (!isCompletePhone(normalizePhoneDigits(cleanInput))) {
+      return PHONE_RULES.invalidMessage.replace(/\.$/, " or email address.");
     }
   }
   return "";
@@ -52,8 +48,8 @@ export function validateSignupDetails({ fullName, cleanEmail, cleanPhone }) {
   if (!cleanEmail || !EMAIL_PATTERN.test(cleanEmail)) {
     return "Please enter a valid email address.";
   }
-  if (cleanPhone.length < 10) {
-    return "Please enter a valid 10-digit mobile number.";
+  if (!isCompletePhone(cleanPhone)) {
+    return PHONE_RULES.invalidMessage;
   }
   return "";
 }

@@ -1,3 +1,4 @@
+import { CATALOGUE_CURRENCY } from "@/lib/money";
 import { currency } from "../../global/admin-utils";
 import { ProductBadgeCell } from "./ProductBadgeCell";
 import { ProductRowActions } from "./ProductRowActions";
@@ -46,7 +47,7 @@ export function getProductColumns({ onEdit, onDelete, onToggleStatus }) {
       key: "price",
       label: "Price",
       sortable: true,
-      render: (product) => <b>{currency(product.price)}</b>,
+      render: (product) => <b>{currency(product.price, CATALOGUE_CURRENCY)}</b>,
     },
     {
       key: "badge",

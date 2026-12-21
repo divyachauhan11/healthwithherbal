@@ -1,4 +1,5 @@
 "use client";
+import { formatMoney } from "@/lib/money";
 import { Check, Heart, ShoppingBag } from "lucide-react";
 import { AppButton } from "@/components/pages/shared/primitives";
 import { isProductOutOfStock } from "@/components/pages/shared/product-utils";
@@ -44,7 +45,7 @@ export function ProductPurchaseRow({
           ? "Already in your bag"
           : maxAddQuantity <= 0
             ? "OUT OF STOCK"
-            : `Add to bag · ₹${(product.price * quantity).toFixed(2)}`}
+            : `Add to bag · ${formatMoney(product.price * quantity)}`}
       </AppButton>
       <AppButton
         variant="outline"

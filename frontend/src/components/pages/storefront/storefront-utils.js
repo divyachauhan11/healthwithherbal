@@ -44,6 +44,8 @@ export const normalizeStoreData = (data = {}) => ({
   announcements: Array.isArray(data.announcements) ? data.announcements : [],
   blogs: Array.isArray(data.blogs) ? data.blogs : [],
   reviews: Array.isArray(data.reviews) ? data.reviews : [],
+  // Kept with the cached copy so shipping fees are right before the API answers.
+  shippingConfig: data.shippingConfig || null,
 });
 
 /**

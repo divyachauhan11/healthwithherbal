@@ -1,3 +1,4 @@
+import { CATALOGUE_CURRENCY } from "@/lib/money";
 import { currency } from "../global/admin-utils";
 import { ValuationKpiTile } from "./ValuationKpiTile";
 
@@ -15,9 +16,9 @@ export function ValuationKpiGrid({ inventory }) {
         marginBottom: "20px",
       }}
     >
-      <ValuationKpiTile label="Total Value" value={currency(inventory.inventoryVal)} color="#17483d" />
+      <ValuationKpiTile label="Total Value" value={currency(inventory.inventoryVal, CATALOGUE_CURRENCY)} color="#17483d" />
       <ValuationKpiTile label="Physical Units" value={inventory.totalUnits.toLocaleString()} color="#28342f" />
-      <ValuationKpiTile label="Avg Unit Price" value={currency(inventory.avgUnitPrice)} color="#b47818" />
+      <ValuationKpiTile label="Avg Unit Price" value={currency(inventory.avgUnitPrice, CATALOGUE_CURRENCY)} color="#b47818" />
     </div>
   );
 }

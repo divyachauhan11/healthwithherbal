@@ -1,3 +1,4 @@
+import { CATALOGUE_CURRENCY } from "@/lib/money";
 import { AlertTriangle, Check, Package, TrendingUp } from "lucide-react";
 import { currency } from "../global/admin-utils";
 import { livePercentage } from "./stats-utils";
@@ -53,7 +54,7 @@ export function getProductStatCards({ stats, targetRows, inventory, onNavigate, 
     {
       id: "prod_value",
       label: "Inventory value",
-      value: currency(inventory.inventoryVal),
+      value: currency(inventory.inventoryVal, CATALOGUE_CURRENCY),
       badge: `${inventory.totalUnits.toLocaleString()} units`,
       sub: "Warehouse retail worth",
       tone: "gold",

@@ -1,4 +1,4 @@
-import { toFixedAmount } from "./order-utils";
+import { formatMoney } from "@/lib/money";
 
 /**
  * Subtotal, shipping, coupon discount and grand total of an order.
@@ -11,8 +11,7 @@ export function OrderTotalsBreakdown({ order }) {
       <div className="totals-line">
         <span>Subtotal</span>
         <strong>
-          ₹
-          {toFixedAmount(order.subtotal)}
+          {formatMoney(order.subtotal)}
         </strong>
       </div>
       <div className="totals-line">
@@ -20,7 +19,7 @@ export function OrderTotalsBreakdown({ order }) {
         <strong>
           {order.shipping === 0
             ? "FREE"
-            : `₹${order.shipping}`}
+            : formatMoney(order.shipping)}
         </strong>
       </div>
       {order.discount > 0 && (
@@ -31,14 +30,13 @@ export function OrderTotalsBreakdown({ order }) {
               ? `(${order.couponCode})`
               : ""}
           </span>
-          <strong>-₹{order.discount}</strong>
+          <strong>-{formatMoney(order.discount)}</strong>
         </div>
       )}
       <div className="totals-line grand-total">
         <span>Total Amount</span>
         <span className="grand-total-amount">
-          ₹
-          {toFixedAmount(order.total)}
+          {formatMoney(order.total)}
         </span>
       </div>
     </div>
