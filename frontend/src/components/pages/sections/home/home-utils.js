@@ -99,16 +99,6 @@ export const getShelfProducts = (products, shelf) =>
   (SHELF_RULES[shelf] || SHELF_RULES.Latest)(products).slice(0, SHELF_SIZE);
 
 /**
- * Herbal-shelf tabs that have at least one product to show, in
- * {@link SHELF_TABS} order. A tab with nothing in it (no rated products yet,
- * nothing badged "Featured") is left out rather than shown empty.
- * @param {Array<object>} products
- * @returns {string[]}
- */
-export const getAvailableShelfTabs = (products) =>
-  SHELF_TABS.filter((tab) => getShelfProducts(products, tab).length > 0);
-
-/**
  * Products badged "new", or the first six when none are.
  * @param {Array<object>} products
  * @returns {Array<object>}

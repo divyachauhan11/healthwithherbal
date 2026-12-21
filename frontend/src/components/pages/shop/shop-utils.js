@@ -5,6 +5,55 @@
 /** Sort options of the results toolbar. */
 export const SHOP_SORT_OPTIONS = ["Featured", "Price: Low to high", "Price: High to low", "Top rated", "Newest"];
 
+/** Menu selections represent a facet; only general searches initialize q. */
+export function getInitialShopFilters(view, initialTerm = "") {
+  const facetView = view === "Brands" || view === "Shop by Concern";
+  return {
+    term: facetView ? "" : initialTerm,
+    selectedFacet: facetView ? initialTerm : "",
+  };
+}
+
+/** API `sort` value of each toolbar option. */
+const SORT_PARAMS = {
+  "Featured": "featured",
+  "Price: Low to high": "price_asc",
+  "Price: High to low": "price_desc",
+  "Top rated": "rating",
+  "Newest": "newest",
+};
+
+/**
+ * Query identifying the catalogue view alone (no sidebar filters, search or
+ * sort); used to ask the API for that view's facet counts.
+ * @param {{view?: string, selectedFacet?: string, categoryViewNames?: string[]|null}} view
+ * @returns {string}
+ */
+export function buildShopViewQuery({ view, selectedFacet = "", categoryViewNames = [] }) {
+  const params = new URLSearchParams();
+  params.set("view", view || "All Products");
+  if (selectedFacet) params.set("facet", selectedFacet);
+  (categoryViewNames || []).forEach((value) => params.append("viewCategory", value));
+  return params.toString();
+}
+
+/** Build the backend request from the exact selected filters. */
+export function buildShopQuery({
+  view, term = "", selectedFacet = "", sort = "Featured", categoryViewNames = [],
+  selectedCategories = [], selectedBrands = [], selectedConcerns = [],
+}) {
+  const params = new URLSearchParams();
+  params.set("view", view || "All Products");
+  params.set("q", term.trim());
+  params.set("facet", selectedFacet);
+  params.set("sort", SORT_PARAMS[sort] || "featured");
+  (categoryViewNames || []).forEach((value) => params.append("viewCategory", value));
+  selectedCategories.forEach((value) => params.append("category", value));
+  selectedBrands.forEach((value) => params.append("brand", value));
+  selectedConcerns.forEach((value) => params.append("concern", value));
+  return params.toString();
+}
+
 const uniqueSorted = (names) => Array.from(new Set(names)).sort((a, b) => a.localeCompare(b));
 
 /**

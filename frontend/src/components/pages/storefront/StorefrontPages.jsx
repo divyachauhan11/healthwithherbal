@@ -74,6 +74,7 @@ export function StorefrontPages({
           onWish={onWish}
           openProduct={openProduct}
           products={products}
+          homeProducts={storeData.homeProducts}
           categories={categories}
           navigationCategories={navigationCategories}
           featuredCategoryIds={storeData.featuredCategoryIds}
@@ -86,6 +87,7 @@ export function StorefrontPages({
       {page === "shop" && (
         <ShopPage
           key={`${catalogView}-${catalogSearch}`}
+          registerProducts={storeData.registerProducts}
           view={catalogView}
           initialTerm={catalogSearch}
           cart={cart}
@@ -102,6 +104,9 @@ export function StorefrontPages({
       )}
       {page === "product" && (
         <ProductPage
+          registerProducts={storeData.registerProducts}
+          loading={navigation.productLoading}
+          error={navigation.productError}
           product={selectedProduct}
           products={products}
           reviews={reviews}

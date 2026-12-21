@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:catalog": "node --experimental-default-type=module --test test/product-cache.test.mjs",
+    "test:filters": "node --experimental-default-type=module --test test/shop-filters.test.mjs"
   },
   "dependencies": {
     "html2canvas": "^1.4.1",

@@ -23,7 +23,9 @@ export function usePageStats({
   const [valuationModal, setValuationModal] = useState(false);
 
   const targetRows = resolveStatsRows({ page, rows, allRows, catalog });
-  const inventory = summarizeInventory(targetRows);
+  const inventory = page === "Products" && stats.inventory
+    ? { ...summarizeInventory([]), ...stats.inventory }
+    : summarizeInventory(targetRows);
   const cards = getPageStatCards(page, {
     stats,
     rows,

@@ -38,6 +38,7 @@ export function HomePage({
   onWish,
   openProduct,
   products = [],
+  homeProducts = {},
   categories = [],
   navigationCategories = [],
   featuredCategoryIds = [],
@@ -51,7 +52,7 @@ export function HomePage({
     bestsellerProducts,
     featuredCategories,
     displayedConcerns,
-  } = useHomeProducts({ products, categories, navigationCategories, featuredCategoryIds });
+  } = useHomeProducts({ products, categories, navigationCategories, featuredCategoryIds, homeProducts });
   const productActions = { wished, cart, onWish, onAdd, openProduct, openCatalog };
 
   return (
@@ -72,7 +73,7 @@ export function HomePage({
         cart={cart}
         openProduct={openProduct}
         openCatalog={openCatalog}
-        products={products}
+        products={homeProducts.latest || products}
       />
 
       {/* SUPPORT FOR THE WAY YOU FEEL */}

@@ -76,6 +76,8 @@ export function useAdminPortal() {
   /** Props shared by the list-style admin page modules. */
   const pageProps = {
     rows: pageData.filtered,
+    serverPagination: pageData.pagination,
+    loading: pageData.loading,
     catalog: pageData.catalog,
     query,
     setQuery,

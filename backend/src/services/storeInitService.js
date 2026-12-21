@@ -10,6 +10,7 @@ const config = require("../config");
 const { isCouponExpired } = require("../utils/couponExpiry");
 const { attachBlogMetrics } = require("../utils/blogMetrics");
 const { createCachedLoader } = require("../utils/cachedLoader");
+const { serializeProduct } = require("../utils/productQuery");
 const { BLOG_POST_STATUSES } = require("../constants/statuses");
 
 /** Active leaf categories (those that are not a parent of another category). */
@@ -35,15 +36,21 @@ async function getStoreNavigationCategories() {
 }
 
 /**
- * Build the `/api/store/init` payload: everything the storefront needs to
- * render (catalogue, categories, brands, coupons, blog posts, reviews and
- * store settings).
+ * Build the `/api/store/init` payload: what the storefront shell and home
+ * page need (homepage product sections, categories, brands, coupons, recent
+ * blog posts, reviews and store settings).
  * @returns {Promise<object>}
  */
 async function buildStoreInit() {
-  const [productsRaw, categories, navigationCategories, brands, coupons, blogs, reviews, announcementSetting, featuredCategorySetting, returnExchangeSetting] =
+  const [productGroups, categories, navigationCategories, brands, coupons, blogs, reviews, announcementSetting, featuredCategorySetting, returnExchangeSetting] =
     await Promise.all([
-      Product.find({ active: true }).sort({ legacyId: 1 }).lean(),
+      // Bounded homepage sections; the shop loads the catalogue page by page
+      // from /api/products.
+      Promise.all([
+        Product.find({ active: true }).select("-description").sort({ createdAt: -1, _id: -1 }).limit(6).lean(),
+        Product.find({ active: true }).select("-description").sort({ rating: -1, reviews: -1, _id: 1 }).limit(4).lean(),
+        Product.find({ active: true, badge: /(^|,)\s*featured\s*(,|$)/i }).select("-description").sort({ createdAt: -1, _id: -1 }).limit(4).lean(),
+      ]),
       getStoreCategories(),
       getStoreNavigationCategories(),
       Brand.find({ isActive: { $ne: false } }).sort({ name: 1 }).lean(),
@@ -54,6 +61,7 @@ async function buildStoreInit() {
       BlogPost.find({ status: BLOG_POST_STATUSES[1] })
         .populate("authorId", "name")
         .sort({ publishedAt: -1 })
+        .limit(6)
         .lean(),
       ProductReview.find({ isApproved: true })
         .select("productId userId userName rating title comment createdAt")
@@ -79,16 +87,17 @@ async function buildStoreInit() {
     ? featuredCategoryIds.slice(0, 4)
     : parentCategories.slice(0, 4).map((category) => String(category._id));
 
-  const products = productsRaw.map(({ legacyId, ...p }) => ({
-    ...p,
-    rating: Number(p.rating) || 0,
-    reviews: Number(p.reviews) || 0,
-    id: legacyId || p._id,
-  }));
+  const [latest, topRated, featured] = productGroups.map((items) =>
+    items.map(serializeProduct),
+  );
+  const products = [
+    ...new Map([...latest, ...topRated, ...featured].map((p) => [String(p._id), p])).values(),
+  ];
 
 
   return {
     products,
+    homeProducts: { latest, topRated, featured },
     categories,
     navigationCategories,
     featuredCategoryIds: effectiveFeaturedCategoryIds,
@@ -126,8 +135,8 @@ async function buildStoreInit() {
 /**
  * The store init payload, serialised once and reused for every visitor.
  *
- * The payload contains the whole catalogue (several MB), so building it per
- * request made the storefront's first load depend on a large database read.
+ * Every visitor requests this payload before anything is shown, and building
+ * it takes a dozen database queries, so it is not rebuilt per request.
  * It is cached for `config.storeCacheTtlMs` and refreshed in the background;
  * {@link invalidateStoreInit} drops it as soon as the admin portal or a paid
  * order changes store data.
