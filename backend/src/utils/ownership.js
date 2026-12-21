@@ -7,6 +7,8 @@
  * Google); the phone number is not, so it is never used to claim records.
  */
 
+const { STORE_ORDERS_FILTER } = require("../services/storeMarket");
+
 const accountEmail = (user) => String(user?.email || "").trim().toLowerCase();
 
 /**
@@ -16,6 +18,9 @@ const accountEmail = (user) => String(user?.email || "").trim().toLowerCase();
 function ownOrdersFilter(user) {
   const email = accountEmail(user);
   return {
+    // Each storefront shows the orders placed in it: an order from the other
+    // store is in another currency and is handled there.
+    ...STORE_ORDERS_FILTER,
     $or: [
       { userId: user._id },
       ...(email

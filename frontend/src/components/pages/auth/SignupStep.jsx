@@ -1,3 +1,4 @@
+import { IS_INTERNATIONAL_STORE } from "@/lib/money";
 import { AuthErrorBox } from "./AuthErrorBox";
 import { AuthSecuredBy } from "./AuthSecuredBy";
 import { AuthSubmitButton } from "./AuthSubmitButton";
@@ -84,7 +85,7 @@ export function SignupStep({
           <input
             type="tel"
             required
-            placeholder="Enter 10-digit mobile number"
+            placeholder={IS_INTERNATIONAL_STORE ? "Phone number with country code" : "Enter 10-digit mobile number"}
             value={mobileNumber}
             onChange={(e) => onMobileNumberChange(e.target.value)}
             className="auth-input"

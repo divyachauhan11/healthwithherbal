@@ -1,3 +1,4 @@
+import { DEFAULT_COUNTRY } from "@/lib/store-market";
 import { CheckCircle2 } from "lucide-react";
 import { AddressCardActions } from "./AddressCardActions";
 
@@ -26,7 +27,7 @@ export function AccountAddressCard({ address, onEdit, onDelete }) {
         {address.line1}{address.line2 ? `, ${address.line2}` : ""}, <br />
         {address.city}, {address.state ? `${address.state} - ` : ""}
         {address.postalCode}<br />
-        {address.country || "India"}
+        {address.country || DEFAULT_COUNTRY}
       </div>
       <div className="address-phone">Phone: {address.phone}</div>
 

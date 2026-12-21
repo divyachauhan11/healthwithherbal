@@ -1,3 +1,4 @@
+const { toStorefrontProduct } = require("../services/storeMarket");
 const escapeRegex = require("./escapeRegex");
 const exact = (value) => new RegExp(`^${escapeRegex(String(value).trim().slice(0, 100))}$`, "i");
 const list = (value) => (Array.isArray(value) ? value : value ? [value] : []).slice(0, 40).map(String).filter(Boolean);
@@ -32,8 +33,6 @@ const sorts = {
   rating: { rating: -1, reviews: -1, _id: 1 },
   newest: { createdAt: -1, _id: -1 },
 };
-const serializeProduct = ({ legacyId, ...product }) => ({
-  ...product, id: legacyId || product._id,
-  rating: Number(product.rating) || 0, reviews: Number(product.reviews) || 0,
-});
+// Storefront shape of a product, priced in this store's currency.
+const serializeProduct = toStorefrontProduct;
 module.exports = { productQuery, sorts, serializeProduct };

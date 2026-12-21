@@ -23,6 +23,7 @@ const config = require("../config");
 const pricingService = require("../services/pricingService");
 const inventoryService = require("../services/inventoryService");
 const payuService = require("../services/payuService");
+const storeMarket = require("../services/storeMarket");
 const { optionalUserSession } = require("../middleware/userSession");
 const { ownOrdersFilter } = require("../utils/ownership");
 const { createOrderReceipt, isValidOrderReceipt } = require("../utils/orderReceipt");
@@ -457,6 +458,7 @@ router.post(
 
     const items = requested.map(({ productId, quantity }) => {
       const product = byId.get(productId);
+      const unitPrice = storeMarket.storePrices(product).price;
       return {
         product: product._id,
         legacyId: product.legacyId,
@@ -464,37 +466,29 @@ router.post(
         brand: product.brand,
         image: product.image || product.images?.[0] || "",
         quantity,
-        unitPrice: product.price,
-        lineTotal: Number((product.price * quantity).toFixed(2)),
+        unitPrice,
+        lineTotal: Number((unitPrice * quantity).toFixed(2)),
       };
     });
     const subtotal = Number(
       items.reduce((sum, item) => sum + item.lineTotal, 0).toFixed(2),
     );
-    const country = data.customer.country.trim().toLowerCase();
-    const isDomestic = country === "india";
-    const shippingMethod =
-      data.shippingMethod ||
-      (isDomestic ? "standard" : "international_express");
-    if (
-      (isDomestic && shippingMethod === "international_express") ||
-      (!isDomestic && shippingMethod !== "international_express")
-    ) {
-      return res.status(400).json({
-        error:
-          "Choose a delivery option that matches the shipping destination.",
-      });
-    }
-    let shipping = isDomestic ? (shippingMethod === "express" ? 99 : 0) : 450;
+    // Destination, delivery method and fee as this store offers them
+    // (throws a 400 for a country or method the store does not serve).
+    const delivery = storeMarket.resolveShipping(data.customer.country, data.shippingMethod);
+    const shippingMethod = delivery.method;
+    let shipping = delivery.fee;
     let discount = 0;
     let couponCode = undefined;
     let reservedCouponId = null;
 
     if (data.couponCode) {
-      const couponRecord = await Coupon.findOne({
+      const couponDocument = await Coupon.findOne({
         code: data.couponCode.toUpperCase(),
         isActive: true,
-      });
+      }).lean();
+      // Coupon amounts are kept in rupees; use them in this store's currency.
+      const couponRecord = couponDocument && storeMarket.toStoreCoupon(couponDocument);
 
       if (couponRecord) {
         const meetsMin = pricingService.meetsMinimumOrderAmount(
@@ -552,12 +546,13 @@ router.post(
 
     const checkoutOrder = {
       orderNumber,
+      currency: storeMarket.CURRENCY,
       shippingMethod,
       userId: orderUserId,
       guestEmail: data.customer.email,
-      customer: { ...data.customer, phone: customerPhone },
-      shippingAddress: { ...data.customer, phone: customerPhone },
-      billingAddress: { ...data.customer, phone: customerPhone },
+      customer: { ...data.customer, country: delivery.country, phone: customerPhone },
+      shippingAddress: { ...data.customer, country: delivery.country, phone: customerPhone },
+      billingAddress: { ...data.customer, country: delivery.country, phone: customerPhone },
       orderNote,
       items,
       subtotal,
@@ -576,7 +571,7 @@ router.post(
         gateway: "payu",
         method: paymentMethod,
         amount: total,
-        currency: "INR",
+        currency: storeMarket.CURRENCY,
         status: PAYMENT_STATUSES[0],
       });
     } catch (error) {
@@ -933,7 +928,8 @@ router.get(
     const identity = mongoose.isValidObjectId(identifier)
       ? { $or: [{ _id: identifier }, { orderNumber: identifier }] }
       : { orderNumber: identifier };
-    const order = await Order.findOne(identity)
+    // Only orders placed in this store (see STORE_ORDERS_FILTER).
+    const order = await Order.findOne({ $and: [identity, storeMarket.STORE_ORDERS_FILTER] })
       .populate("items.product", "image images legacyId")
       .lean();
     if (!order) return notFound();

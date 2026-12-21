@@ -7,7 +7,7 @@ const { fetchExternal, readJsonResponse } = require("../utils/http");
 const brevoService = require("../services/brevoService");
 const { createUserToken } = require("../middleware/userSession");
 const { USER_ROLES } = require("../constants/roles");
-const { normalizePhone } = require("../utils/string");
+const storeMarket = require("../services/storeMarket");
 const { safeEqual } = require("../utils/crypto");
 const { AppError } = require("../utils/appError");
 const { rateLimit } = require("express-rate-limit");
@@ -34,6 +34,11 @@ const limiter = (limit, message) =>
 const otpRequestLimit = limiter(10, "Too many verification codes were requested. Please try again in a few minutes.");
 const otpVerifyLimit = limiter(30, "Too many verification attempts. Please try again in a few minutes.");
 const socialLoginLimit = limiter(30, "Too many sign-in attempts. Please try again in a few minutes.");
+
+/** How this store describes an acceptable phone number in error messages. */
+const PHONE_HINT = storeMarket.IS_INTERNATIONAL
+  ? "a valid phone number including the country code"
+  : "a valid 10-digit mobile number";
 
 /** A trimmed string from untrusted input; anything that is not a string becomes "". */
 const textInput = (value, maxLength = 254) =>
@@ -166,10 +171,10 @@ router.post("/login/request-otp", otpRequestLimit, async (req, res) => {
         });
       }
     } else {
-      const cleanPhone = normalizePhone(rawInput);
-      if (!cleanPhone || cleanPhone.length !== 10) {
+      const cleanPhone = storeMarket.normalizeStorePhone(rawInput);
+      if (!storeMarket.isValidStorePhone(cleanPhone)) {
         return res.status(400).json({
-          error: "Please enter a valid 10-digit mobile number or email address.",
+          error: `Please enter ${PHONE_HINT} or email address.`,
         });
       }
 
@@ -243,8 +248,8 @@ router.post("/login/verify-otp", otpVerifyLimit, async (req, res) => {
     if (rawInput.includes("@")) {
       user = await User.findOne({ email: rawInput.toLowerCase(), role: USER_ROLES.CUSTOMER });
     } else {
-      const cleanPhone = normalizePhone(rawInput);
-      user = cleanPhone.length === 10 ? await User.findOne(customerPhoneFilter(cleanPhone)) : null;
+      const cleanPhone = storeMarket.normalizeStorePhone(rawInput);
+      user = storeMarket.isValidStorePhone(cleanPhone) ? await User.findOne(customerPhoneFilter(cleanPhone)) : null;
     }
 
     if (!user) {
@@ -290,7 +295,7 @@ router.post("/login/verify-otp", otpVerifyLimit, async (req, res) => {
 router.post("/signup/request-otp", otpRequestLimit, async (req, res) => {
   try {
     const { name, email, phone: rawPhone } = req.body || {};
-    const cleanPhone = normalizePhone(textInput(rawPhone, 20));
+    const cleanPhone = storeMarket.normalizeStorePhone(textInput(rawPhone, 20));
     const cleanEmail = textInput(email).toLowerCase();
     const cleanName = textInput(name, 100);
 
@@ -305,9 +310,9 @@ router.post("/signup/request-otp", otpRequestLimit, async (req, res) => {
       });
     }
 
-    if (!cleanPhone || cleanPhone.length !== 10) {
+    if (!storeMarket.isValidStorePhone(cleanPhone)) {
       return res.status(400).json({
-        error: "Please enter a valid 10-digit mobile number.",
+        error: `Please enter ${PHONE_HINT}.`,
       });
     }
 
@@ -355,14 +360,14 @@ router.post("/signup/request-otp", otpRequestLimit, async (req, res) => {
 router.post("/signup/verify-otp", otpVerifyLimit, async (req, res) => {
   try {
     const { name, email, phone: rawPhone, otp } = req.body || {};
-    const cleanPhone = normalizePhone(textInput(rawPhone, 20));
+    const cleanPhone = storeMarket.normalizeStorePhone(textInput(rawPhone, 20));
     const cleanEmail = textInput(email).toLowerCase();
     const cleanName = textInput(name, 100);
     const otpStr = textInput(typeof otp === "number" ? String(otp) : otp, 6);
 
-    if (!cleanName || !cleanEmail || cleanPhone.length !== 10) {
+    if (!cleanName || !cleanEmail || !storeMarket.isValidStorePhone(cleanPhone)) {
       return res.status(400).json({
-        error: "Name, email, and 10-digit phone number are required.",
+        error: `Name, email, and ${PHONE_HINT} are required.`,
       });
     }
 

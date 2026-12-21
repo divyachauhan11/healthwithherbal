@@ -1,4 +1,5 @@
 "use client";
+import { formatMoney } from "@/lib/money";
 import { Check } from "lucide-react";
 import { Rating } from "./Rating";
 
@@ -26,8 +27,8 @@ export function ProductCardDetails({ product, added, isOutOfStock, onOpen, onAdd
       <span className="product-category">{product.category}</span>
       <div className="product-bottom">
         <div className="price">
-          <strong>₹{product.price.toFixed(2)}</strong>
-          <del>₹{product.original.toFixed(2)}</del>
+          <strong>{formatMoney(product.price)}</strong>
+          <del>{formatMoney(product.original)}</del>
         </div>
         {isOutOfStock ? (
           <button

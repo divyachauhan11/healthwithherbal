@@ -1,5 +1,6 @@
 "use client";
 import { Clock3, Truck } from "lucide-react";
+import { DELIVERY_PROMISE } from "@/lib/store-market";
 
 /**
  * Delivery and dispatch notes on the product page.
@@ -10,8 +11,8 @@ export function ProductDeliveryNotes() {
       <span>
         <Truck />
         <p>
-          <strong>Free delivery</strong>
-          <small>On orders over ₹75</small>
+          <strong>{DELIVERY_PROMISE.title}</strong>
+          <small>{DELIVERY_PROMISE.caption}</small>
         </p>
       </span>
       <span>

@@ -1,16 +1,23 @@
+import { CURRENCY_SYMBOL, IS_INTERNATIONAL_STORE } from "@/lib/money";
 import { toCalendarDateKey } from "../tables/shared/date-utils";
 
 /**
- * Short rupee label for the chart's y axis (₹0, ₹500, ₹1.5k, ₹2L, ₹1Cr).
+ * Short money label for the chart's y axis in the store's currency:
+ * ₹0, ₹500, ₹1.5k, ₹2L, ₹1Cr in India; $0, $500, $1.5k, $2M elsewhere.
  * @param {number} value
  * @returns {string}
  */
 export function formatYAxis(value) {
-  if (!value) return "₹0";
-  if (value >= 10000000) return `₹${Number((value / 10000000).toFixed(1))}Cr`;
-  if (value >= 100000) return `₹${Number((value / 100000).toFixed(1))}L`;
-  if (value >= 1000) return `₹${Number((value / 1000).toFixed(1))}k`;
-  return `₹${Math.round(value)}`;
+  if (!value) return `${CURRENCY_SYMBOL}0`;
+  const short = (divisor, unit) => `${CURRENCY_SYMBOL}${Number((value / divisor).toFixed(1))}${unit}`;
+  if (IS_INTERNATIONAL_STORE) {
+    if (value >= 1000000) return short(1000000, "M");
+  } else {
+    if (value >= 10000000) return short(10000000, "Cr");
+    if (value >= 100000) return short(100000, "L");
+  }
+  if (value >= 1000) return short(1000, "k");
+  return `${CURRENCY_SYMBOL}${Math.round(value)}`;
 }
 
 /**

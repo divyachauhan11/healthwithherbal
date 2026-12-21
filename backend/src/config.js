@@ -30,6 +30,14 @@ const config = {
   mongoUri: env("MONGODB_URI"),
   webOrigin: env("WEB_ORIGIN", "http://localhost:3000"),
   trustProxy: parseTrustProxy(env("TRUST_PROXY"), isProduction),
+  // Which store this deployment is: "INR" (India) or "USD" (international).
+  storeCurrency: env("STORE_CURRENCY", "INR").toUpperCase(),
+  // Rupees per US dollar, used by the international store to convert amounts
+  // that are kept in rupees (products without a USD price, coupons).
+  inrPerUsd: Number(env("INR_PER_USD")) || 0,
+  // Flat shipping fee of the international store, in USD ("" = converted
+  // from the rupee international rate).
+  internationalShippingUsd: env("INTERNATIONAL_SHIPPING_USD") === "" ? null : Number(env("INTERNATIONAL_SHIPPING_USD")),
   storeCacheTtlMs: Math.max(0, Number(env("STORE_CACHE_TTL_SECONDS", "60")) || 0) * 1000,
   googleClientId: env("GOOGLE_CLIENT_ID"),
   adminSessionSecret: env("ADMIN_SESSION_SECRET"),
@@ -79,6 +87,15 @@ function findConfigProblems() {
   }
   if (!Number.isInteger(config.port) || config.port <= 0) {
     problems.push("PORT must be a positive integer.");
+  }
+  if (!["INR", "USD"].includes(config.storeCurrency)) {
+    problems.push('STORE_CURRENCY must be "INR" (Indian store) or "USD" (international store).');
+  }
+  if (config.storeCurrency === "USD" && !(config.inrPerUsd > 0)) {
+    problems.push("INR_PER_USD (rupees per US dollar, e.g. 85) is required when STORE_CURRENCY=USD.");
+  }
+  if (config.internationalShippingUsd !== null && !(config.internationalShippingUsd >= 0)) {
+    problems.push("INTERNATIONAL_SHIPPING_USD must be a number, or empty.");
   }
   if (!isProduction) return problems;
 

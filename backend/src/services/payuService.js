@@ -49,6 +49,9 @@ function buildPaymentRequest({ config, order, callbackUrl }) {
     udf4: "",
     udf5: "",
   };
+  // Charging in a currency other than rupees needs multi-currency enabled on
+  // the PayU merchant account; the field is not part of the request hash.
+  if (order.currency && order.currency !== "INR") fields.transactionCurrency = order.currency;
   fields.hash = sha512(
     `${fields.key}|${fields.txnid}|${fields.amount}|${fields.productinfo}|${fields.firstname}|${fields.email}|||||||||||${credentials.salt}`,
   );

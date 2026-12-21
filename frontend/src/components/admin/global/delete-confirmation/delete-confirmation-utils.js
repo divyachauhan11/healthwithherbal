@@ -1,3 +1,4 @@
+import { CATALOGUE_CURRENCY } from "@/lib/money";
 import { currency } from "../admin-utils";
 
 /**
@@ -51,7 +52,7 @@ export function getItemDetails(item, kind) {
   // Kind-specific enrichments
   if (kind === "products") {
     if (item.sku) badges.push(`SKU: ${item.sku}`);
-    if (item.price != null) badges.push(currency(item.price));
+    if (item.price != null) badges.push(currency(item.price, CATALOGUE_CURRENCY));
     if (item.category) badges.push(item.category);
     const stock = item.stockQty ?? item.stock;
     if (stock != null) badges.push(`${stock} in stock`);
@@ -66,7 +67,7 @@ export function getItemDetails(item, kind) {
       : item.discountPercent ?? item.discount;
     if (percentOff) badges.push(`${percentOff}% OFF`);
     const minSpend = item.minOrderAmount ?? item.minSpend;
-    if (minSpend) badges.push(`Min: ${currency(minSpend)}`);
+    if (minSpend) badges.push(`Min: ${currency(minSpend, CATALOGUE_CURRENCY)}`);
   } else if (kind === "reviews") {
     title = item.productId?.title
       ? `Review for "${item.productId.title}"`

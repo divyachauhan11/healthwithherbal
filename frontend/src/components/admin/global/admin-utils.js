@@ -1,4 +1,6 @@
-export const currency = (value, code = "INR") =>
+import { STORE_CURRENCY } from "@/lib/money";
+
+export const currency = (value, code = STORE_CURRENCY) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: code,
@@ -13,7 +15,7 @@ export const dateLabel = (value) =>
       })
     : "—";
 /** Format an amount as an en-IN currency value with exactly two decimals. */
-export const currencyFixed = (value, code = "INR") =>
+export const currencyFixed = (value, code = STORE_CURRENCY) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: code,
