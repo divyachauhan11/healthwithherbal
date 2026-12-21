@@ -3,7 +3,7 @@
  */
 
 /** Sort options of the results toolbar. */
-export const SHOP_SORT_OPTIONS = ["Featured", "Price: Low to high", "Top rated", "Newest"];
+export const SHOP_SORT_OPTIONS = ["Featured", "Price: Low to high", "Price: High to low", "Top rated", "Newest"];
 
 const uniqueSorted = (names) => Array.from(new Set(names)).sort((a, b) => a.localeCompare(b));
 
@@ -145,7 +145,7 @@ export function filterShopProducts(
         );
       }
       if (view === "Shop by Concern" && selectedFacet) {
-        return `${product.title} ${product.category} ${product.description || ""}`
+        return `${product.title || ""} ${product.category || ""} ${product.description || ""}`
           .toLowerCase()
           .includes(selectedFacet.toLowerCase());
       }
@@ -171,7 +171,7 @@ export function filterShopProducts(
     .filter((product) => {
       if (selectedConcerns.length === 0) return true;
       return selectedConcerns.some((con) =>
-        `${product.title} ${product.category} ${product.description || ""}`
+        `${product.title || ""} ${product.category || ""} ${product.description || ""}`
           .toLowerCase()
           .includes(con.toLowerCase())
       );
@@ -183,7 +183,7 @@ export function filterShopProducts(
       );
     })
     .filter((product) =>
-      `${product.title} ${product.brand} ${product.category} ${product.description || ""}`
+      `${product.title || ""} ${product.brand || ""} ${product.category || ""} ${product.description || ""}`
         .toLowerCase()
         .includes(term.trim().toLowerCase())
     );
@@ -196,17 +196,20 @@ export function filterShopProducts(
  * @param {string} sort
  * @returns {Array<object>}
  */
-export const sortShopProducts = (products, sort) =>
-  [...products].sort((a, b) => {
-    if (sort === "Price: Low to high") return a.price - b.price;
+export const sortShopProducts = (products, sort) => {
+  const number = (value) => Number(value) || 0;
+  return [...products].sort((a, b) => {
+    if (sort === "Price: Low to high") return number(a.price) - number(b.price);
+    if (sort === "Price: High to low") return number(b.price) - number(a.price);
     if (sort === "Top rated")
-      return b.rating - a.rating || b.reviews - a.reviews;
-    if (sort === "Newest") return b.id - a.id;
+      return number(b.rating) - number(a.rating) || number(b.reviews) - number(a.reviews);
+    if (sort === "Newest") return number(b.id) - number(a.id);
     return (
       Number(Boolean(b.badge)) - Number(Boolean(a.badge)) ||
-      b.reviews - a.reviews
+      number(b.reviews) - number(a.reviews)
     );
   });
+};
 
 /**
  * `list` with `value` removed if present, otherwise appended.

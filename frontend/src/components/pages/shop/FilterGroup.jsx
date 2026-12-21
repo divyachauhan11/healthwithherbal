@@ -12,6 +12,8 @@ import { FilterOption } from "./FilterOption";
  * @param {(option: string) => void} props.onToggle
  */
 export function FilterGroup({ label, options, counts, selected, onToggle }) {
+  // A group with nothing to offer (e.g. no concern categories exist) is left out.
+  if (options.length === 0) return null;
   return (
     <details open>
       <summary>

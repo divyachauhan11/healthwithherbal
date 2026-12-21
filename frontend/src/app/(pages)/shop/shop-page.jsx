@@ -88,7 +88,7 @@ export function ShopPage({
       {view === "Brands" && (
         <FacetDirectory
           className="brand-directory"
-          options={filters.activeBrands}
+          options={filters.facetBrands}
           selected={filters.selectedFacet}
           onSelect={filters.selectBrandFacet}
         />
@@ -98,7 +98,7 @@ export function ShopPage({
       {view === "Shop by Concern" && (
         <FacetDirectory
           className="brand-directory concern-directory"
-          options={filters.activeConcernSubs}
+          options={filters.facetConcerns}
           selected={filters.selectedFacet}
           onSelect={filters.selectConcernFacet}
         />
