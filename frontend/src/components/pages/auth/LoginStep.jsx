@@ -1,3 +1,4 @@
+import { IS_INTERNATIONAL_STORE } from "@/lib/money";
 import { AuthSecuredBy } from "./AuthSecuredBy";
 import { AuthSubmitButton } from "./AuthSubmitButton";
 import { AuthToggleNote } from "./AuthToggleNote";
@@ -47,7 +48,7 @@ export function LoginStep({
           <input
             type="text"
             required
-            placeholder="Enter email or 10-digit mobile"
+            placeholder={IS_INTERNATIONAL_STORE ? "Enter email or phone number" : "Enter email or 10-digit mobile"}
             value={loginInput}
             onChange={(e) => onLoginInputChange(e.target.value)}
             className="auth-input"

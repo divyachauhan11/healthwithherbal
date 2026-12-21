@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/money";
 import { CheckCircle2, RotateCcw, Star } from "lucide-react";
 
 /**
@@ -13,7 +14,7 @@ import { CheckCircle2, RotateCcw, Star } from "lucide-react";
 export function OrderCardItemActions({ item, isDelivered, hasRequest, onReview, onRequestReturnExchange }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "6px" }}>
-      <div className="order-item-price">₹{item.lineTotal || item.unitPrice * item.quantity}</div>
+      <div className="order-item-price">{formatMoney(item.lineTotal || item.unitPrice * item.quantity)}</div>
       {isDelivered && (
         <>
           <button type="button" className="item-review-btn" onClick={onReview} title={`Review ${item.title}`}>

@@ -1,3 +1,6 @@
+import { IS_INTERNATIONAL_STORE } from "@/lib/money";
+import { DEFAULT_COUNTRY, DESTINATION_COUNTRIES, PHONE_RULES } from "@/lib/store-market";
+
 /**
  * Shipping address form fields for `FormModal entity="address"` (storefront
  * checkout and account pages).
@@ -28,10 +31,10 @@ export function buildAddressSchema({ isEditing }) {
         type: "tel",
         required: true,
         inputMode: "tel",
-        maxLength: 16,
-        pattern: "(?:\\+?91[ -]?)?[6-9][0-9]{9}",
-        title: "Enter a valid 10-digit Indian mobile number, optionally with +91.",
-        placeholder: "10-digit mobile number",
+        maxLength: 24,
+        pattern: PHONE_RULES.pattern,
+        title: PHONE_RULES.title,
+        placeholder: PHONE_RULES.placeholder,
       },
       {
         name: "tag",
@@ -49,15 +52,8 @@ export function buildAddressSchema({ isEditing }) {
         label: "Country",
         type: "select",
         required: true,
-        defaultValue: "India",
-        options: [
-          { value: "India", label: "India" },
-          { value: "United States", label: "United States" },
-          { value: "United Kingdom", label: "United Kingdom" },
-          { value: "Canada", label: "Canada" },
-          { value: "Australia", label: "Australia" },
-          { value: "United Arab Emirates", label: "United Arab Emirates" },
-        ],
+        defaultValue: DEFAULT_COUNTRY,
+        options: DESTINATION_COUNTRIES.map((country) => ({ value: country, label: country })),
       },
       {
         name: "line1",
@@ -104,16 +100,18 @@ export function buildAddressSchema({ isEditing }) {
       },
       {
         name: "postalCode",
-        label: "Postal Code (PIN)",
+        label: IS_INTERNATIONAL_STORE ? "Postal / ZIP Code" : "Postal Code (PIN)",
         type: "text",
         required: true,
-        inputMode: "numeric",
+        inputMode: IS_INTERNATIONAL_STORE ? "text" : "numeric",
         maxLength: 10,
         pattern: (form) => form.country === "India"
           ? "[1-9][0-9]{5}"
           : "[A-Za-z0-9][A-Za-z0-9 -]{1,9}",
-        title: "Enter a 6-digit PIN code for India, or a valid postal code for the selected country.",
-        placeholder: "e.g. 110001",
+        title: IS_INTERNATIONAL_STORE
+          ? "Enter a valid postal code for the selected country."
+          : "Enter a 6-digit PIN code for India, or a valid postal code for the selected country.",
+        placeholder: IS_INTERNATIONAL_STORE ? "e.g. 10001" : "e.g. 110001",
       },
       {
         name: "isDefault",

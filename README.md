@@ -62,6 +62,7 @@ production. **Never commit a real key.**
 | `CONTACT_EMAIL` | Inbox for contact-form and return/exchange messages. | Your support address. |
 | `GOOGLE_CLIENT_ID` | Google sign-in. | Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 Client ID (Web application). |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Image uploads in the admin portal and return photos. | Cloudinary console → API Keys. |
+| `STORE_CURRENCY`, `INR_PER_USD`, `INTERNATIONAL_SHIPPING_USD` | Which store this deployment is. See "Indian store and international store". | Your choice of rate and fee. |
 | `TRUST_PROXY` | Correct per-visitor rate limits behind a proxy. Default 1 in production. | Number of proxies in front of the API; add 1 if a CDN sits in front of the host's web server. |
 
 On start the API logs one `[config]` line for each optional integration that is
@@ -75,6 +76,7 @@ them is secret.
 | Setting | Needed for |
 | --- | --- |
 | `API_SERVER_URL` | Where `/api/*` is proxied. Defaults to `http://127.0.0.1:4000/api` in development and `https://api.healthwithherbal.in/api` in a production build. |
+| `NEXT_PUBLIC_STORE_CURRENCY` | `INR` (default) or `USD`; must match the API's `STORE_CURRENCY`. |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Shows the Google button. Must be the same client ID as the backend's `GOOGLE_CLIENT_ID`. |
 | `NEXT_PUBLIC_INSTAGRAM_URL` | Shows the Instagram icon in the footer. Empty (the default) hides it. |
 | `NEXT_PUBLIC_FACEBOOK_URL` | Facebook icon in the footer. Empty hides it. |
@@ -92,6 +94,72 @@ These cannot be set from code:
   browser return failed (closed tab, network drop).
 - **Brevo**: verify the sender address or domain, otherwise emails are rejected.
 - **MongoDB Atlas**: allow the server's IP under Network Access.
+
+## Indian store and international store
+
+The same code runs two separate stores. Which one a deployment is comes from
+two settings that must agree:
+
+| | Indian store (default) | International store |
+| --- | --- | --- |
+| Backend `STORE_CURRENCY` | `INR` | `USD` |
+| Frontend `NEXT_PUBLIC_STORE_CURRENCY` (build time) | `INR` | `USD` |
+| Prices | Rupee prices as entered | The product's USD prices |
+| Delivers to | India and the countries below | United States, United Kingdom, Canada, Australia, United Arab Emirates (not India) |
+| Shipping | Free standard, ₹99 express, ₹450 international | Flat `INTERNATIONAL_SHIPPING_USD` |
+| Phone numbers | 10-digit Indian mobile | Any number with its country code |
+| Charged through PayU in | INR | USD |
+
+To run the international store, deploy the backend and the frontend a second
+time (their own domain, e.g. `global.healthwithherbal.in` and its API) with:
+
+```bash
+# backend environment
+STORE_CURRENCY=USD
+INR_PER_USD=85                    # your rate; required
+INTERNATIONAL_SHIPPING_USD=15     # your flat fee; optional
+WEB_ORIGIN=https://<international site>
+
+# frontend build environment
+NEXT_PUBLIC_STORE_CURRENCY=USD
+API_SERVER_URL=https://<international API>/api
+```
+
+How it works:
+
+- **USD prices** are entered per product in the admin portal ("International
+  regular price" and "International sale price"). A product without them is
+  sold in the international store at its rupee price divided by `INR_PER_USD`.
+- **Coupons** are entered in rupees. The international store converts fixed
+  amounts, minimum order values and caps at `INR_PER_USD`; percentages apply
+  as they are.
+- **Both stores can use one database** (same `MONGODB_URI`): one catalogue and
+  one admin team. Every order records its currency. Each storefront shows a
+  customer only the orders placed in that store, and the admin dashboard's
+  revenue counts only that store's orders.
+- If the frontend and API disagree about the store, the browser console logs a
+  "Store mismatch" error and prices appear under the wrong currency symbol.
+
+Before taking USD payments:
+
+- **Ask PayU to enable multi-currency / international payments** on the
+  merchant account. The international store sends `transactionCurrency=USD`
+  with each payment; without that enablement PayU rejects the payment or
+  charges the number as rupees. This could not be tested against PayU, so make
+  one real sandbox payment and check the currency in the PayU dashboard first.
+- Use a separate PayU key and salt if PayU issues one for the USD account.
+
+Limits of the international store today:
+
+- With a shared database, the admin portal's order, payment, customer and
+  return lists show both stores' records. Each amount is labelled with its own
+  currency, but totals on those pages (customer "spent", order revenue cards)
+  add rupees and dollars together. Only the dashboard separates them.
+- Admin catalogue screens always show rupee prices; USD prices are visible in
+  the product form.
+- Announcement-bar texts are typed by admins and are shared, so a rupee offer
+  written there appears in both stores.
+- Tax, customs duties and country-specific address formats are not handled.
 
 ## Deploying
 

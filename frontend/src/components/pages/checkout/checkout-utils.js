@@ -3,6 +3,8 @@
  * mapping and the order payload.
  */
 
+import { DEFAULT_COUNTRY, isDomesticCountry } from "@/lib/store-market";
+import { formatMoney } from "@/lib/money";
 import { defaultShippingOptionFor } from "@/components/pages/cart/cart-utils";
 
 /** DOM id of the checkout form that places the order. */
@@ -78,7 +80,7 @@ export const appliedCouponLabel = (coupon) =>
   coupon.discountType === "percent"
     ? `${coupon.discountValue}% OFF APPLIED`
     : coupon.discountType === "fixed"
-      ? `₹${coupon.discountValue} OFF APPLIED`
+      ? `${formatMoney(coupon.discountValue)} OFF APPLIED`
       : "FREE SHIPPING APPLIED";
 
 /**
@@ -171,7 +173,7 @@ export function addressToFormData(addr, currentUser) {
     city: addr.city || "",
     state: addr.state || "",
     postalCode: addr.postalCode || "",
-    country: addr.country || "India",
+    country: addr.country || DEFAULT_COUNTRY,
   };
 }
 
@@ -190,7 +192,7 @@ export function newAddressFormData(currentUser) {
     city: "",
     state: "",
     postalCode: "",
-    country: "India",
+    country: DEFAULT_COUNTRY,
   };
 }
 
@@ -206,7 +208,7 @@ export function addressModalValues(editingAddress, currentUser, savedCount) {
     return {
       fullName: editingAddress.fullName || "",
       phone: editingAddress.phone || "",
-      country: editingAddress.country || "India",
+      country: editingAddress.country || DEFAULT_COUNTRY,
       line1: editingAddress.line1 || "",
       line2: editingAddress.line2 || "",
       city: editingAddress.city || "",
@@ -219,7 +221,7 @@ export function addressModalValues(editingAddress, currentUser, savedCount) {
   return {
     fullName: currentUser?.name || "",
     phone: currentUser?.phone || "",
-    country: "India",
+    country: DEFAULT_COUNTRY,
     line1: "",
     line2: "",
     city: "",
@@ -259,7 +261,7 @@ export const toAddressPayload = (values, { fullName, line1, city, postalCode }, 
   city,
   state: (values.state || "").trim(),
   postalCode,
-  country: values.country || "India",
+  country: values.country || DEFAULT_COUNTRY,
   tag: values.tag || "Home",
   isDefault: Boolean(values.isDefault),
   userPhone: currentUser?.phone || values.phone || "",
@@ -329,7 +331,7 @@ export const buildOrderPayload = ({ formData, currentUser, lineItems, appliedCou
 export const shippingOptionForDestination = (shippingOption, country) => {
   const destination = String(country || "").trim();
   if (!destination) return shippingOption;
-  const isDomestic = destination.toLowerCase() === "india";
+  const isDomestic = isDomesticCountry(destination) || destination.toLowerCase() === "india";
   const method = shippingOption?.method || "standard";
   const fitsDestination = isDomestic
     ? method !== "international_express"

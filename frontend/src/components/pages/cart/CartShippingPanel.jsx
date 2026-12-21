@@ -1,4 +1,5 @@
 import { createPortal } from "react-dom";
+import { isDomesticCountry } from "@/lib/store-market";
 import { ALL_INDIAN_STATES, COUNTRIES } from "./cart-utils";
 import { CartSavedAddressPicker } from "./CartSavedAddressPicker";
 import { CartSelectField } from "./CartSelectField";
@@ -54,7 +55,7 @@ export function CartShippingPanel({
         onChange={estimate.changeCountry}
       />
 
-      {estimate.country === "India" && (
+      {isDomesticCountry(estimate.country) && (
         <CartSelectField
           label="Province"
           value={estimate.province}

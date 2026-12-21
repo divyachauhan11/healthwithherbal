@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/money";
 import { Loader2 } from "lucide-react";
 
 /**
@@ -32,7 +33,7 @@ export function CheckoutSubmitButton({
           Placing your order…
         </>
       ) : (
-        <span>Pay Now · ₹{total.toFixed(2)}</span>
+        <span>Pay Now · {formatMoney(total)}</span>
       )}
     </button>
   );

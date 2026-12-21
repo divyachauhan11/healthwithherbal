@@ -26,6 +26,8 @@ export function ProductForm({ initial, brands, categories, onSave, onClose, busy
     description: initial?.description || "",
     original: initial?.original ?? "",
     price: initial?.price ?? "",
+    originalUsd: initial?.originalUsd ?? "",
+    priceUsd: initial?.priceUsd ?? "",
     stockQty: initial?.stockQty ?? 0,
     active: initial?.active ?? true,
   }));
@@ -106,6 +108,28 @@ export function ProductForm({ initial, brands, categories, onSave, onClose, busy
               required
               value={form.price}
               onChange={update("price")}
+            />
+          </label>
+          <label>
+            International regular price ($)
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="Optional"
+              value={form.originalUsd}
+              onChange={update("originalUsd")}
+            />
+          </label>
+          <label>
+            International sale price ($)
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="Optional"
+              value={form.priceUsd}
+              onChange={update("priceUsd")}
             />
           </label>
           <label>

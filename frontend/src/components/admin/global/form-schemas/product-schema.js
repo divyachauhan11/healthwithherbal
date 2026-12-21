@@ -74,6 +74,24 @@ export function buildProductSchema({ isEditing, brands, productCategories }) {
         required: true,
         placeholder: "e.g. 499.00",
       },
+      // Prices of the international (USD) store. Left empty, that store
+      // converts the rupee prices at its configured rate.
+      {
+        name: "originalUsd",
+        label: "International regular price ($)",
+        type: "number",
+        min: 0,
+        step: 0.01,
+        placeholder: "Optional, e.g. 9.99",
+      },
+      {
+        name: "priceUsd",
+        label: "International sale price ($)",
+        type: "number",
+        min: 0,
+        step: 0.01,
+        placeholder: "Optional, e.g. 7.99",
+      },
       {
         name: "badge",
         label: "Product badge (Promotion Tag)",
@@ -121,6 +139,12 @@ export function normalizeProductPayload(payload) {
   if (payload.price !== undefined) payload.price = Number(payload.price);
   if (payload.original !== undefined)
     payload.original = Number(payload.original);
+  // An emptied USD field clears that price (the store then converts rupees).
+  for (const field of ["priceUsd", "originalUsd"]) {
+    if (payload[field] !== undefined) {
+      payload[field] = payload[field] === "" || payload[field] === null ? null : Number(payload[field]);
+    }
+  }
   if (payload.stockQty !== undefined)
     payload.stockQty = Number(payload.stockQty);
   if (payload.badge !== undefined) {

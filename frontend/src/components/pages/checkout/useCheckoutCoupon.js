@@ -1,4 +1,5 @@
 "use client";
+import { formatMoney } from "@/lib/money";
 import { useMemo, useRef, useState } from "react";
 import { validateCoupon } from "@/lib/api";
 import { couponDiscountFor } from "@/components/pages/cart/cart-utils";
@@ -36,7 +37,7 @@ export function useCheckoutCoupon({ subtotal, initialCoupon = null, onCouponChan
       const coupon = await validateCoupon(code);
       if (coupon.minOrderAmount && subtotal < coupon.minOrderAmount) {
         setCouponError(
-          `This coupon requires a minimum order of ₹${coupon.minOrderAmount}`,
+          `This coupon requires a minimum order of ${formatMoney(coupon.minOrderAmount)}`,
         );
         return;
       }

@@ -1,3 +1,5 @@
+import { formatMoney } from "@/lib/money";
+
 /**
  * "Price Details" lines: MRP, MRP discount, coupon, shipping and total.
  * @param {object} props
@@ -24,12 +26,12 @@ export function CheckoutPriceDetails({
       </h3>
       <div className="summary-line-row">
         <span>Total MRP</span>
-        <b>₹{totalMrp.toFixed(2)}</b>
+        <b>{formatMoney(totalMrp)}</b>
       </div>
 
       <div className="summary-line-row discount-row">
         <span>Discount on MRP</span>
-        <b>-₹{mrpSavings.toFixed(2)}</b>
+        <b>-{formatMoney(mrpSavings)}</b>
       </div>
 
       <div className="summary-line-row coupon-discount-row">
@@ -37,7 +39,7 @@ export function CheckoutPriceDetails({
         {appliedCoupon ? (
           <b>
             {discountAmount > 0
-              ? `-₹${discountAmount.toFixed(2)}`
+              ? `-${formatMoney(discountAmount)}`
               : appliedCoupon.discountType === "free_shipping"
                 ? "Free shipping"
                 : "Applied"}
@@ -54,12 +56,12 @@ export function CheckoutPriceDetails({
 
       <div className="summary-line-row">
         <span>{shippingLabel || "Shipping"}</span>
-        <b>{shippingFee === 0 ? "FREE" : `₹${shippingFee.toFixed(2)}`}</b>
+        <b>{shippingFee === 0 ? "FREE" : `${formatMoney(shippingFee)}`}</b>
       </div>
 
       <div className="summary-line-row total-row">
         <span>Total Amount</span>
-        <b>₹{finalTotal.toFixed(2)}</b>
+        <b>{formatMoney(finalTotal)}</b>
       </div>
     </div>
   );

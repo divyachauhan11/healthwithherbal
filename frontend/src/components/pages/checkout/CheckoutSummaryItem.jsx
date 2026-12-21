@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/money";
 import { discountPercentOff } from "./checkout-utils";
 
 /**
@@ -18,7 +19,7 @@ export function CheckoutSummaryItem({ product, quantity }) {
       <div className="summary-item-details">
         <div className="summary-item-heading">
           <strong title={product.title}>{product.title}</strong>
-          <b>₹{(unitPrice * quantity).toFixed(2)}</b>
+          <b>{formatMoney(unitPrice * quantity)}</b>
         </div>
         <small className="summary-item-brand">
           Sold by: {product.brand || "Health With Herbal"}
@@ -28,10 +29,10 @@ export function CheckoutSummaryItem({ product, quantity }) {
           <span>Qty: {quantity}</span>
         </div>
         <div className="summary-item-pricing">
-          <strong>₹{unitPrice.toFixed(2)}</strong>
+          <strong>{formatMoney(unitPrice)}</strong>
           {originalPrice > unitPrice && (
             <>
-              <del>₹{originalPrice.toFixed(2)}</del>
+              <del>{formatMoney(originalPrice)}</del>
               <span>{discountPercent}% OFF</span>
             </>
           )}

@@ -15,6 +15,10 @@ const productSchema = new mongoose.Schema(
     original: { type: Number, min: 0, required: true },
     price: { type: Number, min: 0, required: true },
     salePrice: { type: Number, min: 0 },
+    // Prices charged by the international (USD) store. A product without
+    // them is priced there by converting the rupee prices.
+    priceUsd: { type: Number, min: 0, default: null },
+    originalUsd: { type: Number, min: 0, default: null },
     currency: { type: String, default: "INR", uppercase: true },
     weightG: { type: Number, min: 0, default: 0 },
     stockQty: { type: Number, min: 0, default: 0 },

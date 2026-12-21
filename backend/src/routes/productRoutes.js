@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const Product = require("../models/Product");
 const asyncHandler = require("../middleware/asyncHandler");
 const escapeRegex = require("../utils/escapeRegex");
+const { toStorefrontProduct } = require("../services/storeMarket");
 
 const router = express.Router();
 
@@ -33,12 +34,7 @@ router.get(
     ]);
 
     res.json({
-      items: items.map(({ legacyId, ...item }) => ({
-        ...item,
-        rating: Number(item.rating) || 0,
-        reviews: Number(item.reviews) || 0,
-        id: legacyId || item._id,
-      })),
+      items: items.map(toStorefrontProduct),
       page,
       limit,
       total,
@@ -57,13 +53,7 @@ router.get(
 
     const product = await Product.findOne({ active: true, $or: conditions }).lean();
     if (!product) return res.status(404).json({ error: "Product not found." });
-    const { legacyId, ...rest } = product;
-    res.json({
-      ...rest,
-      rating: Number(rest.rating) || 0,
-      reviews: Number(rest.reviews) || 0,
-      id: legacyId || rest._id,
-    });
+    res.json(toStorefrontProduct(product));
   })
 );
 

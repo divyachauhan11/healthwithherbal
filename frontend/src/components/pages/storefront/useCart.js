@@ -1,4 +1,6 @@
 "use client";
+import { DEFAULT_COUNTRY } from "@/lib/store-market";
+import { defaultShippingOptionFor } from "@/components/pages/cart/cart-utils";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchCartFromBackend, syncCartWithBackend } from "@/lib/api";
 import {
@@ -40,12 +42,9 @@ export function useCart({ products, notify, setCartOpen }) {
   const cartRef = useRef([]);
   const [cartSessionId, setCartSessionId] = useState("");
   const [cartReady, setCartReady] = useState(false);
-  const [shippingOption, setShippingOption] = useState({
-    method: "standard",
-    name: "Standard Shipping",
-    price: 0,
-    estimatedDays: "3-5 business days",
-  });
+  const [shippingOption, setShippingOption] = useState(() =>
+    defaultShippingOptionFor(DEFAULT_COUNTRY),
+  );
 
   const updateCart = (updater) => {
     const requestedCart = typeof updater === "function" ? updater(cartRef.current) : updater;

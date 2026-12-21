@@ -1,3 +1,4 @@
+import { CATALOGUE_CURRENCY } from "@/lib/money";
 import { Eye, EyeOff } from "lucide-react";
 import { currency } from "@/components/admin/global";
 import { DataTable, RowActionsMenu } from "@/components/admin/tables";
@@ -56,7 +57,7 @@ export function LowStockTable({
           key: "price",
           label: "Price",
           sortable: true,
-          render: (product) => <b>{currency(product.price)}</b>,
+          render: (product) => <b>{currency(product.price, CATALOGUE_CURRENCY)}</b>,
         },
         {
           key: "quickRestock",

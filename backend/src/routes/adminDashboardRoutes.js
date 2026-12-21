@@ -1,6 +1,7 @@
 const { USER_ROLES } = require("../constants/roles");
 const { ADMIN_PAGE_BY_PATH } = require("../constants/pages");
 const config = require("../config");
+const storeMarket = require("../services/storeMarket");
 const { dateKeyInTimeZone, startOfDayInTimeZone } = require("../utils/dateTime");
 const lowStockProductFilter = require("../utils/lowStockFilter");
 const {
@@ -155,7 +156,7 @@ function registerAdminDashboardRoutes({
         if (!paidOrderIds.length) return [];
 
         const categorySales = await Order.aggregate([
-          { $match: { _id: { $in: paidOrderIds }, status: { $ne: ORDER_STATUSES[4] }, ...matchStage } },
+          { $match: { _id: { $in: paidOrderIds }, status: { $ne: ORDER_STATUSES[4] }, ...storeMarket.STORE_ORDERS_FILTER, ...matchStage } },
           { $unwind: "$items" },
           {
             $lookup: {
@@ -224,13 +225,13 @@ function registerAdminDashboardRoutes({
         Order.countDocuments(),
         Order.countDocuments({ status: { $in: [ORDER_STATUSES[0], ORDER_STATUSES[1]] } }),
         Order.aggregate([
-          { $match: { status: { $ne: ORDER_STATUSES[4] } } },
+          { $match: { status: { $ne: ORDER_STATUSES[4] }, ...storeMarket.STORE_ORDERS_FILTER } },
           { $group: { _id: null, total: { $sum: "$total" } } },
         ]),
         Order.aggregate([
           {
             $match: {
-              status: { $ne: ORDER_STATUSES[4] },
+              status: { $ne: ORDER_STATUSES[4] }, ...storeMarket.STORE_ORDERS_FILTER,
               createdAt: { $gte: startOfMonth },
             },
           },
@@ -256,7 +257,7 @@ function registerAdminDashboardRoutes({
         Order.aggregate([
           {
             $match: {
-              status: { $ne: ORDER_STATUSES[4] },
+              status: { $ne: ORDER_STATUSES[4] }, ...storeMarket.STORE_ORDERS_FILTER,
               createdAt: { $gte: dailyRevenueStart, $lt: dailyRevenueEnd },
             },
           },
@@ -303,7 +304,7 @@ function registerAdminDashboardRoutes({
           pendingOrders,
           revenue: revenue[0]?.total || 0,
           monthRevenue: monthRevenueRows[0]?.total || 0,
-          currency: "INR",
+          currency: storeMarket.CURRENCY,
           customerCount: customerRows.length,
           reviewCount,
           pendingReviews,

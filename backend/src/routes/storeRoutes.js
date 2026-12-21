@@ -23,6 +23,7 @@ const { z } = require("zod");
 const { validate } = require("../middleware/validate");
 const { optionalUserSession } = require("../middleware/userSession");
 const escapeRegex = require("../utils/escapeRegex");
+const storeMarket = require("../services/storeMarket");
 const {
   getStoreCategories,
   getStoreInit,
@@ -162,7 +163,7 @@ router.get(
         !isCouponExpired(coupon.expiresAt) &&
         !isCouponUsageLimitReached(coupon),
     );
-    res.json(coupons);
+    res.json(coupons.map(storeMarket.toStoreCoupon));
   }),
 );
 
@@ -184,46 +185,49 @@ router.get(
       isCouponUsageLimitReached(coupon)
     )
       return res.status(404).json({ error: "Invalid or expired coupon code." });
-    res.json({ valid: true, coupon });
+    res.json({ valid: true, coupon: storeMarket.toStoreCoupon(coupon) });
   }),
 );
 
-// POST /api/shipping/estimate - Calculate real database shipping rates
+// POST /api/shipping/estimate - Delivery options and fees for a destination
 router.post(
   "/shipping/estimate",
   asyncHandler(async (req, res) => {
-    const {
-      country = "India",
-      province = "Jharkhand",
-      postalCode = "",
-      orderTotal = 0,
-    } = req.body || {};
-    const cleanZip = String(postalCode || "").trim();
+    const text = (value, fallback) =>
+      typeof value === "string" && value.trim() ? value.trim().slice(0, 100) : fallback;
+    const body = req.body || {};
+    const requestedCountry = text(body.country, storeMarket.DESTINATION_COUNTRIES[0]);
+    const province = text(body.province, "");
+    const cleanZip = text(body.postalCode, "");
+    const place = [province, requestedCountry].filter(Boolean).join(", ");
+
+    // Throws a 400 when this store does not deliver to the country.
+    const { country } = storeMarket.resolveShipping(requestedCountry);
+    const money = (amount) =>
+      new Intl.NumberFormat(storeMarket.IS_INTERNATIONAL ? "en-US" : "en-IN", {
+        style: "currency",
+        currency: storeMarket.CURRENCY,
+      }).format(amount);
+    const rate = (name, method, estimatedDays) => {
+      const price = storeMarket.shippingFee(method);
+      return { name, price, currency: storeMarket.CURRENCY, estimatedDays, isFree: price === 0 };
+    };
 
     if (!cleanZip) {
       return res.status(400).json({
-        error: `Please enter a postal PIN code for ${province}, ${country}`,
+        error: `Please enter a postal ${country === "India" ? "PIN " : ""}code for ${place}`,
       });
     }
 
     if (country === "India") {
-      if (!/^\d{6}$/.test(cleanZip)) {
-        return res.status(400).json({
-          error: `Enter a valid PIN code for ${province}, ${country}`,
-        });
-      }
-
       const prefixes = STATE_PIN_PREFIXES[province];
-      if (prefixes && prefixes.length > 0) {
-        const matches = prefixes.some((pfx) => cleanZip.startsWith(pfx));
-        if (!matches) {
-          return res.status(400).json({
-            error: `Enter a valid PIN code for ${province}, ${country}`,
-          });
-        }
+      const validPin =
+        /^\d{6}$/.test(cleanZip) &&
+        (!prefixes?.length || prefixes.some((prefix) => cleanZip.startsWith(prefix)));
+      if (!validPin) {
+        return res.status(400).json({ error: `Enter a valid PIN code for ${place}` });
       }
 
-      const isFree = true;
       const today = new Date();
       const minDate = new Date(today.getTime() + 3 * 24 * 60 * 60 * 1000);
       const maxDate = new Date(today.getTime() + 5 * 24 * 60 * 60 * 1000);
@@ -233,45 +237,28 @@ router.post(
         country,
         province,
         postalCode: cleanZip,
-        eligibleForFreeShipping: isFree,
+        eligibleForFreeShipping: true,
         freeShippingThreshold: 0,
         deliveryWindow: `${minDate.toLocaleDateString("en-IN", opts)} - ${maxDate.toLocaleDateString("en-IN", opts)}`,
         rates: [
-          {
-            name: "Standard Shipping",
-            price: 0,
-            currency: "INR",
-            estimatedDays: "3-5 business days",
-            isFree,
-          },
-          {
-            name: "Express Delivery",
-            price: 99,
-            currency: "INR",
-            estimatedDays: "1-2 business days",
-            isFree: false,
-          },
+          rate("Standard Shipping", "standard", "3-5 business days"),
+          rate("Express Delivery", "express", "1-2 business days"),
         ],
         message: `Standard Shipping: FREE for ${province}! (Estimated delivery in 3-5 days)`,
       });
     }
 
-    // International Shipping
+    if (!/^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$/.test(cleanZip)) {
+      return res.status(400).json({ error: `Enter a valid postal code for ${place}` });
+    }
+    const international = rate("International Express", "international_express", "7-10 business days");
     return res.json({
       country,
       province,
       postalCode: cleanZip,
-      eligibleForFreeShipping: false,
-      rates: [
-        {
-          name: "International Express",
-          price: 450,
-          currency: "INR",
-          estimatedDays: "7-10 business days",
-          isFree: false,
-        },
-      ],
-      message: `International Express: Rs. 450.00 to ${country} (Estimated delivery in 7-10 days)`,
+      eligibleForFreeShipping: international.isFree,
+      rates: [international],
+      message: `International Express: ${money(international.price)} to ${country} (Estimated delivery in 7-10 days)`,
     });
   }),
 );
@@ -300,7 +287,7 @@ router.get(
         id: ci.productId?.legacyId || ci.productId?._id,
         quantity: ci.quantity,
         priceSnapshot: ci.priceSnapshot,
-        product: ci.productId,
+        product: ci.productId ? storeMarket.toStorefrontProduct(ci.productId) : null,
       })),
     });
   }),
@@ -371,7 +358,7 @@ router.post(
             cartId: cart._id,
             productId: matched._id,
             quantity: Math.min(MAX_CART_QUANTITY, Math.max(1, Math.floor(Number(item.quantity)) || 1)),
-            priceSnapshot: matched.price,
+            priceSnapshot: storeMarket.storePrices(matched).price,
           });
         }
       }
