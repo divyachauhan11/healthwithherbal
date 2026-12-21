@@ -21,16 +21,16 @@ import {
  *   displayedConcerns: string[],
  * }}
  */
-export function useHomeProducts({ products, categories, navigationCategories, featuredCategoryIds }) {
+export function useHomeProducts({ products, categories, navigationCategories, featuredCategoryIds, homeProducts = {} }) {
   const [shelf, setShelf] = useState("Latest");
 
   const displayedConcerns = getConcernNames(categories);
   const featuredCategories = getFeaturedCategories(navigationCategories, featuredCategoryIds);
 
   // High rating products in decreasing order for Our Bestsellers
-  const bestsellerProducts = useMemo(() => getBestsellers(products), [products]);
+  const bestsellerProducts = useMemo(() => getBestsellers(homeProducts.topRated || products), [products, homeProducts.topRated]);
 
-  const shelfProducts = getShelfProducts(products, shelf);
+  const shelfProducts = getShelfProducts((shelf === "Top rated" ? homeProducts.topRated : shelf === "Featured" ? homeProducts.featured : homeProducts.latest) || products, shelf);
 
   return {
     shelf,

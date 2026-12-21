@@ -6,6 +6,8 @@ import { ProductTable } from "@/components/admin/tables";
  */
 export default function ProductsPage({
   rows,
+  serverPagination,
+  loading,
   query,
   setQuery,
   form,
@@ -38,6 +40,8 @@ export default function ProductsPage({
 
       <ProductTable
         rows={rows}
+        serverPagination={serverPagination}
+        loading={loading}
         onEdit={(item) => setForm({ kind: "products", item })}
         onDelete={(item) => remove("products", item)}
         onToggleStatus={onToggleActive}

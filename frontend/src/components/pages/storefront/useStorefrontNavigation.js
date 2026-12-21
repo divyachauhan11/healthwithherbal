@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { fetchProductDetails } from "@/lib/api";
 import {
   contentLabel,
   contentSlug,
@@ -34,6 +35,7 @@ import {
 export function useStorefrontNavigation({
   initialRoute,
   products,
+  registerProducts,
   currentUser,
   sessionReady,
   setCartOpen,
@@ -65,6 +67,24 @@ export function useStorefrontNavigation({
   });
   const [contentContext, setContentContext] = useState(null);
   const [accountStartTab, setAccountStartTab] = useState("overview");
+
+  const [productStatus, setProductStatus] = useState({ id: null, loading: false, error: "" });
+  useEffect(() => {
+    if (page !== "product" || !selectedId) return;
+    const controller = new AbortController();
+    setProductStatus({ id: selectedId, loading: true, error: "" });
+    fetchProductDetails(selectedId, { signal: controller.signal })
+      .then((product) => {
+        if (!controller.signal.aborted) {
+          registerProducts([product]);
+          setProductStatus({ id: selectedId, loading: false, error: "" });
+        }
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setProductStatus({ id: selectedId, loading: false, error: error.message });
+      });
+    return () => controller.abort();
+  }, [page, selectedId, registerProducts]);
 
   // A checkout URL can be opened directly, so enforce the same sign-in gate
   // used by the cart's checkout button after the saved session is restored.
@@ -178,6 +198,8 @@ export function useStorefrontNavigation({
     catalogView,
     catalogSearch,
     selectedProduct: findSelectedProduct(products, selectedId),
+    productLoading: page === "product" && selectedId && (productStatus.id !== selectedId || productStatus.loading),
+    productError: productStatus.id === selectedId ? productStatus.error : "",
     contentPage,
     contentContext,
     accountStartTab,

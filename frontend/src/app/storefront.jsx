@@ -47,10 +47,11 @@ export default function App({ initialRoute }) {
     openAuthModal: dialogs.openAuthModal,
   });
   const storeData = useStoreData();
-  const { products, categories, navigationCategories, brands, coupons } = storeData;
+  const { products, categories, navigationCategories, brands, coupons, ensureProducts } = storeData;
   const navigation = useStorefrontNavigation({
     initialRoute,
     products,
+    registerProducts: storeData.registerProducts,
     currentUser,
     sessionReady: session.sessionReady,
     setCartOpen: dialogs.setCartOpen,
@@ -67,7 +68,10 @@ export default function App({ initialRoute }) {
     addToCart,
     removeFromCart,
     changeQuantity,
-  } = useCart({ products, notify, setCartOpen: dialogs.setCartOpen });
+  } = useCart({ products, ensureProducts, notify, setCartOpen: dialogs.setCartOpen });
+  useEffect(() => {
+    if (wishlist.length) ensureProducts(wishlist).catch((error) => console.warn("Could not load saved products:", error));
+  }, [wishlist, ensureProducts]);
   const orders = useStorefrontOrders({ updateCart, navigate, notify });
 
   return (

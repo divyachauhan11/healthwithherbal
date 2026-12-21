@@ -53,8 +53,7 @@ export const getBestsellers = (products) =>
     .slice(0, 4);
 
 /**
- * Four products for a herbal-shelf tab: the top rated for "Top rated",
- * otherwise the first four.
+ * Four products for a herbal-shelf tab; Featured requires the Featured badge.
  * @param {Array<object>} products
  * @param {string} shelf One of {@link SHELF_TABS}.
  * @returns {Array<object>}
@@ -69,7 +68,9 @@ export const getShelfProducts = (products, shelf) =>
         )
         .slice(0, 4)
     : shelf === "Featured"
-      ? products.slice(0, 4)
+      ? products.filter((product) =>
+          (product.badge || "").split(",").some((tag) => tag.trim().toLowerCase() === "featured"),
+        ).slice(0, 4)
       : products.slice(0, 4);
 
 /**

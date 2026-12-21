@@ -60,13 +60,30 @@ function hasCustomerSession() {
 /** @returns {Promise<object>} Everything the storefront shell needs on load. */
 export const fetchStoreInit = () => apiGet("/store/init", noStore);
 
+/** A bounded page of catalog summaries, with totals from the server. */
+export const fetchProductsPage = (query, options = {}) =>
+  apiGet("/products", { ...noStore, ...options, query });
+
+export const fetchProductDetails = (id, options = {}) =>
+  apiGet(apiPath`/products/${id}`, { ...noStore, ...options });
+
+export async function fetchProductsByIds(ids) {
+  const unique = [...new Set(ids.map(String))];
+  const items = [];
+  for (let start = 0; start < unique.length; start += 100) {
+    const result = await apiGet("/products/lookup", { ...noStore, query: { ids: unique.slice(start, start + 100).join(",") } });
+    items.push(...(result.items || []));
+  }
+  return items;
+}
+
 /**
  * @param {string|Record<string, string>|URLSearchParams} [params] Extra filters
- *   (category, brand, q, sort, page) added after the default `limit=64`.
+ *   (category, brand, q, sort, page) added after the default `limit=24`.
  * @returns {Promise<Array>} Matching products.
  */
 export async function listProducts(params = "") {
-  const query = new URLSearchParams("limit=64");
+  const query = new URLSearchParams("limit=24");
   new URLSearchParams(params).forEach((value, key) => query.append(key, value));
   const result = await apiGet("/products", { ...noStore, query });
   return result.items || [];

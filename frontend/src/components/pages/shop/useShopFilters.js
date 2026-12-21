@@ -1,20 +1,19 @@
 "use client";
 import { useMemo, useState } from "react";
 import {
-  countFilterMatches,
-  filterShopProducts,
+  buildShopQuery,
   getCategoryViewNames,
+  getInitialShopFilters,
   getBrandOptions,
   getConcernOptions,
   getFormCategoryOptions,
   getShopHeading,
-  sortShopProducts,
   toggleListValue,
 } from "./shop-utils";
 
 /**
  * Owns the shop's search, facet, checkbox filters and sort order, and derives
- * the filter options, their counts and the filtered, sorted products.
+ * the filter options and the query sent to the backend.
  * @param {object} options
  * @param {string} [options.view] Catalogue view ("All Products", "Brands", "Shop by Concern" or a category/brand).
  * @param {string} [options.initialTerm] Initial search text.
@@ -25,13 +24,21 @@ import {
  *   options (`activeBrands`, `activeAyurvedicSubs`, `activeConcernSubs`),
  *   `filterCounts`, `filtered`, `sorted`, `activeFilterLabel` and `hasActiveFilters`.
  */
-export function useShopFilters({ view, initialTerm, products, categories, brands, navigationCategories = [] }) {
+export function useShopFilters({ view, initialTerm, categories, brands, navigationCategories = [] }) {
   const [sort, setSort] = useState("Featured");
-  const [term, setTerm] = useState(initialTerm || "");
-  const [selectedFacet, setSelectedFacet] = useState("");
+  const [term, setTerm] = useState(() => getInitialShopFilters(view, initialTerm).term);
   const [selectedCategories, setSelectedCategories] = useState([]);
-  const [selectedConcerns, setSelectedConcerns] = useState([]);
-  const [selectedBrands, setSelectedBrands] = useState([]);
+  const [selectedConcerns, setSelectedConcerns] = useState(() =>
+    view === "Shop by Concern" && initialTerm ? [initialTerm] : []);
+  const [selectedBrands, setSelectedBrands] = useState(() =>
+    view === "Brands" && initialTerm ? [initialTerm] : []);
+  // Directory pills and checkboxes share one selection, so they cannot
+  // silently apply conflicting filters for the same field.
+  const selectedFacet = view === "Brands" && selectedBrands.length === 1
+    ? selectedBrands[0]
+    : view === "Shop by Concern" && selectedConcerns.length === 1
+      ? selectedConcerns[0]
+      : "";
 
   // Active Brands from backend
   const activeBrands = useMemo(() => getBrandOptions(brands), [brands]);
@@ -42,26 +49,15 @@ export function useShopFilters({ view, initialTerm, products, categories, brands
   // Health Concerns from backend (type === "concern")
   const activeConcernSubs = useMemo(() => getConcernOptions(categories), [categories]);
 
-  // Compute live product counts for all filters
-  const filterCounts = useMemo(
-    () => countFilterMatches(products, activeConcernSubs),
-    [products, activeConcernSubs],
-  );
-
   const content = useMemo(() => getShopHeading(view), [view]);
   const categoryViewNames = useMemo(
     () => getCategoryViewNames(view, navigationCategories),
     [view, navigationCategories],
   );
 
-  const filtered = filterShopProducts(products, {
-    view,
-    categoryViewNames,
-    selectedFacet,
-    selectedCategories,
-    selectedConcerns,
-    selectedBrands,
-    term,
+  const query = buildShopQuery({
+    view, term, selectedFacet, sort, categoryViewNames,
+    selectedCategories, selectedBrands, selectedConcerns,
   });
 
   const toggleCategory = (cat) => {
@@ -75,23 +71,21 @@ export function useShopFilters({ view, initialTerm, products, categories, brands
   };
 
   const selectBrandFacet = (brand) => {
-    setSelectedFacet(brand);
-    setTerm(brand);
+    setSelectedBrands([brand]);
+    setTerm("");
   };
   const selectConcernFacet = (concern) => {
-    setSelectedFacet(concern);
+    setSelectedConcerns([concern]);
     setTerm("");
   };
 
   const clearAllFilters = () => {
     setTerm("");
-    setSelectedFacet("");
     setSelectedCategories([]);
     setSelectedConcerns([]);
     setSelectedBrands([]);
   };
 
-  const sorted = sortShopProducts(filtered, sort);
 
   return {
     sort,
@@ -105,10 +99,9 @@ export function useShopFilters({ view, initialTerm, products, categories, brands
     activeBrands,
     activeAyurvedicSubs,
     activeConcernSubs,
-    filterCounts,
+    filterCounts: { catMap: {}, concernMap: {}, brandMap: {} },
+    query,
     content,
-    filtered,
-    sorted,
     activeFilterLabel: term ? `Search: ${term}` : selectedFacet || content.title,
     hasActiveFilters: Boolean(
       term ||

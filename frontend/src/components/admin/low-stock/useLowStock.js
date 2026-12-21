@@ -16,8 +16,10 @@ import { filterLowStockProducts, isLowStockProduct } from "./low-stock-utils";
  *   setExactStock: (productId: string) => Promise<void>
  * }}
  */
-export function useLowStock({ rows, query, token, onRefresh }) {
-  const [stockFilter, setStockFilter] = useState("all");
+export function useLowStock({ rows, query, token, onRefresh, serverPagination }) {
+  const [localStockFilter, setLocalStockFilter] = useState("all");
+  const stockFilter = serverPagination?.stock || localStockFilter;
+  const setStockFilter = serverPagination?.setStock || setLocalStockFilter;
   const [restockingId, setRestockingId] = useState(null);
   const [customStockInputs, setCustomStockInputs] = useState({});
 
@@ -27,8 +29,8 @@ export function useLowStock({ rows, query, token, onRefresh }) {
   );
 
   const displayedItems = useMemo(
-    () => filterLowStockProducts(lowStockItems, stockFilter, query),
-    [lowStockItems, stockFilter, query],
+    () => serverPagination ? lowStockItems : filterLowStockProducts(lowStockItems, stockFilter, query),
+    [lowStockItems, stockFilter, query, serverPagination],
   );
 
   const updateStockQuantity = async ({ productId, quantity, reason, onSuccess }) => {
