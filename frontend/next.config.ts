@@ -3,8 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   async rewrites() {
     const apiServerUrl = (
-      // process.env.API_SERVER_URL || "http://127.0.0.1:4000/api"
-     "https://api.healthwithherbal.in/api"
+      process.env.API_SERVER_URL || "http://127.0.0.1:4000/api"
+    //  "https://api.healthwithherbal.in/api"
     ).replace(/\/$/, "");
 
     return [

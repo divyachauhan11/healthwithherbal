@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   createAdminUser,
+  fetchAdminProduct,
   saveAdminRecord,
   setAdminProductActive,
   updateAdminUser,
@@ -29,7 +30,27 @@ import { canViewAdminPage, singularKind } from "./admin-portal-utils";
  * }}
  */
 export function useAdminMutations({ token, user, page, load, setData, notify, setBusy }) {
-  const [form, setForm] = useState(null);
+  const [form, updateForm] = useState(null);
+  const formRequest = useRef(0);
+  const loadingProduct = useRef(false);
+  const setForm = async (nextForm) => {
+    const request = ++formRequest.current;
+    if (nextForm?.kind !== "products" || !nextForm.item?._id) {
+      if (loadingProduct.current) { loadingProduct.current = false; setBusy(false); }
+      updateForm(nextForm);
+      return;
+    }
+    loadingProduct.current = true;
+    setBusy(true);
+    try {
+      const item = await fetchAdminProduct(nextForm.item._id, token);
+      if (request === formRequest.current) updateForm({ ...nextForm, item });
+    } catch (error) {
+      if (request === formRequest.current) notify(error.message || "Could not load product.", "error");
+    } finally {
+      if (request === formRequest.current) { loadingProduct.current = false; setBusy(false); }
+    }
+  };
 
   const save = async (body) => {
     setBusy(true);

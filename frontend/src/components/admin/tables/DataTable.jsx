@@ -41,6 +41,7 @@ import {
  * @param {string} tableClassName - Optional table element class
  */
 export function DataTable({
+  serverPagination,
   columns = [],
   data = [],
   rows,
@@ -58,27 +59,29 @@ export function DataTable({
   tableClassName = "",
 }) {
   const { safeData, activeColumns, sortConfig, handleSort, tablePagination, displayedRows } =
-    useDataTable({ columns, data, rows, pageSize, pagination });
+    useDataTable({ columns, data, rows, pageSize, pagination: pagination && !serverPagination });
+  const visibleRows = serverPagination ? safeData : displayedRows;
+  const pager = serverPagination ? { page: serverPagination.page, pageSize: serverPagination.limit } : tablePagination;
 
   return (
     <div className={`datatable-container ${className}`}>
       <div className="table-wrap">
         <table className={tableClassName}>
-          <DataTableHead columns={activeColumns} sortConfig={sortConfig} onSort={handleSort} />
+          <DataTableHead columns={activeColumns} sortConfig={serverPagination?.sort || sortConfig} onSort={serverPagination?.onSort || handleSort} />
           <tbody>
             {loading ? (
               // Skeleton Loading Rows
               <DataTableSkeletonRows columns={activeColumns} rowCount={skeletonRows} />
-            ) : displayedRows.length > 0 ? (
+            ) : visibleRows.length > 0 ? (
               // Data Rows
-              displayedRows.map((row, rIdx) => (
+              visibleRows.map((row, rIdx) => (
                 <DataTableRow
                   key={resolveRowKey(rowKey, row, rIdx)}
                   row={row}
                   rowIndex={rIdx}
                   columns={activeColumns}
-                  page={tablePagination.page}
-                  pageSize={tablePagination.pageSize}
+                  page={pager.page}
+                  pageSize={pager.pageSize}
                   onRowClick={onRowClick}
                   rowClassName={rowClassName}
                 />
@@ -94,13 +97,13 @@ export function DataTable({
       </div>
 
       {/* Pagination Bar */}
-      {pagination && !loading && safeData.length > 0 && (
+      {pagination && !loading && (serverPagination?.total > 0 || safeData.length > 0) && (
         <TablePagination
-          totalItems={tablePagination.totalItems}
-          page={tablePagination.page}
-          setPage={tablePagination.setPage}
-          pageSize={tablePagination.pageSize}
-          onPageSizeChange={tablePagination.setPageSize}
+          totalItems={serverPagination?.total ?? tablePagination.totalItems}
+          page={pager.page}
+          setPage={serverPagination?.setPage || tablePagination.setPage}
+          pageSize={pager.pageSize}
+          onPageSizeChange={serverPagination?.setPageSize || tablePagination.setPageSize}
           pageSizeOptions={pageSizeOptions}
         />
       )}

@@ -16,6 +16,8 @@ import { LowStockRestockControls } from "./LowStockRestockControls";
  */
 export function LowStockTable({
   items,
+  serverPagination,
+  loading,
   query,
   restockingId,
   customStockInputs,
@@ -31,6 +33,8 @@ export function LowStockTable({
       className="low-stock-data-table"
       tableClassName="low-stock-table"
       data={items}
+      serverPagination={serverPagination}
+      loading={loading}
       rowKey="_id"
       pageSize={10}
       pageSizeOptions={[10, 25, 50]}

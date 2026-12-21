@@ -14,7 +14,6 @@ import {
 } from "@/components/pages/shop";
 
 const shopProductId = (product) => product.id || product._id;
-const PRODUCTS_PER_PAGE = 12;
 
 /**
  * Catalogue page: heading, brand/concern facets, filter sidebar, results
@@ -42,37 +41,23 @@ export function ShopPage({
   view,
   initialTerm,
   openCatalog,
-  products: productsProp = [],
+  registerProducts,
   categories: categoriesProp = [],
   navigationCategories = [],
   brands: brandsProp = [],
 }) {
-  const [page, setPage] = useState(1);
-  const catalog = useShopCatalog({
-    products: productsProp,
-    categories: categoriesProp,
-    brands: brandsProp,
-  });
-  const filters = useShopFilters({ view, initialTerm, navigationCategories, ...catalog });
-  const totalPages = Math.max(1, Math.ceil(filters.sorted.length / PRODUCTS_PER_PAGE));
-  const currentPage = Math.min(page, totalPages);
-  const visibleProducts = filters.sorted.slice(
-    (currentPage - 1) * PRODUCTS_PER_PAGE,
-    currentPage * PRODUCTS_PER_PAGE,
-  );
-
+  const filters = useShopFilters({ view, initialTerm, navigationCategories, categories: categoriesProp, brands: brandsProp });
+  const [pagination, setPagination] = useState({ query: "", page: 1 });
+  const currentPage = pagination.query === filters.query ? pagination.page : 1;
+  const catalog = useShopCatalog({ query: filters.query, page: currentPage, registerProducts });
+  const setPage = (page) => setPagination({ query: filters.query, page });
+  const visibleProducts = catalog.items;
+  const totalPages = Math.max(1, catalog.pages);
   useEffect(() => {
-    setPage(1);
-  }, [
-    view,
-    initialTerm,
-    filters.term,
-    filters.sort,
-    filters.selectedFacet,
-    filters.selectedCategories,
-    filters.selectedConcerns,
-    filters.selectedBrands,
-  ]);
+    if (!catalog.loading && currentPage > totalPages) {
+      setPagination({ query: filters.query, page: totalPages });
+    }
+  }, [catalog.loading, currentPage, totalPages, filters.query]);
 
   return (
     <main className="shop-page page-width">
@@ -81,7 +66,7 @@ export function ShopPage({
         title={filters.content.title}
         copy={filters.content.copy}
       >
-        {filters.filtered.length} products
+        {catalog.total} products
       </CatalogHeading>
 
       {/* Top Brands Directory Pills */}
@@ -130,7 +115,9 @@ export function ShopPage({
             onSortChange={filters.setSort}
           />
 
-          <ProductGrid
+          {catalog.loading && <p role="status">Loading products…</p>}
+          {catalog.error && <p role="alert">{catalog.error}</p>}
+          {!catalog.loading && !catalog.error && <ProductGrid
             className="shop-products"
             products={visibleProducts}
             getId={shopProductId}
@@ -141,15 +128,15 @@ export function ShopPage({
             openProduct={openProduct}
             openCatalog={openCatalog}
           >
-            {!filters.sorted.length && (
+            {!visibleProducts.length && (
               <ShopEmptyState onReset={filters.clearAllFilters} />
             )}
-          </ProductGrid>
-          <ProductPagination
+          </ProductGrid>}
+          {!catalog.loading && !catalog.error && <ProductPagination
             page={currentPage}
             totalPages={totalPages}
             onPageChange={setPage}
-          />
+          />}
         </section>
       </div>
     </main>

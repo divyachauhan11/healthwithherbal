@@ -15,17 +15,20 @@ import { useInventoryAlert } from "./useInventoryAlert";
  * @param {number} [props.activeProductCount=0] Active catalog size (for the percentage).
  * @param {() => void} [props.onViewAll] Opens the low stock page.
  */
-export function InventoryAlert({ products = [], activeProductCount = 0, onViewAll }) {
-  const { lowStock, visible, percentage } = useInventoryAlert(products, activeProductCount);
+export function InventoryAlert({ products = [], activeProductCount = 0, totalCount, onViewAll }) {
+  const { lowStock, visible } = useInventoryAlert(products, activeProductCount);
+
+  const count = totalCount ?? lowStock.length;
+  const percentage = activeProductCount ? Math.round(count / activeProductCount * 100) : 0;
 
   return (
-    <DashboardPanel title="Inventory alert" description={getInventoryAlertSummary(lowStock.length, percentage)} className="stock" action={<InventoryAlertViewAll count={lowStock.length} onViewAll={onViewAll} />}>
+    <DashboardPanel title="Inventory alert" description={getInventoryAlertSummary(count, percentage)} className="stock" action={<InventoryAlertViewAll count={count} onViewAll={onViewAll} />}>
       <div className="stock-items-container">
         {visible.length ? visible.map((product) => (
           <InventoryAlertRow key={product._id} product={product} />
         )) : <Empty>All active products are above their stock threshold.</Empty>}
       </div>
-      {lowStock.length > 7 && <InventoryAlertFooter total={lowStock.length} onViewAll={onViewAll} />}
+      {count > 7 && <InventoryAlertFooter total={count} onViewAll={onViewAll} />}
     </DashboardPanel>
   );
 }

@@ -13,6 +13,8 @@ import { getProductColumns } from "./product-columns";
  */
 export function ProductTable({
   rows = [],
+  serverPagination,
+  loading,
   onEdit,
   onDelete,
   onToggleStatus,
@@ -25,6 +27,8 @@ export function ProductTable({
 
   return (
     <DataTable
+      serverPagination={serverPagination}
+      loading={loading}
       columns={columns}
       data={rows}
       pageSize={initialPageSize}

@@ -5,15 +5,15 @@ import { AlertTriangle, Package, TrendingUp } from "lucide-react";
  * @param {{targetRows: Array<Object>, activeFilter?: string, onStockFilterChange?: (filter: string) => void}} context
  * @returns {Array<Object>} StatCard props.
  */
-export function getLowStockStatCards({ targetRows, activeFilter, onStockFilterChange }) {
-  const outOfStockCount = targetRows.filter(
+export function getLowStockStatCards({ stats = {}, targetRows, activeFilter, onStockFilterChange }) {
+  const outOfStockCount = stats.stockCounts?.out ?? targetRows.filter(
     (item) => Number(item.stockQty ?? 0) === 0,
   ).length;
-  const criticalCount = targetRows.filter((item) => {
+  const criticalCount = stats.stockCounts?.critical ?? targetRows.filter((item) => {
     const quantity = Number(item.stockQty ?? 0);
     return quantity > 0 && quantity <= 4;
   }).length;
-  const warningCount = targetRows.filter((item) => {
+  const warningCount = stats.stockCounts?.warning ?? targetRows.filter((item) => {
     const quantity = Number(item.stockQty ?? 0);
     return quantity >= 5 && quantity < 10;
   }).length;
@@ -22,7 +22,7 @@ export function getLowStockStatCards({ targetRows, activeFilter, onStockFilterCh
     {
       id: "low-stock-all",
       label: "Total low stock",
-      value: targetRows.length,
+      value: stats.stockCounts?.total ?? targetRows.length,
       badge: "All items",
       sub: "Items below their stock threshold",
       tone: "forest",

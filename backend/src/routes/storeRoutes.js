@@ -24,6 +24,7 @@ const {
 } = require("../constants/statuses");
 const { rateLimit } = require("express-rate-limit");
 
+const { serializeProduct } = require("../utils/productQuery");
 const router = express.Router();
 const isCouponUsageLimitReached = (coupon) =>
   coupon.usageLimit != null &&
@@ -84,13 +85,17 @@ const STATE_PIN_PREFIXES = {
   Odisha: ["75", "76", "77"],
 };
 
-// GET /api/store/init - Full store data from MongoDB in a single call
+// GET /api/store/init - Navigation metadata and bounded homepage sections
 router.get(
   "/init",
   asyncHandler(async (_req, res) => {
-    const [productsRaw, categories, navigationCategories, brands, coupons, blogs, reviews, announcementSetting, featuredCategorySetting, returnExchangeSetting] =
+    const [productGroups, categories, navigationCategories, brands, coupons, blogs, reviews, announcementSetting, featuredCategorySetting, returnExchangeSetting] =
       await Promise.all([
-        Product.find({ active: true }).sort({ legacyId: 1 }).lean(),
+        Promise.all([
+          Product.find({ active: true }).select("-description").sort({ createdAt: -1, _id: -1 }).limit(6).lean(),
+          Product.find({ active: true }).select("-description").sort({ rating: -1, reviews: -1, _id: 1 }).limit(4).lean(),
+          Product.find({ active: true, badge: /(^|,)\s*featured\s*(,|$)/i }).select("-description").sort({ createdAt: -1, _id: -1 }).limit(4).lean(),
+        ]),
         getStoreCategories(),
         getStoreNavigationCategories(),
         Brand.find({ isActive: { $ne: false } }).sort({ name: 1 }).lean(),
@@ -101,6 +106,7 @@ router.get(
         BlogPost.find({ status: BLOG_POST_STATUSES[1] })
           .populate("authorId", "name email")
           .sort({ publishedAt: -1 })
+          .limit(6)
           .lean(),
         ProductReview.find({ isApproved: true })
           .populate("productId", "title legacyId")
@@ -125,15 +131,12 @@ router.get(
       ? featuredCategoryIds.slice(0, 4)
       : parentCategories.slice(0, 4).map((category) => String(category._id));
 
-    const products = productsRaw.map(({ legacyId, ...p }) => ({
-      ...p,
-      rating: Number(p.rating) || 0,
-      reviews: Number(p.reviews) || 0,
-      id: legacyId || p._id,
-    }));
+    const [latest, topRated, featured] = productGroups.map((items) => items.map(serializeProduct));
+    const products = [...new Map([...latest, ...topRated, ...featured].map((p) => [String(p._id), p])).values()];
 
     res.json({
       products,
+      homeProducts: { latest, topRated, featured },
       categories,
       navigationCategories,
       featuredCategoryIds: effectiveFeaturedCategoryIds,

@@ -28,6 +28,9 @@ import {
  */
 export function ProductPage({
   product,
+  registerProducts,
+  loading,
+  error,
   onAdd,
   wished,
   onWish,
@@ -40,8 +43,10 @@ export function ProductPage({
 }) {
   const { quantity, setQuantity, maxAddQuantity } = useProductQuantity({ product, cart });
   const { galleryImages, displayedImage, setDisplayedImage } = useProductGallery(product);
-  const relatedProducts = useRelatedProducts(product, products);
+  const relatedProducts = useRelatedProducts(product, products, registerProducts);
   const { productReviews, realReviewsCount, realRating } = useProductReviews({ product, reviews });
+
+  if (loading || error) return <main className="page-width product-page" role={error ? "alert" : "status"}><p>{error || "Loading product…"}</p></main>;
 
   if (!product) {
     return (

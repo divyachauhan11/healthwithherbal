@@ -14,7 +14,9 @@
     "db:setup": "npm run db:init && npm run seed",
     "test:auth": "node scripts/test-auth-brevo.js",
     "test:cloudinary": "node scripts/test-cloudinary.js",
-    "migrate:cloudinary": "node scripts/migrate-to-cloudinary.js"
+    "migrate:cloudinary": "node scripts/migrate-to-cloudinary.js",
+    "test:catalog": "node --test test/catalog-query.test.js",
+    "test:catalog:integration": "node scripts/test-catalog-pagination.js"
   },
   "dependencies": {
     "cloudinary": "^2.11.0",
