@@ -13,8 +13,8 @@ router.get(
     const limit = Math.min(48, Math.max(1, Number.parseInt(req.query.limit, 10) || 24));
     const filter = { active: true };
 
-    if (req.query.category) filter.category = req.query.category;
-    if (req.query.brand) filter.brand = req.query.brand;
+    if (req.query.category) filter.category = String(req.query.category);
+    if (req.query.brand) filter.brand = String(req.query.brand);
     if (req.query.q) {
       const search = new RegExp(escapeRegex(String(req.query.q).slice(0, 80)), "i");
       filter.$or = [{ title: search }, { brand: search }, { category: search }, { description: search }];

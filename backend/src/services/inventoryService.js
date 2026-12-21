@@ -1,4 +1,30 @@
 /**
+ * Atomically lowers a product's stock by `quantity`, never below zero.
+ * Mongoose 9 only accepts an aggregation-pipeline update when
+ * `updatePipeline` is set; without it the update throws.
+ * @param {import("mongoose").Model} Product Product model.
+ * @param {*} productId Product `_id`.
+ * @param {number} quantity Units to deduct.
+ * @returns {Promise<{_id: *, stockQty: number}|null>} The product as it was
+ *   before the deduction, or null when it no longer exists.
+ */
+function deductStock(Product, productId, quantity) {
+  return Product.findOneAndUpdate(
+    { _id: productId },
+    [
+      {
+        $set: {
+          stockQty: {
+            $max: [0, { $subtract: [{ $ifNull: ["$stockQty", 0] }, quantity] }],
+          },
+        },
+      },
+    ],
+    { updatePipeline: true, returnDocument: "before", projection: { stockQty: 1 } },
+  ).lean();
+}
+
+/**
  * Restores stock for order items when an order is cancelled by an admin.
  * @param {object} options Model dependencies and order details.
  * @returns {Promise<void>}
@@ -46,22 +72,10 @@ async function redeductCancelledOrderStock({
 }) {
   for (const item of orderItems) {
     if (!item.productId) continue;
-    const product = await Product.findById(item.productId).select("stockQty");
+    const product = await deductStock(Product, item.productId, item.quantity);
     if (product) {
       const before = product.stockQty || 0;
       const after = Math.max(0, before - item.quantity);
-      await Product.updateOne(
-        { _id: product._id },
-        [
-          {
-            $set: {
-              stockQty: {
-                $max: [0, { $subtract: ["$stockQty", item.quantity] }],
-              },
-            },
-          },
-        ],
-      );
       await InventoryLog.create({
         productId: product._id,
         orderId: order._id,
@@ -122,28 +136,10 @@ async function logEditedProductStockChange({ InventoryLog, before, product }) {
  * @param {object} options Model dependencies and order item details.
  * @returns {Promise<void>}
  */
-async function deductStockForPaidOrder({
-  Product,
-  InventoryLog,
-  item,
-  product,
-  order,
-}) {
+async function deductStockForPaidOrder({ Product, InventoryLog, item, order }) {
+  const product = await deductStock(Product, item.product, item.quantity);
   const before = product ? product.stockQty ?? 0 : 0;
   const after = Math.max(0, before - item.quantity);
-
-  await Product.updateOne(
-    { _id: item.product },
-    [
-      {
-        $set: {
-          stockQty: {
-            $max: [0, { $subtract: ["$stockQty", item.quantity] }],
-          },
-        },
-      },
-    ],
-  );
 
   await InventoryLog.create({
     productId: item.product,

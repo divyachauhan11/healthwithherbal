@@ -2,15 +2,20 @@ const express = require("express");
 const mongoose = require("mongoose");
 const Order = require("../models/Order");
 const Address = require("../models/Address");
-const User = require("../models/User");
 const Wishlist = require("../models/Wishlist");
 const Product = require("../models/Product");
 const ReturnExchangeRequest = require("../models/ReturnExchangeRequest");
 const { requireUserSession } = require("../middleware/userSession");
 const { validateObjectId } = require("../middleware/validateObjectId");
 const { normalizePhone } = require("../utils/string");
+const { ownOrdersFilter, ownAddressesFilter } = require("../utils/ownership");
 
 const router = express.Router();
+
+/** Most recent orders returned by the account's order history. */
+const MAX_ORDERS_LISTED = 200;
+/** Saved addresses one customer may keep. */
+const MAX_ADDRESSES_PER_CUSTOMER = 20;
 
 function validateAddressInput({ fullName, phone, line1, line2, city, state, postalCode, country, tag } = {}) {
   const namePattern = /^(?=.*\p{L})[\p{L}\p{M} .'’-]+$/u;
@@ -87,67 +92,19 @@ router.delete("/wishlist/:productId", requireUserSession, async (req, res) => {
   }
 });
 
+// Every route below acts on the signed-in customer's own records. The owner
+// always comes from the session (`req.user`); ids, emails or phone numbers in
+// the request are never used to pick whose data is read or changed.
+
 // -----------------------------------------------------------------------------
 // GET /api/user/orders
-// Returns all orders from MongoDB for a given user (by phone, email, or userId)
+// Returns the signed-in customer's orders
 // -----------------------------------------------------------------------------
-router.get("/orders", async (req, res) => {
+router.get("/orders", requireUserSession, async (req, res) => {
   try {
-    const { phone, email, userId } = req.query;
-    const cleanPhone = normalizePhone(phone);
-    const cleanEmail = (email || "").trim().toLowerCase();
-
-    const orConditions = [];
-
-    if (userId && mongoose.isValidObjectId(userId)) {
-      orConditions.push({ userId: new mongoose.Types.ObjectId(userId) });
-    }
-
-    if (cleanEmail) {
-      orConditions.push(
-        { "customer.email": cleanEmail },
-        { guestEmail: cleanEmail },
-        { "shippingAddress.email": cleanEmail },
-      );
-    }
-
-    if (cleanPhone && cleanPhone.length >= 10) {
-      const phoneRegex = new RegExp(`${cleanPhone}$`);
-      orConditions.push(
-        { "shippingAddress.phone": cleanPhone },
-        { "shippingAddress.phone": `+91${cleanPhone}` },
-        { "shippingAddress.phone": phoneRegex },
-        { "customer.phone": cleanPhone },
-        { "customer.phone": `+91${cleanPhone}` },
-        { "customer.phone": phoneRegex },
-      );
-
-      // Also check if any User has this phone and find by their _id
-      const dbUser = await User.findOne({
-        $or: [
-          { phone: cleanPhone },
-          { phone: `+91${cleanPhone}` },
-          { phone: phoneRegex },
-        ],
-      }).select("_id email");
-
-      if (dbUser) {
-        orConditions.push({ userId: dbUser._id });
-        if (dbUser.email) {
-          orConditions.push(
-            { "customer.email": dbUser.email.toLowerCase() },
-            { guestEmail: dbUser.email.toLowerCase() },
-          );
-        }
-      }
-    }
-
-    if (orConditions.length === 0) {
-      return res.json({ success: true, count: 0, orders: [] });
-    }
-
-    const orders = await Order.find({ $or: orConditions })
+    const orders = await Order.find(ownOrdersFilter(req.user))
       .sort({ createdAt: -1 })
+      .limit(MAX_ORDERS_LISTED)
       .lean();
     const returnRequests = orders.length
       ? await ReturnExchangeRequest.find({ orderId: { $in: orders.map((order) => order._id) } })
@@ -177,42 +134,13 @@ router.get("/orders", async (req, res) => {
 
 // -----------------------------------------------------------------------------
 // GET /api/user/addresses
-// Returns saved addresses from MongoDB for this customer
+// Returns the signed-in customer's saved addresses
 // -----------------------------------------------------------------------------
-router.get("/addresses", async (req, res) => {
+router.get("/addresses", requireUserSession, async (req, res) => {
   try {
-    const { phone, email, userId } = req.query;
-    const cleanPhone = normalizePhone(phone);
-    const cleanEmail = (email || "").trim().toLowerCase();
-
-    const orConditions = [];
-
-    if (userId && mongoose.isValidObjectId(userId)) {
-      orConditions.push({ userId: new mongoose.Types.ObjectId(userId) });
-    }
-
-    if (cleanEmail) {
-      orConditions.push({ userEmail: cleanEmail });
-    }
-
-    if (cleanPhone && cleanPhone.length >= 10) {
-      const phoneRegex = new RegExp(`${cleanPhone}$`);
-      orConditions.push(
-        { userPhone: cleanPhone },
-        { userPhone: `+91${cleanPhone}` },
-        { userPhone: phoneRegex },
-        { phone: cleanPhone },
-        { phone: `+91${cleanPhone}` },
-        { phone: phoneRegex },
-      );
-    }
-
-    if (orConditions.length === 0) {
-      return res.json({ success: true, count: 0, addresses: [] });
-    }
-
-    const addresses = await Address.find({ $or: orConditions })
+    const addresses = await Address.find(ownAddressesFilter(req.user))
       .sort({ isDefault: -1, createdAt: -1 })
+      .limit(MAX_ADDRESSES_PER_CUSTOMER)
       .lean();
 
     return res.json({
@@ -226,67 +154,69 @@ router.get("/addresses", async (req, res) => {
   }
 });
 
+/**
+ * Address fields a customer may set, cleaned. Ownership fields are not part
+ * of it: they come from the session.
+ * @param {object} body Request body that passed `validateAddressInput`.
+ * @returns {object}
+ */
+function addressFieldsFrom(body) {
+  const text = (value, fallback = "") => String(value || fallback).trim();
+  return {
+    fullName: text(body.fullName),
+    phone: text(body.phone),
+    line1: text(body.line1),
+    line2: text(body.line2),
+    city: text(body.city),
+    state: text(body.state),
+    postalCode: text(body.postalCode),
+    country: text(body.country, "India"),
+    tag: text(body.tag, "Home").slice(0, 40),
+  };
+}
+
+/** Ownership fields stored on an address, taken from the session. */
+function addressOwnerFields(user) {
+  const phone = normalizePhone(user.phone);
+  return {
+    userId: user._id,
+    userEmail: String(user.email || "").trim().toLowerCase(),
+    userPhone: phone ? `+91${phone}` : "",
+  };
+}
+
+function findAddressInputError(body = {}) {
+  const { fullName, line1, city, postalCode } = body;
+  if (!fullName || !line1 || !city || !postalCode) {
+    return "Full name, address line 1, city, and postal code are required.";
+  }
+  return validateAddressInput(body);
+}
+
 // -----------------------------------------------------------------------------
 // POST /api/user/addresses
-// Save a new address in MongoDB
+// Save a new address for the signed-in customer
 // -----------------------------------------------------------------------------
-router.post("/addresses", async (req, res) => {
+router.post("/addresses", requireUserSession, async (req, res) => {
   try {
-    const {
-      fullName,
-      phone,
-      line1,
-      line2,
-      city,
-      state,
-      postalCode,
-      country,
-      tag,
-      isDefault,
-      userPhone,
-      userEmail,
-      userId,
-    } = req.body;
+    const inputError = findAddressInputError(req.body);
+    if (inputError) return res.status(400).json({ error: inputError });
 
-    if (!fullName || !line1 || !city || !postalCode) {
+    const owned = ownAddressesFilter(req.user);
+    if ((await Address.countDocuments(owned)) >= MAX_ADDRESSES_PER_CUSTOMER) {
       return res.status(400).json({
-        error: "Full name, address line 1, city, and postal code are required.",
+        error: `You can save up to ${MAX_ADDRESSES_PER_CUSTOMER} addresses. Remove one to add another.`,
       });
     }
-    const validationError = validateAddressInput(req.body);
-    if (validationError) return res.status(400).json({ error: validationError });
 
-    const cleanUserPhone = normalizePhone(userPhone || phone);
-    const cleanUserEmail = (userEmail || "").trim().toLowerCase();
-
-    // If marked default, unset default on other addresses for this user
-    if (isDefault) {
-      const unsetQuery = [];
-      if (cleanUserPhone) {
-        unsetQuery.push({ userPhone: new RegExp(`${cleanUserPhone}$`) });
-      }
-      if (cleanUserEmail) {
-        unsetQuery.push({ userEmail: cleanUserEmail });
-      }
-      if (unsetQuery.length > 0) {
-        await Address.updateMany({ $or: unsetQuery }, { $set: { isDefault: false } });
-      }
-    }
+    const isDefault = Boolean(req.body.isDefault);
+    // A new default replaces the previous one among this customer's addresses.
+    if (isDefault) await Address.updateMany(owned, { $set: { isDefault: false } });
 
     const newAddress = await Address.create({
-      userId: userId && mongoose.isValidObjectId(userId) ? userId : null,
-      userPhone: cleanUserPhone ? `+91${cleanUserPhone}` : "",
-      userEmail: cleanUserEmail,
-      fullName: fullName.trim(),
-      phone: phone ? String(phone).trim() : cleanUserPhone ? `+91${cleanUserPhone}` : "",
-      line1: line1.trim(),
-      line2: (line2 || "").trim(),
-      city: city.trim(),
-      state: (state || "").trim(),
-      postalCode: postalCode.trim(),
-      country: (country || "India").trim(),
-      tag: (tag || "Home").trim(),
-      isDefault: Boolean(isDefault),
+      ...addressFieldsFrom(req.body),
+      ...addressOwnerFields(req.user),
+      isDefault,
     });
 
     return res.status(201).json({
@@ -301,88 +231,53 @@ router.post("/addresses", async (req, res) => {
 });
 
 // PUT /api/user/addresses/:id
-// Update an existing saved delivery address.
+// Update one of the signed-in customer's saved addresses.
 router.put(
   "/addresses/:id",
+  requireUserSession,
   validateObjectId("id", { message: "Invalid address ID." }),
   async (req, res) => {
-  try {
-    const { id } = req.params;
+    try {
+      const inputError = findAddressInputError(req.body);
+      if (inputError) return res.status(400).json({ error: inputError });
 
-    const {
-      fullName,
-      phone,
-      line1,
-      line2,
-      city,
-      state,
-      postalCode,
-      country,
-      tag,
-      userPhone,
-      userEmail,
-      userId: ownerId,
-    } = req.body;
-    if (!fullName || !line1 || !city || !postalCode) {
-      return res.status(400).json({
-        error: "Full name, address line 1, city, and postal code are required.",
-      });
+      const address = await Address.findOneAndUpdate(
+        { _id: req.params.id, ...ownAddressesFilter(req.user) },
+        { $set: { ...addressFieldsFrom(req.body), ...addressOwnerFields(req.user) } },
+        { returnDocument: "after", runValidators: true },
+      );
+
+      if (!address) {
+        return res.status(404).json({ error: "Saved address not found." });
+      }
+      return res.json({ success: true, address });
+    } catch (error) {
+      console.error("Error updating address:", error);
+      return res.status(500).json({ error: "Could not update saved address." });
     }
-    const validationError = validateAddressInput(req.body);
-    if (validationError) return res.status(400).json({ error: validationError });
-
-    const cleanUserPhone = normalizePhone(userPhone || phone);
-    const cleanUserEmail = String(userEmail || "").trim().toLowerCase();
-
-    const address = await Address.findByIdAndUpdate(
-      id,
-      {
-        $set: {
-          fullName: String(fullName).trim(),
-          phone: phone ? String(phone).trim() : "",
-          line1: String(line1).trim(),
-          line2: String(line2 || "").trim(),
-          city: String(city).trim(),
-          state: String(state || "").trim(),
-          postalCode: String(postalCode).trim(),
-          country: String(country || "India").trim(),
-          tag: String(tag || "Home").trim(),
-          userPhone: cleanUserPhone ? `+91${cleanUserPhone}` : "",
-          userEmail: cleanUserEmail,
-          userId: ownerId && mongoose.isValidObjectId(ownerId) ? ownerId : null,
-        },
-      },
-      { new: true, runValidators: true },
-    );
-
-    if (!address) {
-      return res.status(404).json({ error: "Saved address not found." });
-    }
-    return res.json({ success: true, address });
-  } catch (error) {
-    console.error("Error updating address:", error);
-    return res.status(500).json({ error: "Could not update saved address." });
-  }
   },
 );
 
 // -----------------------------------------------------------------------------
 // DELETE /api/user/addresses/:id
-// Remove a saved address from MongoDB
+// Remove one of the signed-in customer's saved addresses
 // -----------------------------------------------------------------------------
 router.delete(
   "/addresses/:id",
+  requireUserSession,
   validateObjectId("id", { message: "Invalid address ID." }),
   async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    await Address.findByIdAndDelete(id);
-    return res.json({ success: true, message: "Address deleted." });
-  } catch (error) {
-    console.error("Error deleting address:", error);
-    return res.status(500).json({ error: "Could not delete address." });
-  }
+    try {
+      const deleted = await Address.findOneAndDelete({
+        _id: req.params.id,
+        ...ownAddressesFilter(req.user),
+      });
+      if (!deleted) return res.status(404).json({ error: "Saved address not found." });
+      return res.json({ success: true, message: "Address deleted." });
+    } catch (error) {
+      console.error("Error deleting address:", error);
+      return res.status(500).json({ error: "Could not delete address." });
+    }
   },
 );
 

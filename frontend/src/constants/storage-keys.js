@@ -17,6 +17,8 @@ export const STORAGE_KEYS = Object.freeze({
   STORE_INIT_CACHE: "hwh_store_init",
   /** Most recently placed order, used by the order-confirmation page. */
   LAST_ORDER: "hwh_last_order",
+  /** Receipts (order number -> token) that let this browser view orders it just paid for. */
+  ORDER_RECEIPTS: "hwh_order_receipts",
   /** Anonymous visitor ID used for blog views and likes. */
   BLOG_VISITOR_ID: "hwh_blog_visitor_id",
   /** Cross-tab order status broadcast (written by admin, read by customer tabs). */

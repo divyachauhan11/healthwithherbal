@@ -6,8 +6,7 @@ const {
 } = require("../services/brevoService");
 const { ADMIN_ROLES } = require("../constants/roles");
 
-const GENERIC_MESSAGE = "Password reset instructions will be sent shortly.";
-const ACCOUNT_NOT_FOUND_MESSAGE = "No active admin or employee account is registered with this email address.";
+const GENERIC_MESSAGE = "If an admin or employee account uses this email address, password reset instructions will be sent shortly.";
 
 function createForgotPasswordController({ User }) {
   return async function forgotPasswordController(req, res) {
@@ -23,8 +22,10 @@ function createForgotPasswordController({ User }) {
         isActive: true,
       });
 
+      // Answer the same way whether or not the account exists, so this form
+      // cannot be used to find out which emails belong to staff.
       if (!user) {
-        return res.status(404).json({ error: ACCOUNT_NOT_FOUND_MESSAGE });
+        return res.status(200).json({ success: true, message: GENERIC_MESSAGE });
       }
 
       const rawToken = crypto.randomBytes(32).toString("hex");
@@ -35,7 +36,7 @@ function createForgotPasswordController({ User }) {
       user.passwordResetExpiresAt = expiresAt;
       await user.save();
 
-      const resetUrl = new URL("/reset-password", config.webOrigin);
+      const resetUrl = new URL("/reset-password", config.publicWebOrigin);
       resetUrl.searchParams.set("token", rawToken);
       resetUrl.searchParams.set("email", email);
       const subject = "Reset your Health with Herbal admin password";

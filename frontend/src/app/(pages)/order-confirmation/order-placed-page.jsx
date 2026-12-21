@@ -23,7 +23,7 @@ import { ORDER_STATUSES } from "@/constants/statuses";
  * Order confirmation (after checkout / PayU) and order details page
  * (`detailMode`, `/account/orders/:orderId`). The order comes from the
  * `order` prop, the PayU return, the URL or the last saved order, and its
- * status stays live (SSE, polling and cross-tab updates).
+ * status stays current (periodic re-reads and cross-tab updates).
  */
 export function OrderPlacedPage({
   order,
@@ -35,7 +35,7 @@ export function OrderPlacedPage({
 }) {
   const { copied, copy } = useCopyToClipboard();
   const [reviewModalItem, setReviewModalItem] = useState(null);
-  const { rawOrder, loadingDetail, paymentResult } = useOrderSource({ order, detailMode });
+  const { rawOrder, loadingDetail, paymentResult, returnedOrderNumber } = useOrderSource({ order, detailMode });
   const { displayOrder, currentStatus } = useLiveOrder(rawOrder);
 
   if (!displayOrder) {
@@ -47,6 +47,8 @@ export function OrderPlacedPage({
         <OrderUnavailableState
           loading={loadingDetail}
           detailMode={detailMode}
+          paymentResult={paymentResult}
+          orderNumber={returnedOrderNumber}
           navigate={navigate}
         />
       </div>

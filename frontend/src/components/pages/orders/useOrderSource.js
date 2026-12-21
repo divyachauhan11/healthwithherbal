@@ -1,74 +1,127 @@
 "use client";
 import { useEffect, useState } from "react";
 import { fetchOrderDetails } from "@/lib/api";
-import { clearStoredCart, getLastOrder, saveLastOrder } from "@/lib/session";
+import { clearStoredCart, getLastOrder, saveLastOrder, saveOrderReceipt } from "@/lib/session";
 import { orderIdentifierFromPath } from "./order-utils";
+
+/** How many times the order is read while PayU has not settled the payment. */
+const PAYMENT_CONFIRMATION_ATTEMPTS = 10;
+/** Pause (ms) between those reads. */
+const PAYMENT_CONFIRMATION_RETRY_MS = 3000;
+
+const PAYU_RESULTS = ["success", "failed", "pending"];
+
+/**
+ * The PayU return described by the current URL
+ * (`/order-confirmation?payment=…&order=…&receipt=…`). The receipt is saved
+ * for later order reads and removed from the address bar.
+ * @returns {{identifier: string, result: "success"|"failed"|"pending"}|null}
+ */
+function readPayuReturn() {
+  const url = new URL(window.location.href);
+  const identifier = url.searchParams.get("order");
+  const result = url.searchParams.get("payment");
+  if (!identifier || !PAYU_RESULTS.includes(result)) return null;
+  const receipt = url.searchParams.get("receipt");
+  if (receipt) {
+    saveOrderReceipt(identifier, receipt);
+    url.searchParams.delete("receipt");
+    window.history.replaceState(window.history.state, "", url);
+  }
+  return { identifier, result };
+}
+
+/** Payment result shown for an order returned by the API. */
+const paymentResultOf = (order) =>
+  order.paymentStatus === "paid" ? "success" : order.paymentStatus === "failed" ? "failed" : "pending";
 
 /**
  * Resolves which order the confirmation / order details page shows. After the
  * `order` prop it owns three sources:
- * - confirmation mode: the PayU return (`?order=…&payment=…`), which also
- *   clears the stored cart once the payment is confirmed as paid;
+ * - confirmation mode: the PayU return (`?order=…&payment=…`), re-read until
+ *   PayU settles the payment; the stored cart is cleared once it is paid;
  * - detail mode without an `order` prop: the order number in the URL;
  * - confirmation mode without an `order` prop: the last order saved in this browser.
  *
  * @param {object} options
  * @param {object|null} [options.order] Order handed over by the storefront.
  * @param {boolean} options.detailMode True on `/account/orders/:orderId`.
- * @returns {{rawOrder: object|null, loadingDetail: boolean, paymentResult: ""|"success"|"failed"|"pending"}}
+ * @returns {{rawOrder: object|null, loadingDetail: boolean, paymentResult: ""|"success"|"failed"|"pending", returnedOrderNumber: string}}
  *   The resolved order (before live updates), whether the detail fetch is in
- *   flight, and the PayU payment result ("" when not returning from PayU).
+ *   flight, the PayU payment result ("" when not returning from PayU) and the
+ *   order number PayU returned with ("" otherwise).
  */
 export function useOrderSource({ order, detailMode }) {
   const [cachedOrder, setCachedOrder] = useState(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [paymentResult, setPaymentResult] = useState("");
+  const [returnedOrderNumber, setReturnedOrderNumber] = useState("");
 
   useEffect(() => {
     if (detailMode || typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    const identifier = params.get("order");
-    const result = params.get("payment");
-    if (!identifier || !["success", "failed", "pending"].includes(result)) return;
+    const payuReturn = readPayuReturn();
+    if (!payuReturn) return;
+    const { identifier, result } = payuReturn;
+    setReturnedOrderNumber(identifier);
     setPaymentResult(result === "failed" ? "failed" : "pending");
+
     let active = true;
-    fetchOrderDetails(identifier)
-      .then((fresh) => {
-        if (!active || !fresh) return;
-        setCachedOrder(fresh);
-        setPaymentResult(
-          fresh.paymentStatus === "paid"
-            ? "success"
-            : fresh.paymentStatus === "failed"
-              ? "failed"
-              : "pending",
-        );
-        if (fresh.paymentStatus === "paid") {
-          window.setTimeout(() => window.dispatchEvent(new Event("hwh-payment-order-complete")), 0);
-          try {
-            clearStoredCart();
-          } catch {}
-        }
+    let retryTimer = null;
+    let attempt = 0;
+
+    const showOrder = (fresh) => {
+      setCachedOrder(fresh);
+      setPaymentResult(paymentResultOf(fresh));
+      if (fresh.paymentStatus === "paid") {
+        window.setTimeout(() => window.dispatchEvent(new Event("hwh-payment-order-complete")), 0);
         try {
-          saveLastOrder(fresh);
+          clearStoredCart();
         } catch {}
-      })
-      .catch((error) => {
-        if (!active) return;
-        console.error("Could not load the PayU order result:", error);
-        if (result === "failed") {
-          try {
-            const saved = getLastOrder();
-            if (saved?.orderNumber === identifier) {
-              const failedAttempt = { ...saved, status: "cancelled", paymentStatus: "failed" };
-              setCachedOrder(failedAttempt);
-              saveLastOrder(failedAttempt);
-            }
-          } catch {}
-        }
-      });
+      }
+      try {
+        saveLastOrder(fresh);
+      } catch {}
+    };
+
+    // A failed payment has no order on the server: show the attempt saved
+    // before leaving for PayU, marked as failed.
+    const showFailedAttempt = () => {
+      try {
+        const saved = getLastOrder();
+        if (saved?.orderNumber !== identifier) return;
+        const failedAttempt = { ...saved, status: "cancelled", paymentStatus: "failed" };
+        setCachedOrder(failedAttempt);
+        saveLastOrder(failedAttempt);
+      } catch {}
+    };
+
+    // PayU can confirm a payment a little after sending the shopper back, so
+    // while the result is not final the order is re-read a few times.
+    const load = () => {
+      attempt += 1;
+      fetchOrderDetails(identifier)
+        .then((fresh) => {
+          if (!active) return;
+          if (fresh) showOrder(fresh);
+          return fresh?.paymentStatus;
+        })
+        .catch((error) => {
+          if (!active) return;
+          if (attempt === 1) console.warn("Could not load the PayU order result yet:", error.message);
+          if (result === "failed") showFailedAttempt();
+        })
+        .then((paymentStatus) => {
+          const settled = paymentStatus === "paid" || paymentStatus === "failed" || result === "failed";
+          if (active && !settled && attempt < PAYMENT_CONFIRMATION_ATTEMPTS) {
+            retryTimer = window.setTimeout(load, PAYMENT_CONFIRMATION_RETRY_MS);
+          }
+        });
+    };
+    load();
+
     return () => {
       active = false;
+      window.clearTimeout(retryTimer);
     };
   }, [detailMode]);
 
@@ -97,12 +150,20 @@ export function useOrderSource({ order, detailMode }) {
     if (!detailMode && !order && typeof window !== "undefined") {
       try {
         const saved = getLastOrder();
-        if (saved) {
-          setCachedOrder(saved);
+        // On a PayU return only the order named in the URL may be shown, not
+        // whichever order this browser saved last.
+        const expected = readPayuReturn()?.identifier;
+        if (saved && (!expected || saved.orderNumber === expected)) {
+          setCachedOrder((current) => current || saved);
         }
       } catch {}
     }
   }, [order, detailMode]);
 
-  return { rawOrder: order || cachedOrder || null, loadingDetail, paymentResult };
+  return {
+    rawOrder: order || cachedOrder || null,
+    loadingDetail,
+    paymentResult,
+    returnedOrderNumber,
+  };
 }

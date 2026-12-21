@@ -19,9 +19,8 @@ import {
   apiPath,
   apiPost,
   apiPut,
-  buildApiUrl,
 } from "@/lib/api-client";
-import { getCustomerSessionToken } from "@/lib/session";
+import { getCustomerSessionToken, getOrderReceipt } from "@/lib/session";
 
 export { getBlogVisitorId } from "@/lib/session";
 
@@ -136,24 +135,25 @@ export async function fetchCartFromBackend(sessionId) {
 
 /** Start a PayU hosted checkout. @returns {Promise<object>} Order and PayU form fields. */
 export const createPayuCheckout = (payload) =>
-  apiPost("/orders", { ...payload, paymentMethod: "payu" });
+  apiPost("/orders", { ...payload, paymentMethod: "payu" }, { auth: "customer" });
 
 /** @returns {Promise<object>} Whether online payment is configured. */
 export const fetchPayuStatus = () => apiGet("/orders/payu/status", noStore);
 
 /**
+ * The API only returns an order to the customer who placed it or to the
+ * holder of the receipt issued when it was paid; anyone else gets a 404.
  * @param {string} identifier Order number or ID.
  * @returns {Promise<object|null>} The order, or null without an identifier.
  */
 export async function fetchOrderDetails(identifier) {
   if (!identifier) return null;
-  const result = await apiGet(apiPath`/orders/${identifier}`, noStore);
+  const result = await apiGet(apiPath`/orders/${identifier}`, {
+    ...noStore,
+    auth: "customer",
+    query: { receipt: getOrderReceipt(identifier) },
+  });
   return result.order;
-}
-
-/** @returns {string} Server-sent events URL for live order status, or "". */
-export function getOrderLiveStreamUrl(identifier) {
-  return identifier ? buildApiUrl(apiPath`/orders/${identifier}/live`) : "";
 }
 
 /** Request a return or exchange for a delivered item. */

@@ -80,6 +80,9 @@ const orderSchema = new mongoose.Schema(
       index: true,
     },
     deliveredAt: { type: Date, default: null },
+    // Set once the paid order's lines were recorded and its stock deducted;
+    // doubles as the claim that makes that step run only once.
+    fulfilledAt: { type: Date, default: null },
     trackingId: { type: String, trim: true },
   },
   { timestamps: true, versionKey: false },

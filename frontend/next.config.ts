@@ -1,12 +1,41 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  async rewrites() {
-    const apiServerUrl = (
-      // process.env.API_SERVER_URL || "http://127.0.0.1:4000/api"
-     "https://api.healthwithherbal.in/api"
-    ).replace(/\/$/, "");
+/** API used when `API_SERVER_URL` is not set. */
+const DEFAULT_API_SERVER_URL =
+  process.env.NODE_ENV === "production"
+    ? "https://api.healthwithherbal.in/api"
+    : "http://127.0.0.1:4000/api";
 
+/**
+ * Base URL of the Express API that `/api/*` is proxied to.
+ *
+ * Next.js evaluates rewrites when the app is built (`next build`) or the dev
+ * server starts, so `API_SERVER_URL` must be present in the build environment;
+ * setting it only at `next start` has no effect.
+ */
+const apiServerUrl = (process.env.API_SERVER_URL || DEFAULT_API_SERVER_URL).replace(/\/+$/, "");
+
+/** Headers sent with every page. */
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // Google sign-in opens a popup that must be able to message this page back.
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+  {
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
+  },
+];
+
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
+  async rewrites() {
     return [
       {
         source: "/blog/:slug",

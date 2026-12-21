@@ -206,6 +206,52 @@ export function getBlogVisitorId() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Order receipts                                                      */
+/* ------------------------------------------------------------------ */
+
+/** Receipts kept at most; older ones are dropped first. */
+const MAX_ORDER_RECEIPTS = 5;
+
+function readOrderReceipts() {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.ORDER_RECEIPTS) || "[]");
+    return Array.isArray(stored) ? stored : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Remember the receipt the API issued for an order paid in this tab, so the
+ * order stays viewable here even when the customer session is not available.
+ * Kept in `sessionStorage`: it ends with the tab.
+ * @param {string} orderNumber
+ * @param {string} receipt Token from the `receipt` URL parameter.
+ */
+export function saveOrderReceipt(orderNumber, receipt) {
+  if (!orderNumber || !receipt) return;
+  try {
+    const receipts = readOrderReceipts().filter((entry) => entry.orderNumber !== orderNumber);
+    receipts.push({ orderNumber, receipt });
+    sessionStorage.setItem(
+      STORAGE_KEYS.ORDER_RECEIPTS,
+      JSON.stringify(receipts.slice(-MAX_ORDER_RECEIPTS)),
+    );
+  } catch {
+    // Storage unavailable: signed-in customers can still open the order.
+  }
+}
+
+/**
+ * @param {string} orderNumber
+ * @returns {string} The saved receipt for that order, or "".
+ */
+export function getOrderReceipt(orderNumber) {
+  if (typeof window === "undefined") return "";
+  return readOrderReceipts().find((entry) => entry.orderNumber === orderNumber)?.receipt || "";
+}
+
+/* ------------------------------------------------------------------ */
 /* Cross-tab order status                                              */
 /* ------------------------------------------------------------------ */
 
