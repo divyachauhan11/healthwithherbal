@@ -21,11 +21,11 @@ export function FooterBrand() {
         delivered worldwide.
       </p>
       <div className="footer-social">
-        <FooterSocialButton
+        {/* <FooterSocialButton
           label="Instagram"
           href="https://www.instagram.com/"
           icon={<InstagramIcon />}
-        />
+        /> */}
         <FooterSocialButton
           label="Facebook"
           href="https://www.facebook.com/share/1F6GeU8Ry8/"

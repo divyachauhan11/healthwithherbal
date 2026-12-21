@@ -1,13 +1,13 @@
 "use client";
-import { Check, ShoppingBag } from "lucide-react";
+import { Check } from "lucide-react";
 import { Rating } from "./Rating";
 
 /**
  * Text area of a product card: brand, rating, title, category, price and the
- * quick-add button (or "View similar" when out of stock).
+ * "Add to cart" button (or "View similar" when out of stock).
  * @param {object} props
  * @param {object} props.product
- * @param {boolean} props.added Whether the product is already in the bag.
+ * @param {boolean} props.added Whether the product is already in the cart.
  * @param {boolean} props.isOutOfStock
  * @param {() => void} props.onOpen Opens the product page.
  * @param {() => void} props.onAdd
@@ -32,7 +32,7 @@ export function ProductCardDetails({ product, added, isOutOfStock, onOpen, onAdd
         {isOutOfStock ? (
           <button
             type="button"
-            className="view-similar-button"
+            className="product-card-button view-similar-button"
             onClick={onSimilar}
           >
             View similar
@@ -40,12 +40,18 @@ export function ProductCardDetails({ product, added, isOutOfStock, onOpen, onAdd
         ) : (
           <button
             type="button"
-            className={`quick-add ${added ? "added" : ""}`}
+            className={`product-card-button quick-add ${added ? "added" : ""}`}
             onClick={onAdd}
-            aria-label={added ? "Already in bag" : "Add to bag"}
+            aria-label={added ? "Already in cart" : "Add to cart"}
           >
-            {added ? <Check size={16} /> : <ShoppingBag size={17} />}
-            {added && <span>In bag</span>}
+            {added ? (
+              <>
+                <Check size={13} />
+                <span>In cart</span>
+              </>
+            ) : (
+              "Add to cart"
+            )}
           </button>
         )}
       </div>
