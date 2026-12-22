@@ -7,6 +7,7 @@ import { ModalFooter, ModalHeader, useModalDismiss } from "./modal/index.js";
  * Global Base Modal Component
  * Handles backdrop, card frame, header, scrolling body, footer, escape key, and scroll lock.
  * With `onSubmit` the card content is a `<form>` and the footer shows a submit button.
+ * `footerExtra` adds a control before Cancel; `dismissible={false}` ignores Escape.
  */
 export function Modal({
   isOpen,
@@ -20,12 +21,15 @@ export function Modal({
   cancelLabel = "Cancel",
   showFooter = true,
   footer,
+  footerExtra,
+  dismissible = true,
   children,
   className = "",
 }) {
   const modalRef = useRef(null);
 
-  useModalDismiss({ isOpen, busy, onClose });
+  // While something is open on top of the modal, Escape belongs to that.
+  useModalDismiss({ isOpen, busy: busy || !dismissible, onClose });
 
   if (!isOpen) return null;
 
@@ -42,6 +46,7 @@ export function Modal({
       {showFooter && (
         <ModalFooter
           footer={footer}
+          extra={footerExtra}
           busy={busy}
           onClose={onClose}
           cancelLabel={cancelLabel}

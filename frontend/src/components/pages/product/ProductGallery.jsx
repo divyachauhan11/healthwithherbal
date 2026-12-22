@@ -58,10 +58,12 @@ export function ProductGallery({ product, badges, galleryImages, displayedImage,
         aria-label={hasSeveral ? `${product?.title || "Product"} photos` : undefined}
       >
         <ProductImageBadges badges={badges} />
-        <img
-          src={displayedImage || product?.image || "/fallback-product.jpg"}
-          alt={product?.title || "Product image"}
-        />
+        {displayedImage || product?.image ? (
+          <img src={displayedImage || product.image} alt={product?.title || "Product image"} />
+        ) : (
+          // A product without photos shows an empty frame, not a broken image.
+          <span className="detail-image-empty" aria-hidden="true" />
+        )}
         {hasSeveral && (
           <>
             <button

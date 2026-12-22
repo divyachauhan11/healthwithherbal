@@ -37,6 +37,7 @@ export const getValidPageName = (candidate) => {
  * @returns {string}
  */
 export const getLoginErrorMessage = (error) => {
+  if (error?.status === 404) return error.message || "No admin or employee account is registered with this email address.";
   if (error?.status === 401) return error.message || "Email or password is incorrect, or this account is disabled.";
   if (error?.status === 429) return "Too many sign-in attempts. Wait a few minutes, then try again.";
   if (error?.status === 503) return error.message || "Admin sign-in is temporarily unavailable. Check the server configuration.";

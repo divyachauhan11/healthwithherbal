@@ -10,8 +10,12 @@ const createForgotPasswordController = require("../controllers/forgotPasswordCon
 const createResetPasswordController = require("../controllers/resetPasswordController");
 const { rateLimit } = require("express-rate-limit");
 
-/** Shown for an unknown email and for a wrong password alike. */
-const INVALID_CREDENTIALS_MESSAGE = "The email or password is incorrect.";
+// The sign-in and password-reset forms say when an email has no staff
+// account (requested by the store owner, so staff see what to correct). The
+// limiters below are what keep the forms from being used to try many emails
+// or passwords.
+const NOT_REGISTERED_MESSAGE = "No admin or employee account is registered with this email address.";
+const WRONG_PASSWORD_MESSAGE = "The password is incorrect. Try again or use “Forgot password”.";
 
 // Failed sign-ins per IP. Successful ones do not count, so a busy office
 // behind one address is not locked out.
@@ -123,10 +127,11 @@ function registerAdminAuthRoutes({
         email: data.email.toLowerCase(),
         role: { $in: ADMIN_ROLES },
       }).select("+passwordHash");
-      // One answer for "no such account", "no usable password" and "wrong
-      // password", so the response does not reveal which emails are staff.
-      if (!staff || !(await verifyPassword(data.password, staff.passwordHash))) {
-        return res.status(401).json({ error: INVALID_CREDENTIALS_MESSAGE });
+      if (!staff) {
+        return res.status(404).json({ error: NOT_REGISTERED_MESSAGE, notRegistered: true });
+      }
+      if (!(await verifyPassword(data.password, staff.passwordHash))) {
+        return res.status(401).json({ error: WRONG_PASSWORD_MESSAGE });
       }
       if (!staff.isActive) {
         return res.status(401).json({ error: "This admin account is disabled." });

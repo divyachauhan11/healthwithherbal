@@ -50,7 +50,14 @@ export function useAdminPortal() {
     notify,
     onSessionExpired: session.expireSession,
   });
-  useAdminUrlSync({ page, query, setPage, setQuery });
+  useAdminUrlSync({
+    page,
+    query,
+    setPage,
+    setQuery,
+    sessionReady: session.sessionReady,
+    signedIn: Boolean(session.token),
+  });
 
   const mutations = useAdminMutations({
     token: session.token,

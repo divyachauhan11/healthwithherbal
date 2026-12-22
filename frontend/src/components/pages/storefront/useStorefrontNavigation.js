@@ -76,23 +76,32 @@ export function useStorefrontNavigation({
   const [contentContext, setContentContext] = useState(null);
   const [accountStartTab, setAccountStartTab] = useState("overview");
 
-  const [productStatus, setProductStatus] = useState({ id: null, loading: false, error: "" });
+  const [productStatus, setProductStatus] = useState({ id: null, loading: false, error: "", missing: false });
+  const [productAttempt, setProductAttempt] = useState(0);
   useEffect(() => {
     if (page !== "product" || !selectedId) return;
     const controller = new AbortController();
-    setProductStatus({ id: selectedId, loading: true, error: "" });
+    setProductStatus({ id: selectedId, loading: true, error: "", missing: false });
     fetchProductDetails(selectedId, { signal: controller.signal })
       .then((product) => {
         if (!controller.signal.aborted) {
-          registerProducts([product]);
-          setProductStatus({ id: selectedId, loading: false, error: "" });
+          // Pinned: the product being viewed must not be dropped from the
+          // catalogue however many others are loaded while it is open.
+          registerProducts([product], { pin: true });
+          setProductStatus({ id: selectedId, loading: false, error: "", missing: false });
         }
       })
       .catch((error) => {
-        if (!controller.signal.aborted) setProductStatus({ id: selectedId, loading: false, error: error.message });
+        if (controller.signal.aborted) return;
+        setProductStatus({
+          id: selectedId,
+          loading: false,
+          error: error.status === 404 ? "" : error.message || "Could not load this product.",
+          missing: error.status === 404,
+        });
       });
     return () => controller.abort();
-  }, [page, selectedId, registerProducts]);
+  }, [page, selectedId, registerProducts, productAttempt]);
 
   // A checkout URL can be opened directly, so enforce the same sign-in gate
   // used by the cart's checkout button after the saved session is restored.
@@ -207,6 +216,11 @@ export function useStorefrontNavigation({
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // The API says the product no longer exists (deleted or hidden): do not
+  // keep showing the copy remembered from a list.
+  const productGone = productStatus.id === selectedId && productStatus.missing;
+  const selectedProduct = productGone ? null : findSelectedProduct(products, selectedId);
+
   const search = (value) => {
     openCatalog("All Products", value.trim());
     notify(
@@ -221,9 +235,15 @@ export function useStorefrontNavigation({
     catalogView,
     catalogSearch,
     catalogVisit,
-    selectedProduct: findSelectedProduct(products, selectedId),
-    productLoading: page === "product" && selectedId && (productStatus.id !== selectedId || productStatus.loading),
-    productError: productStatus.id === selectedId ? productStatus.error : "",
+    selectedProduct,
+    // A product already known from a list is shown at once while its full
+    // record loads; "loading" and "error" are only for a product not yet seen.
+    productLoading: Boolean(
+      page === "product" && selectedId && !selectedProduct &&
+      (productStatus.id !== selectedId || productStatus.loading),
+    ),
+    productError: !selectedProduct && productStatus.id === selectedId ? productStatus.error : "",
+    retryProduct: () => setProductAttempt((attempt) => attempt + 1),
     contentPage,
     contentContext,
     accountStartTab,

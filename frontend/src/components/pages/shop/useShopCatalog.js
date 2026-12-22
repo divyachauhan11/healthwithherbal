@@ -9,7 +9,8 @@ import { fetchProductsPage } from "@/lib/api";
  * every filter change or slider move.
  */
 export function useShopCatalog({ query, page, registerProducts }) {
-  const requestKey = `${page}:${query}`;
+  const [attempt, setAttempt] = useState(0);
+  const requestKey = `${page}:${query}:${attempt}`;
   const [response, setResponse] = useState(null);
   const [lastData, setLastData] = useState(null);
   useEffect(() => {
@@ -45,5 +46,7 @@ export function useShopCatalog({ query, page, registerProducts }) {
     // A newer result is on its way; `items` still holds the previous one.
     refreshing: loading && Boolean(data),
     error: current?.error || "",
+    /** Load the same page again after an error. */
+    retry: () => setAttempt((count) => count + 1),
   };
 }

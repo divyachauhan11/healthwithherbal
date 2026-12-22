@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { Rating } from "@/components/pages/shared/primitives";
+import { isProductOutOfStock } from "@/components/pages/shared/product-utils";
 import { sanitizeProductDescriptionHtml } from "./product-utils";
 import { ProductDeliveryNotes } from "./ProductDeliveryNotes";
 import { ProductDetailsAccordions } from "./ProductDetailsAccordions";
@@ -50,7 +51,7 @@ export function ProductSummary({
       <h1>{product.title}</h1>
       <div className="detail-rating">
         <Rating value={rating} reviews={reviewsCount} />
-        <span>In stock & ready to ship</span>
+        <span>{isProductOutOfStock(product) ? "Currently out of stock" : "In stock & ready to ship"}</span>
       </div>
       <ProductPrice product={product} />
       <div className="detail-description-wrap">

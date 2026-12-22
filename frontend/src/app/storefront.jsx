@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Header, Footer } from "../components/pages/layout";
+import { ErrorNotice } from "../components/shared/ErrorNotice";
 import { AuthModal, CartDrawer } from "../components/pages/modals";
 import {
   FloatingHomeButton,
@@ -26,7 +27,7 @@ import {
  * cart, the route is read from the URL before the cart is restored, and the
  * cart is restored before it is synced.
  */
-export default function App({ initialRoute }) {
+export default function App({ initialRoute, initialStoreData = null }) {
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [orderNote, setOrderNote] = useState("");
   useEffect(() => {
@@ -46,7 +47,7 @@ export default function App({ initialRoute }) {
     notify,
     openAuthModal: dialogs.openAuthModal,
   });
-  const storeData = useStoreData();
+  const storeData = useStoreData(initialStoreData);
   const { products, categories, navigationCategories, brands, coupons, ensureProducts } = storeData;
   const navigation = useStorefrontNavigation({
     initialRoute,
@@ -101,6 +102,16 @@ export default function App({ initialRoute }) {
             else navigate("home");
           }}
         />
+      )}
+      {storeData.status === "error" && (
+        <div className="store-error-banner">
+          <ErrorNotice
+            compact
+            title="We couldn’t load the store"
+            message="Check your connection and try again."
+            onRetry={storeData.reload}
+          />
+        </div>
       )}
       <StorefrontPages
         navigation={navigation}

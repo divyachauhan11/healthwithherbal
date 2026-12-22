@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CatalogHeading } from "@/components/pages/shared/CatalogHeading";
+import { ErrorNotice } from "@/components/shared/ErrorNotice";
 import { ProductGrid } from "@/components/pages/shared/ProductGrid";
 import {
   FacetDirectory,
@@ -127,7 +128,13 @@ export function ShopPage({
           />
 
           {catalog.loading && <p role="status">Loading products…</p>}
-          {catalog.error && <p role="alert">{catalog.error}</p>}
+          {catalog.error && (
+            <ErrorNotice
+              title="We couldn’t load the products"
+              message={catalog.error}
+              onRetry={catalog.retry}
+            />
+          )}
           {!catalog.loading && !catalog.error && <ProductGrid
             className={catalog.refreshing ? "shop-products is-refreshing" : "shop-products"}
             products={visibleProducts}

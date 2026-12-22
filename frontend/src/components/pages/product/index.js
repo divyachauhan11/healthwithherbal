@@ -4,6 +4,7 @@ export { ProductFeatureList } from "./ProductFeatureList";
 export { ProductGallery } from "./ProductGallery";
 export { ProductImageBadges } from "./ProductImageBadges";
 export { ProductNotFound } from "./ProductNotFound";
+export { ProductPageSkeleton } from "./ProductPageSkeleton";
 export { ProductPrice } from "./ProductPrice";
 export { ProductPurchaseRow } from "./ProductPurchaseRow";
 export { ProductReviewCard } from "./ProductReviewCard";

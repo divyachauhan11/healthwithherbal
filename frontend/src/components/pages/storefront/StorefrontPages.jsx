@@ -108,6 +108,8 @@ export function StorefrontPages({
           registerProducts={storeData.registerProducts}
           loading={navigation.productLoading}
           error={navigation.productError}
+          onRetry={navigation.retryProduct}
+          navigate={navigate}
           product={selectedProduct}
           products={products}
           reviews={reviews}

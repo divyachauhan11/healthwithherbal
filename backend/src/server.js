@@ -21,6 +21,12 @@ async function start() {
   const server = app.listen(config.port, () =>
     console.log(`Healthwithherbal API listening on port ${config.port} (${config.nodeEnv})`),
   );
+  // Keep idle connections open longer than the proxies in front of the API
+  // (the Next.js `/api` rewrite, nginx, a load balancer). With Node's 5 s
+  // default the API closes a connection the proxy is about to reuse, and
+  // that request fails with a 502 that works again on reload.
+  server.keepAliveTimeout = 65000;
+  server.headersTimeout = 66000;
   for (const note of config.describeDisabledFeatures()) console.warn(`[config] ${note}`);
 
   // Bring stored ratings in line with approved reviews, then build the store
@@ -47,12 +53,14 @@ async function start() {
 
   process.on("SIGINT", () => shutdown("SIGINT"));
   process.on("SIGTERM", () => shutdown("SIGTERM"));
-  // A bug outside a request handler leaves the process in an unknown state:
-  // log it and exit so the process manager starts a clean instance.
+  // A rejected background task (an email, a cache refresh) is logged and the
+  // API keeps serving: restarting for it made every request fail until the
+  // new process was up.
   process.on("unhandledRejection", (reason) => {
     console.error("Unhandled promise rejection:", reason);
-    shutdown("unhandledRejection", 1);
   });
+  // A thrown error outside a request handler leaves the process in an unknown
+  // state: log it and exit so the process manager starts a clean instance.
   process.on("uncaughtException", (error) => {
     console.error("Uncaught exception:", error);
     shutdown("uncaughtException", 1);

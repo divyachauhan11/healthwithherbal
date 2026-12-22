@@ -117,4 +117,7 @@ router.get(
   })
 );
 
+/** Forget the cached counts after an admin change, so the shop sidebar matches the catalogue. */
+router.clearProductFacetCache = () => facetCache.clear();
+
 module.exports = router;

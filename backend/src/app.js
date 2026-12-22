@@ -8,6 +8,7 @@ const mongoose = require("mongoose");
 const { rateLimit } = require("express-rate-limit");
 const config = require("./config");
 const productRoutes = require("./routes/productRoutes");
+const { clearProductFacetCache } = productRoutes;
 const orderRoutes = require("./routes/orderRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const storeRoutes = require("./routes/storeRoutes");
@@ -68,6 +69,15 @@ app.get("/api/health", (req, res) => {
     database: databaseReady ? "connected" : "disconnected",
   });
 });
+// While MongoDB is unreachable every query would hang and then fail. Answer
+// straight away with a clear, retryable 503 instead of a late generic 500.
+app.use("/api", (req, res, next) => {
+  if (mongoose.connection.readyState === 1) return next();
+  res.set("Retry-After", "5");
+  res.status(503).json({
+    error: "The store is temporarily unavailable. Please try again in a moment.",
+  });
+});
 app.use("/api/auth", authRoutes);
 app.use("/api/user", userRoutes);
 app.use("/api/contact", contactRoutes);
@@ -79,7 +89,11 @@ app.use(
   "/api/admin",
   rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 120,
+    // The portal refreshes the open page every 30 s and loads several lists
+    // per page; 120 was reached by leaving one page open, after which every
+    // request failed until the window ended.
+    limit: 900,
+    message: { error: "Too many requests from this address. Please wait a few minutes and try again." },
     // Sign-in has its own stricter limiter (see adminAuthRoutes); session
     // checks and media-upload retries are not throttled here.
     skip: (req) =>
@@ -94,7 +108,10 @@ app.use(
   (req, res, next) => {
     if (req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS") {
       res.on("finish", () => {
-        if (res.statusCode < 400) invalidateStoreInit();
+        if (res.statusCode < 400) {
+          invalidateStoreInit();
+          clearProductFacetCache();
+        }
       });
     }
     next();

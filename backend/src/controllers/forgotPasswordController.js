@@ -6,7 +6,9 @@ const {
 } = require("../services/brevoService");
 const { ADMIN_ROLES } = require("../constants/roles");
 
-const GENERIC_MESSAGE = "If an admin or employee account uses this email address, password reset instructions will be sent shortly.";
+const SENT_MESSAGE = "Password reset instructions have been sent to this email address.";
+const NOT_REGISTERED_MESSAGE = "No admin or employee account is registered with this email address.";
+const DISABLED_MESSAGE = "This account is disabled. Ask an administrator to enable it.";
 
 function createForgotPasswordController({ User }) {
   return async function forgotPasswordController(req, res) {
@@ -16,16 +18,15 @@ function createForgotPasswordController({ User }) {
     }
 
     try {
-      const user = await User.findOne({
-        email,
-        role: { $in: ADMIN_ROLES },
-        isActive: true,
-      });
+      const user = await User.findOne({ email, role: { $in: ADMIN_ROLES } });
 
-      // Answer the same way whether or not the account exists, so this form
-      // cannot be used to find out which emails belong to staff.
+      // Say so when the email has no staff account (requested by the store
+      // owner); the route's rate limit bounds how many emails can be tried.
       if (!user) {
-        return res.status(200).json({ success: true, message: GENERIC_MESSAGE });
+        return res.status(404).json({ error: NOT_REGISTERED_MESSAGE, notRegistered: true });
+      }
+      if (!user.isActive) {
+        return res.status(403).json({ error: DISABLED_MESSAGE });
       }
 
       const rawToken = crypto.randomBytes(32).toString("hex");
@@ -53,7 +54,7 @@ function createForgotPasswordController({ User }) {
         htmlContent,
       });
 
-      return res.status(200).json({ success: true, message: GENERIC_MESSAGE });
+      return res.status(200).json({ success: true, message: SENT_MESSAGE });
     } catch (error) {
       console.error("Admin forgot-password request failed:", error.message);
       return res.status(500).json({ error: "Could not send password reset instructions right now. Please try again." });
