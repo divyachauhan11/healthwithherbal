@@ -83,6 +83,9 @@ const orderSchema = new mongoose.Schema(
     // Set once the paid order's lines were recorded and its stock deducted;
     // doubles as the claim that makes that step run only once.
     fulfilledAt: { type: Date, default: null },
+    // Set while the order's units are back on the shelf (cancelled, returned
+    // or refunded before dispatch), so they are returned to stock only once.
+    stockRestoredAt: { type: Date, default: null },
     trackingId: { type: String, trim: true },
   },
   { timestamps: true, versionKey: false },

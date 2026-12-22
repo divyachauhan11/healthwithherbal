@@ -25,7 +25,8 @@ function deductStock(Product, productId, quantity) {
 }
 
 /**
- * Restores stock for order items when an order is cancelled by an admin.
+ * Restores stock for order items when an admin cancels an order or marks it
+ * returned / refunded.
  * @param {object} options Model dependencies and order details.
  * @returns {Promise<void>}
  */
@@ -34,6 +35,7 @@ async function restoreCancelledOrderStock({
   InventoryLog,
   orderItems,
   order,
+  reason = `Order ${order.orderNumber} cancelled by admin`,
 }) {
   for (const item of orderItems) {
     if (!item.productId) continue;
@@ -52,14 +54,15 @@ async function restoreCancelledOrderStock({
         quantityChange: item.quantity,
         stockBefore: before,
         stockAfter: after,
-        reason: `Order ${order.orderNumber} cancelled by admin`,
+        reason,
       });
     }
   }
 }
 
 /**
- * Re-deducts stock when an admin moves an order out of cancelled status.
+ * Re-deducts stock when an admin moves an order back to an active status
+ * after its units were returned to stock.
  * @param {object} options Model dependencies and order details.
  * @returns {Promise<void>}
  */
@@ -83,7 +86,7 @@ async function redeductCancelledOrderStock({
         quantityChange: -item.quantity,
         stockBefore: before,
         stockAfter: after,
-        reason: `Order ${order.orderNumber} status changed from cancelled to ${newStatus}`,
+        reason: `Order ${order.orderNumber} status changed from ${order.status || "cancelled"} to ${newStatus}`,
       });
     }
   }

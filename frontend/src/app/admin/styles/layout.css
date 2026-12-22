@@ -263,6 +263,90 @@
   padding: 2px 5px;
 }
 
+.admin-shell .search:focus-within {
+  border-color: var(--admin-sage-150);
+  background: var(--admin-surface-white);
+}
+
+.admin-shell .search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.admin-shell .search .search-clear {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.admin-shell .search .search-clear:hover {
+  background: #e9e3d8;
+  color: var(--admin-forest-400);
+}
+
+.admin-shell .admin-search {
+  position: relative;
+}
+
+.admin-shell .admin-search-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  background: var(--admin-surface-white);
+  border: 1px solid #e6e0d5;
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(31, 41, 35, 0.14);
+}
+
+.admin-shell .admin-search-menu p {
+  margin: 2px 6px 6px;
+  font-size: 10px;
+  color: #8e948f;
+}
+
+.admin-shell .admin-search-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--admin-forest-400);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-shell .admin-search-menu button:hover, .admin-shell .admin-search-menu button:focus-visible {
+  background: var(--admin-surface-sand);
+  outline: 0;
+}
+
+.admin-shell .admin-search-menu button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-shell .admin-search-menu button svg {
+  flex-shrink: 0;
+  color: #8e948f;
+}
+
 .admin-shell .header-actions {
   display: flex;
   align-items: center;
@@ -593,8 +677,11 @@
     padding: 0 16px;
     gap: 12px;
   }
-  .admin-shell .search {
+  .admin-shell .admin-search {
     flex: 1;
+    min-width: 0;
+  }
+  .admin-shell .search {
     width: auto;
   }
   .admin-shell .search kbd, .admin-shell .header-actions > svg {

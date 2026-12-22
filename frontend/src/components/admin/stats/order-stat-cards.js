@@ -6,10 +6,10 @@ import { currency } from "../global/admin-utils";
  * @param {{stats: Object, onNavigate?: (page: string) => void}} context
  * @returns {Array<Object>} StatCard props.
  */
-export function getOrderStatCards({ rows = [], allRows = [], onNavigate }) {
-  // OrderTable displays only paid/refunded orders. Build every order card from
-  // that same unfiltered page dataset so search and pagination do not change totals.
-  const visibleOrders = allRows.length ? allRows : rows;
+export function getOrderStatCards({ allRows = [], onNavigate }) {
+  // The Orders page lists only paid/refunded orders. Build every order card
+  // from the whole list, so a search does not change the totals.
+  const visibleOrders = allRows;
   const orderCount = visibleOrders.length;
   const pendingOrders = visibleOrders.filter((order) =>
     ["placed", "processing"].includes(order.status),
@@ -17,7 +17,10 @@ export function getOrderStatCards({ rows = [], allRows = [], onNavigate }) {
   const customerCount = new Set(
     visibleOrders.map((order) => order.customer?.email?.trim().toLowerCase()).filter(Boolean),
   ).size;
-  const revenue = visibleOrders.reduce((total, order) => total + Number(order.total || 0), 0);
+  // A cancelled or refunded order brought in no money.
+  const revenue = visibleOrders
+    .filter((order) => order.paymentStatus === "paid" && !["cancelled", "refunded"].includes(order.status))
+    .reduce((total, order) => total + Number(order.total || 0), 0);
 
   return [
     {
@@ -60,8 +63,8 @@ export function getOrderStatCards({ rows = [], allRows = [], onNavigate }) {
       id: "orders_revenue",
       label: "Revenue",
       value: currency(revenue),
-      badge: "Paid / refunded",
-      sub: "Sales from shown orders",
+      badge: "Paid",
+      sub: "Excludes cancelled and refunded",
       tone: "gold",
       icon: TrendingUp,
     },

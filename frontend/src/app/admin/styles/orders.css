@@ -199,6 +199,23 @@
   border-color: #e5d1cb;
 }
 
+.admin-shell .status-select.returned {
+  background: #efe9f5;
+  color: #6a4a86;
+  border-color: #ddd2ea;
+}
+
+.admin-shell .status-select.refunded {
+  background: #eceeef;
+  color: #55626b;
+  border-color: #d8dde0;
+}
+
+.admin-shell .status-select:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
 .admin-shell .order-number-link {
   border: 0;
   background: transparent;

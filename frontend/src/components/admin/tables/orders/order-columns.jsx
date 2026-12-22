@@ -19,7 +19,7 @@ function OrderNoteCell({ note }) {
  * @param {Object} options
  * @param {boolean} options.compact Hide the items, address and actions columns (dashboard widget).
  * @param {(order: Object) => void} options.onView Open the order details view.
- * @param {(orderId: string, status: string) => void} options.onStatusChange Change an order's status.
+ * @param {(order: Object, status: string) => Promise<void>} options.onStatusChange Change an order's status.
  * @returns {Array<Object>}
  */
 export function getOrderColumns({ compact, onView, onInvoice, onStatusChange }) {

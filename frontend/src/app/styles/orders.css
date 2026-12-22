@@ -619,6 +619,17 @@
   background: var(--danger);
 }
 
+.tracker-live-indicator.status-returned, .tracker-live-indicator.status-refunded {
+  background: var(--warning-soft);
+  border-color: var(--warning-soft);
+  color: var(--warning);
+}
+
+.status-returned .live-pulse-dot, .status-refunded .live-pulse-dot {
+  background: var(--warning);
+  animation: none;
+}
+
 .order-cancelled-box {
   display: flex;
   align-items: center;
@@ -638,6 +649,22 @@
   color: var(--danger-strong);
 }
 
+.order-cancelled-box > svg {
+  flex-shrink: 0;
+  color: var(--danger);
+}
+
+.order-cancelled-box.is-returned, .order-cancelled-box.is-refunded {
+  background: var(--warning-soft);
+  border-color: var(--warning-soft);
+  color: var(--warning);
+}
+
+.order-cancelled-box.is-returned p, .order-cancelled-box.is-refunded p,
+.order-cancelled-box.is-returned > svg, .order-cancelled-box.is-refunded > svg {
+  color: var(--warning);
+}
+
 .order-status-pill.status-placed {
   background: var(--info-soft);
   color: var(--info);
@@ -651,6 +678,11 @@
 .order-status-pill.status-cancelled {
   background: var(--danger-soft);
   color: var(--danger-strong);
+}
+
+.order-status-pill.status-returned, .order-status-pill.status-refunded {
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .item-review-btn {

@@ -300,6 +300,7 @@ body {
 .receipt-status-pill.status-processing { background: var(--warning-soft); color: #b45309; }
 .receipt-status-pill.status-shipped { background: var(--info-soft-blue); color: var(--info-strong); }
 .receipt-status-pill.status-cancelled { background: #fef2f2; color: var(--danger-strong); }
+.receipt-status-pill.status-returned, .receipt-status-pill.status-refunded { background: var(--warning-soft); color: var(--warning); }
 
 .rating-desc-text { display: block; min-height: 18px; font-size: 12.5px; font-weight: 600; color: var(--warning-dark); }
 .rating {

@@ -7,6 +7,9 @@ import { AdminAccountActions, AdminNotificationsMenu, AdminSearchBox } from "./h
  * @param {object} props
  * @param {string} props.query
  * @param {(query: string) => void} props.setQuery
+ * @param {string} [props.page] Open page (its list is what the search filters).
+ * @param {string[]} [props.allowedPages] Pages the staff member may open.
+ * @param {(page: string, query: string) => void} [props.onSearchIn] Run the search in another section.
  * @param {object|null} props.user
  * @param {() => void} props.onOpenMenu Opens the mobile sidebar.
  * @param {() => void} props.onLogout
@@ -20,6 +23,9 @@ import { AdminAccountActions, AdminNotificationsMenu, AdminSearchBox } from "./h
 export function AdminHeader({
   query,
   setQuery,
+  page,
+  allowedPages,
+  onSearchIn,
   user,
   onOpenMenu,
   onLogout,
@@ -39,7 +45,13 @@ export function AdminHeader({
       >
         <Menu size={19} />
       </button>
-      <AdminSearchBox query={query} setQuery={setQuery} />
+      <AdminSearchBox
+        query={query}
+        setQuery={setQuery}
+        page={page}
+        allowedPages={allowedPages}
+        onSearchIn={onSearchIn}
+      />
       <div className="header-actions">
         <AdminNotificationsMenu
           notifications={notifications}

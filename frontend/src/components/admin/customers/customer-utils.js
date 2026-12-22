@@ -64,4 +64,8 @@ export const getCustomerOrderItemTotal = (item) =>
  * @returns {number}
  */
 export const getTotalSpent = (orders) =>
-  orders.reduce((sum, order) => sum + (Number(order.total) || 0), 0);
+  orders
+    .filter((order) =>
+      !["cancelled", "refunded"].includes(order.status) &&
+      (!Array.isArray(order.payments) || order.payments.some((payment) => payment.status === "paid")))
+    .reduce((sum, order) => sum + (Number(order.total) || 0), 0);

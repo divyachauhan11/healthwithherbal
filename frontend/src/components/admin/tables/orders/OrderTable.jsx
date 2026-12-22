@@ -7,7 +7,7 @@ import { OrderInvoicePage } from "@/components/pages/orders";
  * Orders table with inline status changes, row actions (details, invoice
  * download/print) and the order details dialog.
  * @param {Object} props
- * @param {Array<Object>} [props.rows=[]] Orders.
+ * @param {Array<Object>} [props.rows=[]] Orders (the API returns only orders whose payment was collected).
  * @param {boolean} [props.compact=false] Dashboard variant without items, address and actions.
  * @param {() => void} [props.onStatus] Called after an order status changes.
  * @param {number} [props.pageSize=10] Initial rows per page.
@@ -19,13 +19,12 @@ export function OrderTable({
   pageSize: initialPageSize = 10,
 }) {
   const { columns, selectedOrder, selectedInvoice, closeOrderDetails, closeInvoice } = useOrderTable({ compact, onStatus });
-  const paidOrders = rows.filter((order) => ["paid", "refunded"].includes(order.paymentStatus));
 
   return (
     <>
       <DataTable
         columns={columns}
-        data={paidOrders}
+        data={rows}
         pageSize={initialPageSize}
         pageSizeOptions={compact ? [7, 10, 20] : [10, 25, 50]}
         emptyMessage="No orders found yet."
