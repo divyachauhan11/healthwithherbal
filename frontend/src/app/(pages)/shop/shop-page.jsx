@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { CatalogHeading } from "@/components/pages/shared/CatalogHeading";
 import { ErrorNotice } from "@/components/shared/ErrorNotice";
+import { ProductGridSkeleton } from "@/components/shared/Skeleton";
 import { ProductGrid } from "@/components/pages/shared/ProductGrid";
 import {
   FacetDirectory,
@@ -127,7 +128,7 @@ export function ShopPage({
             onSortChange={filters.setSort}
           />
 
-          {catalog.loading && <p role="status">Loading products…</p>}
+          {catalog.loading && <ProductGridSkeleton className="shop-products" count={8} />}
           {catalog.error && (
             <ErrorNotice
               title="We couldn’t load the products"
@@ -136,7 +137,7 @@ export function ShopPage({
             />
           )}
           {!catalog.loading && !catalog.error && <ProductGrid
-            className={catalog.refreshing ? "shop-products is-refreshing" : "shop-products"}
+            className={catalog.refreshing ? "shop-products is-refreshing" : "shop-products fade-in"}
             products={visibleProducts}
             getId={shopProductId}
             wished={wished}

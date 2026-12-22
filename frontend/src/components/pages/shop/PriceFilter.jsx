@@ -4,39 +4,8 @@ import { ChevronDown } from "lucide-react";
 import { formatShopPrice } from "./shop-utils";
 
 /**
- * Number box for one end of the range. The amount is applied when the box is
- * left or Enter is pressed, so it can be typed digit by digit.
- * @param {{label: string, value: number, step: number, onCommit: (value: number) => void}} props
- */
-function PriceInput({ label, value, step, onCommit }) {
-  const [text, setText] = useState(String(value));
-  useEffect(() => {
-    setText(String(value));
-  }, [value]);
-  const commit = () => {
-    const number = Number(text);
-    if (text.trim() === "" || !Number.isFinite(number)) setText(String(value));
-    else onCommit(number);
-  };
-  return (
-    <label>
-      {label}
-      <input
-        type="number"
-        inputMode="numeric"
-        step={step}
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        onBlur={commit}
-        onKeyDown={(event) => { if (event.key === "Enter") commit(); }}
-      />
-    </label>
-  );
-}
-
-/**
  * Price filter of the shop sidebar: a two-handle slider with the chosen range
- * shown in rupees and editable as numbers. The range is applied a moment
+ * shown in rupees above it and the lowest and highest price below it. The range is applied a moment
  * after the handles stop moving, so dragging does not reload the results on
  * every step.
  * @param {object} props
@@ -108,10 +77,9 @@ export function PriceFilter({ bounds, value, onChange }) {
             aria-label="Maximum price"
           />
         </div>
-        <div className="price-filter-inputs">
-          <PriceInput label="Min" value={low} step={step} onCommit={setLow} />
-          <span aria-hidden="true">–</span>
-          <PriceInput label="Max" value={high} step={step} onCommit={setHigh} />
+        <div className="price-filter-ends" aria-hidden="true">
+          <span>{formatShopPrice(min)}</span>
+          <span>{formatShopPrice(max)}</span>
         </div>
       </div>
     </details>

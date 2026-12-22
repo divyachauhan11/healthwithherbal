@@ -1,5 +1,5 @@
 import { Package } from "lucide-react";
-import { AccountLoadingState } from "./AccountLoadingState";
+import { CardListSkeleton } from "@/components/shared/Skeleton";
 import { AccountOrderList } from "./AccountOrderList";
 import { AccountPageHeader } from "./AccountPageHeader";
 import { NoSavedAddresses } from "./NoSavedAddresses";
@@ -21,7 +21,7 @@ export function AccountOrdersTab({ orders, loading, orderListProps, onShop }) {
       />
 
       {loading ? (
-        <AccountLoadingState message="Loading order history from database..." />
+        <CardListSkeleton count={3} label="Loading your orders" />
       ) : orders.length === 0 ? (
         <NoSavedAddresses
           title="No Orders Found"

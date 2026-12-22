@@ -1,4 +1,5 @@
 "use client";
+import { ProductGridSkeleton, SkeletonBlock } from "@/components/shared/Skeleton";
 import {
   BestsellersSection,
   BrandsSliderSection,
@@ -13,6 +14,19 @@ import {
   useHomeProducts,
 } from "@/components/pages/sections/home";
 
+/** Placeholder for a home product row (heading and four cards). */
+function HomeProductsSkeleton({ soft = false }) {
+  return (
+    <section className={soft ? "section soft-section" : "section"}>
+      <div className="page-width home-skeleton-section">
+        <SkeletonBlock width="min(320px, 70%)" height={30} />
+        <SkeletonBlock width="min(440px, 90%)" height={16} />
+        <ProductGridSkeleton count={4} />
+      </div>
+    </section>
+  );
+}
+
 /**
  * Storefront home page, assembled from the home sections.
  * @param {object} props
@@ -24,6 +38,7 @@ import {
  * @param {(id: string|number) => void} props.onWish
  * @param {(id: string|number) => void} props.openProduct
  * @param {Array<object>} [props.products]
+ * @param {boolean} [props.loading] Store data is still loading and there are no products to show.
  * @param {Array<object>} [props.categories]
  * @param {Array<object>} [props.navigationCategories]
  * @param {Array<string>} [props.featuredCategoryIds]
@@ -38,6 +53,7 @@ export function HomePage({
   onWish,
   openProduct,
   products = [],
+  loading = false,
   homeProducts = {},
   categories = [],
   navigationCategories = [],
@@ -61,9 +77,19 @@ export function HomePage({
 
       <TrustStrip />
 
-      <FeaturedCategories categories={featuredCategories} openCatalog={openCatalog} />
+      {loading ? (
+        // Store data has not arrived yet: hold the shape of the product rows.
+        <>
+          <HomeProductsSkeleton />
+          <HomeProductsSkeleton soft />
+        </>
+      ) : (
+        <>
+          <FeaturedCategories categories={featuredCategories} openCatalog={openCatalog} />
 
-      <BestsellersSection products={bestsellerProducts} {...productActions} />
+          <BestsellersSection products={bestsellerProducts} {...productActions} />
+        </>
+      )}
 
       {/* NEW LAUNCHES SECTION */}
       <NewLaunchesSection

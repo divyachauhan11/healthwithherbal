@@ -1,6 +1,7 @@
 "use client";
 import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { FadeImage } from "@/components/shared/FadeImage";
 import { ProductImageBadges } from "./ProductImageBadges";
 import { ProductThumbnails } from "./ProductThumbnails";
 
@@ -59,7 +60,7 @@ export function ProductGallery({ product, badges, galleryImages, displayedImage,
       >
         <ProductImageBadges badges={badges} />
         {displayedImage || product?.image ? (
-          <img src={displayedImage || product.image} alt={product?.title || "Product image"} />
+          <FadeImage src={displayedImage || product.image} alt={product?.title || "Product image"} />
         ) : (
           // A product without photos shows an empty frame, not a broken image.
           <span className="detail-image-empty" aria-hidden="true" />

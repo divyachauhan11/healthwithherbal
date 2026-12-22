@@ -474,3 +474,124 @@ body {
     justify-content: flex-start;
   }
 }
+
+/* Images fade in when loaded; their frame shimmers until then */
+.fade-image.is-pending {
+  opacity: 0;
+}
+
+.fade-image.is-loaded {
+  animation: fadeIn 0.35s ease;
+}
+
+:where(.app-shell, .product-preview) :has(> .fade-image.is-pending) {
+  background: linear-gradient(90deg, #f1e7d3 25%, #f8f0df 50%, #f1e7d3 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+}
+
+/* Content that replaces a placeholder, and each page when it opens */
+.fade-in {
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in, .fade-image.is-loaded { animation: none; }
+  :where(.app-shell, .product-preview) :has(> .fade-image.is-pending) { animation: none; }
+}
+
+.product-card-skeleton {
+  pointer-events: none;
+}
+
+.product-card-skeleton-image {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+}
+
+.product-card-skeleton-copy {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+}
+
+.card-list-skeleton {
+  display: grid;
+  gap: 12px;
+}
+
+.card-list-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.card-list-skeleton-lines {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+}
+
+.page-skeleton {
+  min-height: 100vh;
+  background: var(--paper, #fffaf0);
+}
+
+.page-skeleton-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--line, #d8c9ae);
+}
+
+.page-skeleton-body {
+  display: grid;
+  gap: 24px;
+  padding-block: 24px;
+}
+
+@media (max-width: 680px) {
+  .page-skeleton-bar > :nth-child(2) { display: none; }
+}
+
+.home-skeleton-section {
+  display: grid;
+  gap: 14px;
+}
+
+.home-skeleton-section .products-grid {
+  margin-top: 14px;
+}
+
+.order-page-skeleton {
+  display: grid;
+  gap: 18px;
+  padding-block: 40px;
+}
+
+/* Product links inside account order cards */
+.order-product-link {
+  cursor: pointer;
+}
+
+.order-product-link:hover .item-title, .order-product-link:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.order-product-link:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 2px;
+  border-radius: 8px;
+}

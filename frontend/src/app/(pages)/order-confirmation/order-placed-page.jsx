@@ -1,4 +1,5 @@
 "use client";
+import { CardListSkeleton, SkeletonBlock } from "@/components/shared/Skeleton";
 import { useState } from "react";
 import { ProductReviewModal } from "@/components/pages/modals";
 import {
@@ -37,6 +38,18 @@ export function OrderPlacedPage({
   const [reviewModalItem, setReviewModalItem] = useState(null);
   const { rawOrder, loadingDetail, paymentResult, returnedOrderNumber } = useOrderSource({ order, detailMode });
   const { displayOrder, currentStatus } = useLiveOrder(rawOrder);
+
+  if (!displayOrder && loadingDetail) {
+    return (
+      <div className="order-placed-wrapper page-width order-page-skeleton" role="status" aria-label="Loading order" aria-busy="true">
+        <SkeletonBlock width="min(360px, 80%)" height={34} />
+        <SkeletonBlock width="min(240px, 60%)" height={16} />
+        <SkeletonBlock height={90} radius={14} />
+        <CardListSkeleton count={2} label="Loading order items" />
+        <SkeletonBlock height={160} radius={14} />
+      </div>
+    );
+  }
 
   if (!displayOrder) {
     return (

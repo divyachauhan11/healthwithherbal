@@ -89,6 +89,14 @@ export function useStorefrontNavigation({
           // catalogue however many others are loaded while it is open.
           registerProducts([product], { pin: true });
           setProductStatus({ id: selectedId, loading: false, error: "", missing: false });
+          // Opened by id (from an order line): show the product's readable
+          // address instead of the id.
+          const path = `/product/${encodeURIComponent(selectedId)}`;
+          if (product?.slug && product.slug !== selectedId && window.location.pathname === path) {
+            window.history.replaceState(
+              { page: "product", product: product.slug }, "", `/product/${encodeURIComponent(product.slug)}`,
+            );
+          }
         }
       })
       .catch((error) => {

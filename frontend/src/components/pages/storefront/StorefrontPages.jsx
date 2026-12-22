@@ -63,7 +63,8 @@ export function StorefrontPages({
   const { products, categories, navigationCategories, brands, coupons, blogs, reviews } = storeData;
 
   return (
-    <>
+    // Keyed by page so each page fades in when it opens.
+    <div key={page} className="page-view fade-in">
       {page === "home" && (
         <StoreHomePage
           navigate={navigate}
@@ -75,6 +76,7 @@ export function StorefrontPages({
           onWish={onWish}
           openProduct={openProduct}
           products={products}
+          loading={storeData.status === "loading" && products.length === 0}
           homeProducts={storeData.homeProducts}
           categories={categories}
           navigationCategories={navigationCategories}
@@ -185,8 +187,9 @@ export function StorefrontPages({
           openAuthModal={openAuthModal}
           notify={notify}
           onViewOrder={orders.viewOrder}
+          openProduct={openProduct}
         />
       )}
-    </>
+    </div>
   );
 }

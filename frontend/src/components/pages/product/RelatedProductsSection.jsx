@@ -1,11 +1,13 @@
 "use client";
 import { ProductCard, SectionHeading } from "@/components/pages/shared/primitives";
+import { ProductGridSkeleton } from "@/components/shared/Skeleton";
 
 /**
  * "You may also like" grid. Opening a related product scrolls back to the top.
  * @param {object} props
  * @param {object} props.product The product being viewed.
  * @param {Array<object>} props.products Related products.
+ * @param {boolean} [props.loading] Show placeholders while they load.
  * @param {Array<string|number>} props.wished
  * @param {Array<string|number>} props.cart
  * @param {(id: string|number) => void} props.onWish
@@ -16,6 +18,7 @@ import { ProductCard, SectionHeading } from "@/components/pages/shared/primitive
 export function RelatedProductsSection({
   product,
   products,
+  loading = false,
   wished,
   cart,
   onWish,
@@ -23,6 +26,9 @@ export function RelatedProductsSection({
   openProduct,
   openCatalog,
 }) {
+  // Nothing to suggest: leave the section out instead of an empty heading.
+  if (!loading && products.length === 0) return null;
+
   return (
     <section className="related-products-section">
       <div className="related-products-header">
@@ -33,7 +39,10 @@ export function RelatedProductsSection({
         />
       </div>
 
-      <div className="products-grid related-products-grid">
+      {loading ? (
+        <ProductGridSkeleton className="related-products-grid" count={4} label="Loading related products" />
+      ) : (
+      <div className="products-grid related-products-grid fade-in">
         {products.map((relProduct) => (
           <ProductCard
             key={relProduct.id}
@@ -50,6 +59,7 @@ export function RelatedProductsSection({
           />
         ))}
       </div>
+      )}
     </section>
   );
 }

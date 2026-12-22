@@ -337,47 +337,12 @@ details summary::-webkit-details-marker {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--forest) 22%, transparent);
 }
 
-.price-filter-inputs {
+.price-filter-ends {
   display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  margin-top: 12px;
+  justify-content: space-between;
+  margin-top: 6px;
   color: var(--muted);
-}
-
-.price-filter-inputs > span {
-  padding-bottom: 9px;
-}
-
-.price-filter-inputs label {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 4px;
-  color: var(--muted);
-}
-
-.price-filter-inputs input {
-  width: 100%;
-  min-width: 0;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--white);
-  color: var(--ink);
-  outline: 0;
-  appearance: textfield;
-  -moz-appearance: textfield;
-}
-
-.price-filter-inputs input::-webkit-outer-spin-button,
-.price-filter-inputs input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.price-filter-inputs input:focus {
-  border-color: var(--forest);
+  font-size: 12px !important;
 }
 
 .results-tools {

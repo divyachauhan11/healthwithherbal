@@ -1,4 +1,4 @@
-import { AccountLoadingState } from "./AccountLoadingState";
+import { CardListSkeleton } from "@/components/shared/Skeleton";
 import { AccountSection } from "./AccountSection";
 import { AddressPreviewCard } from "./AddressPreviewCard";
 import { NoSavedAddresses } from "./NoSavedAddresses";
@@ -21,7 +21,7 @@ export function AccountAddressesOverview({ addresses, loading, onManage, onAddAd
       style={{ marginTop: "32px" }}
     >
       {loading ? (
-        <AccountLoadingState message="Loading saved addresses..." size={24} />
+        <CardListSkeleton count={2} label="Loading your addresses" thumbnail={false} />
       ) : addresses.length === 0 ? (
         <NoSavedAddresses
           title="No Address Saved Yet"

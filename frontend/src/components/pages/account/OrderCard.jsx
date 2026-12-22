@@ -15,6 +15,7 @@ import { OrderDeliveredNotice } from "./OrderDeliveredNotice";
  * @param {(order: object) => void} [props.onViewOrder] Opens the order details page.
  * @param {(item: object, order: object) => void} [props.onReviewProduct] Opens the review form.
  * @param {(item: object, order: object, itemIndex: number) => void} [props.onRequestReturnExchange] Opens the return/exchange form.
+ * @param {(id: string|number) => void} [props.onOpenProduct] Opens a product page.
  * @param {string[]} props.orderStatuses Order status values (index 0 placed, 3 delivered).
  * @param {string[]} props.returnExchangeStatuses Return/exchange status values (index 0 pending).
  * @param {string[]} props.returnExchangeTypes Return/exchange type values (index 1 exchange).
@@ -29,6 +30,7 @@ export function OrderCard({
   orderStatuses,
   returnExchangeStatuses,
   returnExchangeTypes,
+  onOpenProduct,
 }) {
   const isDelivered = (order.status || "").toLowerCase() === orderStatuses[3];
 
@@ -39,6 +41,7 @@ export function OrderCard({
         isExpanded={isExpanded}
         onToggle={onToggle}
         defaultStatus={orderStatuses[0]}
+        onOpenProduct={onOpenProduct}
       />
 
       {isDelivered && <OrderDeliveredNotice />}
@@ -55,6 +58,7 @@ export function OrderCard({
             onRequestReturnExchange={onRequestReturnExchange}
             returnExchangeStatuses={returnExchangeStatuses}
             returnExchangeTypes={returnExchangeTypes}
+            onOpenProduct={onOpenProduct}
           />
         ))}
       </div>

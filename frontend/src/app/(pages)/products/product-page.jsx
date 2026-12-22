@@ -49,7 +49,7 @@ export function ProductPage({
 }) {
   const { quantity, setQuantity, maxAddQuantity } = useProductQuantity({ product, cart });
   const { galleryImages, displayedImage, setDisplayedImage } = useProductGallery(product);
-  const relatedProducts = useRelatedProducts(product, products, registerProducts);
+  const related = useRelatedProducts(product, products, registerProducts);
   const { productReviews, realReviewsCount, realRating } = useProductReviews({ product, reviews });
 
   if (loading) {
@@ -82,7 +82,7 @@ export function ProductPage({
   }
 
   return (
-    <main className="page-width product-page">
+    <main className="page-width product-page fade-in">
       <div className="breadcrumbs"></div>
       <div className="product-detail">
         <ProductGallery
@@ -116,7 +116,8 @@ export function ProductPage({
 
       <RelatedProductsSection
         product={product}
-        products={relatedProducts}
+        products={related.items}
+        loading={related.loading}
         wished={wished}
         cart={cart}
         onWish={onWish}
