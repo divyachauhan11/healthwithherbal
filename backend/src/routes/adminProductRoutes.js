@@ -1,5 +1,6 @@
 const pagination = require("../utils/pagination");
 const escapeRegex = require("../utils/escapeRegex");
+const { productSearchFilter } = require("../utils/productSearch");
 const { slugify } = require("../utils/string");
 const { validate } = require("../middleware/validate");
 const { validateObjectId } = require("../middleware/validateObjectId");
@@ -41,7 +42,7 @@ function registerAdminProductRoutes({
         // Keep category-link matching inside MongoDB instead of downloading
         // every matching product ID before paginating.
         const scopedPipeline = [
-          { $match: q ? { $text: { $search: q } } : {} },
+          { $match: productSearchFilter(q) || {} },
           { $project: { description: 0 } },
           { $lookup: {
             from: ProductCategory.collection.name, localField: "_id", foreignField: "productId",
@@ -60,7 +61,7 @@ function registerAdminProductRoutes({
         const total = counts[0]?.total || 0;
         return res.json({ items, total, page, limit, pages: Math.ceil(total / limit) });
       }
-      const filter = q ? { $text: { $search: q } } : {};
+      const filter = productSearchFilter(q) || {};
       const products = await Product.find(filter)
         .select("-description").sort(adminSort(req.query, { createdAt: -1, _id: -1 })).skip(skip).limit(limit)
         .lean();
@@ -75,7 +76,7 @@ function registerAdminProductRoutes({
       const { page, limit, skip } = pagination(req.query, 25, 50);
       const q = String(req.query.q || "").slice(0, 100);
       const filter = lowStockProductFilter();
-      if (q) filter.$text = { $search: q };
+      Object.assign(filter, productSearchFilter(q));
       const summaryFilter = { ...filter };
       const bands = { out: { $lte: 0 }, critical: { $gt: 0, $lte: 4 }, warning: { $gte: 5, $lt: 10 } };
       if (bands[req.query.stock]) filter.stockQty = bands[req.query.stock];

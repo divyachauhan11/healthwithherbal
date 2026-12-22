@@ -16,6 +16,8 @@ export function ProductThumbnails({ images, activeImage, productTitle, onSelect 
           key={idx}
           type="button"
           className={activeImage === imgUrl ? "active" : ""}
+          aria-label={`Show photo ${idx + 1}`}
+          aria-current={activeImage === imgUrl ? "true" : undefined}
           onClick={() => onSelect(imgUrl)}
         >
           <img

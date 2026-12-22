@@ -37,10 +37,55 @@ export function buildShopViewQuery({ view, selectedFacet = "", categoryViewNames
   return params.toString();
 }
 
+/**
+ * Slider step for a price range: fine for a narrow range, coarser for a wide one.
+ * @param {number} span Highest minus lowest price.
+ * @returns {number}
+ */
+export const priceStep = (span) => (span <= 500 ? 5 : span <= 2000 ? 10 : span <= 10000 ? 50 : 100);
+
+/**
+ * Ends of the price slider for a view: its lowest and highest price, widened
+ * to whole slider steps. Null when the view has no price range to choose from.
+ * @param {{min?: number, max?: number}|null} [price] Price range reported by the facets API.
+ * @returns {{min: number, max: number, step: number}|null}
+ */
+export function getPriceBounds(price) {
+  const low = Number(price?.min);
+  const high = Number(price?.max);
+  if (!Number.isFinite(low) || !Number.isFinite(high) || high <= low) return null;
+  const step = priceStep(high - low);
+  const min = Math.floor(low / step) * step;
+  const max = Math.ceil(high / step) * step;
+  return max > min ? { min, max, step } : null;
+}
+
+/**
+ * The price filter as sent to the API: a bound sitting on the end of the
+ * slider is no filter at all.
+ * @param {{min: number|null, max: number|null}} price Chosen range.
+ * @param {{min: number, max: number}|null} bounds Slider ends.
+ * @returns {{min: number|null, max: number|null}}
+ */
+export function normalizePriceRange(price, bounds) {
+  if (!bounds) return { min: null, max: null };
+  const clamp = (value) => Math.min(bounds.max, Math.max(bounds.min, value));
+  const min = price?.min === null || price?.min === undefined ? null : clamp(Number(price.min));
+  const max = price?.max === null || price?.max === undefined ? null : clamp(Number(price.max));
+  return {
+    min: min !== null && Number.isFinite(min) && min > bounds.min ? min : null,
+    max: max !== null && Number.isFinite(max) && max < bounds.max ? max : null,
+  };
+}
+
+/** Rupee amount without decimals, e.g. "₹1,250". */
+export const formatShopPrice = (value) => `₹${Math.round(Number(value) || 0).toLocaleString("en-IN")}`;
+
 /** Build the backend request from the exact selected filters. */
 export function buildShopQuery({
   view, term = "", selectedFacet = "", sort = "Featured", categoryViewNames = [],
   selectedCategories = [], selectedBrands = [], selectedConcerns = [],
+  minPrice = null, maxPrice = null,
 }) {
   const params = new URLSearchParams();
   params.set("view", view || "All Products");
@@ -51,6 +96,8 @@ export function buildShopQuery({
   selectedCategories.forEach((value) => params.append("category", value));
   selectedBrands.forEach((value) => params.append("brand", value));
   selectedConcerns.forEach((value) => params.append("concern", value));
+  if (minPrice !== null) params.set("minPrice", String(minPrice));
+  if (maxPrice !== null) params.set("maxPrice", String(maxPrice));
   return params.toString();
 }
 

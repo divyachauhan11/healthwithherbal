@@ -87,6 +87,7 @@ export default function App({ initialRoute }) {
         currentUser={currentUser}
         onLogout={handleLogout}
         onSearch={navigation.search}
+        searchTerm={page === "shop" && navigation.catalogView === "All Products" ? navigation.catalogSearch : ""}
         categories={categories}
         navigationCategories={navigationCategories}
         brands={brands}

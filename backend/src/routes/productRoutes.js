@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const Product = require("../models/Product");
 const asyncHandler = require("../middleware/asyncHandler");
 const pagination = require("../utils/pagination");
-const { productQuery, sorts, serializeProduct } = require("../utils/productQuery");
+const { productQuery, resolveProductQuery, sorts, serializeProduct } = require("../utils/productQuery");
 
 const router = express.Router();
 
@@ -11,7 +11,7 @@ router.get(
   "/",
   asyncHandler(async (req, res) => {
     const { page, limit, skip } = pagination(req.query, 24, 48);
-    const filter = productQuery(req.query);
+    const filter = await resolveProductQuery(Product, req.query);
     const sort = sorts[req.query.sort] || { legacyId: 1, _id: 1 };
     const [items, total] = await Promise.all([
       Product.find(filter).select("-description").sort(sort).skip(skip).limit(limit).lean(),
@@ -44,8 +44,9 @@ const countBy = (field) => [
 ];
 
 // GET /api/products/facets - How many products of a catalogue view fall in
-// each category and brand. The shop sidebar uses it to show counts and to
-// leave out options that would return nothing in that view. Sidebar
+// each category and brand, and the view's price range. The shop sidebar uses
+// it to show counts, to leave out options that would return nothing in that
+// view and to set the ends of the price slider. Sidebar
 // selections and the search text are deliberately not part of it.
 router.get(
   "/facets",
@@ -66,6 +67,7 @@ router.get(
           categories: countBy("category"),
           brands: countBy("brand"),
           total: [{ $count: "count" }],
+          price: [{ $group: { _id: null, min: { $min: "$price" }, max: { $max: "$price" } } }],
         },
       },
     ]);
@@ -75,6 +77,11 @@ router.get(
       categories: toMap(result.categories),
       brands: toMap(result.brands),
       total: result.total[0]?.count || 0,
+      // Lowest and highest price in the view: the bounds of the price slider.
+      price: {
+        min: Math.floor(Number(result.price[0]?.min) || 0),
+        max: Math.ceil(Number(result.price[0]?.max) || 0),
+      },
     };
 
     if (facetCache.size >= MAX_CACHED_VIEWS) facetCache.clear();

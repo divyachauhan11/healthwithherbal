@@ -28,6 +28,7 @@ import {
  * @param {() => void} props.openAuthModal
  * @param {object|null} props.currentUser
  * @param {(query: string) => void} props.onSearch
+ * @param {string} [props.searchTerm] Search the shop is showing ("" elsewhere).
  * @param {Array<object|string>} [props.categories]
  * @param {Array<object|string>} [props.navigationCategories]
  * @param {Array<object|string>} [props.brands]
@@ -43,12 +44,13 @@ export function Header({
   openAuthModal,
   currentUser,
   onSearch,
+  searchTerm = "",
   categories = [],
   navigationCategories: navigationCategoriesProp = [],
   brands: brandsProp = [],
   announcements = [],
 }) {
-  const menus = useHeaderMenus({ openCatalog, onSearch, navigate });
+  const menus = useHeaderMenus({ openCatalog, onSearch, navigate, searchTerm });
   const activeBrands = getBrandNames(brandsProp);
   const categoryGroups = groupCategoriesByParent(
     getMenuCategories(navigationCategoriesProp, categories),

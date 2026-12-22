@@ -2,10 +2,16 @@
 import { useEffect, useState } from "react";
 import { fetchProductsPage } from "@/lib/api";
 
-/** Fetch one page; debounce changes and show only the current query's result. */
+/**
+ * Fetch one page of products; changes are debounced and only the current
+ * query's result is used. While the next result loads, the products already
+ * on screen are kept (`refreshing`), so the grid does not empty and jump on
+ * every filter change or slider move.
+ */
 export function useShopCatalog({ query, page, registerProducts }) {
   const requestKey = `${page}:${query}`;
   const [response, setResponse] = useState(null);
+  const [lastData, setLastData] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
     setResponse({ key: requestKey, loading: true });
@@ -17,6 +23,7 @@ export function useShopCatalog({ query, page, registerProducts }) {
         .then((data) => {
           if (controller.signal.aborted) return;
           registerProducts?.(data.items || []);
+          setLastData(data);
           setResponse({ key: requestKey, data, loading: false });
         })
         .catch((error) => {
@@ -26,12 +33,17 @@ export function useShopCatalog({ query, page, registerProducts }) {
     return () => { clearTimeout(timer); controller.abort(); };
   }, [query, page, requestKey, registerProducts]);
   const current = response?.key === requestKey ? response : null;
+  const loading = current?.loading ?? true;
+  const data = current?.data || (loading ? lastData : null);
   return {
-    items: current?.data?.items || [],
-    total: current?.data?.total || 0,
-    pages: current?.data?.pages || 0,
+    items: data?.items || [],
+    total: data?.total || 0,
+    pages: data?.pages || 0,
     page,
-    loading: current?.loading ?? true,
+    // First load of the page: nothing to show yet.
+    loading: loading && !data,
+    // A newer result is on its way; `items` still holds the previous one.
+    refreshing: loading && Boolean(data),
     error: current?.error || "",
   };
 }

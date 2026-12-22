@@ -9,6 +9,9 @@ import {
   getConcernOptions,
   getFormCategoryOptions,
   getShopHeading,
+  formatShopPrice,
+  getPriceBounds,
+  normalizePriceRange,
   toggleListValue,
 } from "./shop-utils";
 import { useShopFacets } from "./useShopFacets";
@@ -24,7 +27,7 @@ const withMatches = (options, counts, selected) =>
   options.filter((option) => counts[option.toLowerCase().trim()] > 0 || selected.includes(option));
 
 /**
- * Owns the shop's search, facet, checkbox filters and sort order, and derives
+ * Owns the shop's search, facet, checkbox filters, price range and sort order, and derives
  * the filter options and the query sent to the backend.
  * @param {object} options
  * @param {string} [options.view] Catalogue view ("All Products", "Brands", "Shop by Concern" or a category/brand).
@@ -44,6 +47,7 @@ export function useShopFilters({ view, initialTerm, categories, brands, navigati
     view === "Shop by Concern" && initialTerm ? [initialTerm] : []);
   const [selectedBrands, setSelectedBrands] = useState(() =>
     view === "Brands" && initialTerm ? [initialTerm] : []);
+  const [priceRange, setPriceRange] = useState({ min: null, max: null });
   // Directory pills and checkboxes share one selection, so they cannot
   // silently apply conflicting filters for the same field.
   const selectedFacet = view === "Brands" && selectedBrands.length === 1
@@ -85,9 +89,15 @@ export function useShopFilters({ view, initialTerm, categories, brands, navigati
     [facets.ready, facets.counts, allCategories, selectedCategories],
   );
 
+  // Price slider: its ends are the cheapest and dearest product of the view.
+  const priceBounds = useMemo(() => getPriceBounds(facets.counts.price), [facets.counts.price]);
+  const price = normalizePriceRange(priceRange, priceBounds);
+  const setPrice = (next) => setPriceRange(normalizePriceRange(next, priceBounds));
+
   const query = buildShopQuery({
     view, term, selectedFacet, sort, categoryViewNames,
     selectedCategories, selectedBrands, selectedConcerns,
+    minPrice: price.min, maxPrice: price.max,
   });
 
   const toggleCategory = (cat) => {
@@ -114,8 +124,24 @@ export function useShopFilters({ view, initialTerm, categories, brands, navigati
     setSelectedCategories([]);
     setSelectedConcerns([]);
     setSelectedBrands([]);
+    setPriceRange({ min: null, max: null });
   };
 
+  // One removable chip per applied filter, shown above the results.
+  const hasPrice = price.min !== null || price.max !== null;
+  const activeChips = [
+    ...(term.trim() ? [{ key: "term", label: `“${term.trim()}”`, onRemove: () => setTerm("") }] : []),
+    ...selectedCategories.map((value) => ({ key: `category:${value}`, label: value, onRemove: () => toggleCategory(value) })),
+    ...selectedConcerns.map((value) => ({ key: `concern:${value}`, label: value, onRemove: () => toggleConcern(value) })),
+    ...selectedBrands.map((value) => ({ key: `brand:${value}`, label: value, onRemove: () => toggleBrand(value) })),
+    ...(hasPrice && priceBounds
+      ? [{
+        key: "price",
+        label: `${formatShopPrice(price.min ?? priceBounds.min)} – ${formatShopPrice(price.max ?? priceBounds.max)}`,
+        onRemove: () => setPriceRange({ min: null, max: null }),
+      }]
+      : []),
+  ];
 
   return {
     sort,
@@ -133,6 +159,10 @@ export function useShopFilters({ view, initialTerm, categories, brands, navigati
     facetBrands: allBrands,
     facetConcerns: activeConcernSubs,
     filterCounts: facets.counts,
+    priceBounds,
+    price,
+    setPrice,
+    activeChips,
     query,
     content,
     activeFilterLabel: term ? `Search: ${term}` : selectedFacet || content.title,
@@ -141,7 +171,8 @@ export function useShopFilters({ view, initialTerm, categories, brands, navigati
       selectedFacet ||
       selectedCategories.length > 0 ||
       selectedConcerns.length > 0 ||
-      selectedBrands.length > 0,
+      selectedBrands.length > 0 ||
+      hasPrice,
     ),
     toggleCategory,
     toggleConcern,

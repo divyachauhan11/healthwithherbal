@@ -16,7 +16,8 @@ import {
 const shopProductId = (product) => product.id || product._id;
 
 /**
- * Catalogue page: heading, brand/concern facets, filter sidebar, results
+ * Catalogue page: heading, brand/concern facets, filter sidebar (search,
+ * price slider, category / concern / brand), results
  * toolbar and the filtered product grid.
  * @param {object} props
  * @param {Array<string|number>} props.wished
@@ -48,16 +49,17 @@ export function ShopPage({
 }) {
   const filters = useShopFilters({ view, initialTerm, navigationCategories, categories: categoriesProp, brands: brandsProp });
   const [pagination, setPagination] = useState({ query: "", page: 1 });
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const currentPage = pagination.query === filters.query ? pagination.page : 1;
   const catalog = useShopCatalog({ query: filters.query, page: currentPage, registerProducts });
   const setPage = (page) => setPagination({ query: filters.query, page });
   const visibleProducts = catalog.items;
   const totalPages = Math.max(1, catalog.pages);
   useEffect(() => {
-    if (!catalog.loading && currentPage > totalPages) {
+    if (!catalog.loading && !catalog.refreshing && currentPage > totalPages) {
       setPagination({ query: filters.query, page: totalPages });
     }
-  }, [catalog.loading, currentPage, totalPages, filters.query]);
+  }, [catalog.loading, catalog.refreshing, currentPage, totalPages, filters.query]);
 
   return (
     <main className="shop-page page-width">
@@ -94,6 +96,13 @@ export function ShopPage({
           term={filters.term}
           onTermChange={filters.setTerm}
           onClearAll={filters.clearAllFilters}
+          hasActiveFilters={filters.hasActiveFilters}
+          priceBounds={filters.priceBounds}
+          price={filters.price}
+          onPriceChange={filters.setPrice}
+          open={filtersOpen}
+          onClose={() => setFiltersOpen(false)}
+          resultCount={catalog.total}
           categoryOptions={filters.activeAyurvedicSubs}
           concernOptions={filters.activeConcernSubs}
           brandOptions={filters.activeBrands}
@@ -109,8 +118,10 @@ export function ShopPage({
         <section className="shop-results">
           <ShopResultsToolbar
             label={filters.activeFilterLabel}
+            chips={filters.activeChips}
             showClear={filters.hasActiveFilters}
             onClear={filters.clearAllFilters}
+            onOpenFilters={() => setFiltersOpen(true)}
             sort={filters.sort}
             onSortChange={filters.setSort}
           />
@@ -118,7 +129,7 @@ export function ShopPage({
           {catalog.loading && <p role="status">Loading products…</p>}
           {catalog.error && <p role="alert">{catalog.error}</p>}
           {!catalog.loading && !catalog.error && <ProductGrid
-            className="shop-products"
+            className={catalog.refreshing ? "shop-products is-refreshing" : "shop-products"}
             products={visibleProducts}
             getId={shopProductId}
             wished={wished}
@@ -128,7 +139,7 @@ export function ShopPage({
             openProduct={openProduct}
             openCatalog={openCatalog}
           >
-            {!visibleProducts.length && (
+            {!visibleProducts.length && !catalog.refreshing && (
               <ShopEmptyState onReset={filters.clearAllFilters} />
             )}
           </ProductGrid>}

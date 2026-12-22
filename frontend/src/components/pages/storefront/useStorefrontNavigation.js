@@ -1,10 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fetchProductDetails } from "@/lib/api";
 import {
   contentLabel,
   contentSlug,
   findSelectedProduct,
+  searchFromLocation,
   pageFromLocation,
   pagePath,
 } from "./storefront-utils";
@@ -22,7 +23,7 @@ import {
  * @param {(open: boolean) => void} options.setAuthModalOpen Stable sign-in modal state setter.
  * @param {(message: string) => void} options.notify
  * @returns {{
- *   page: string, catalogView: string, catalogSearch: string, selectedProduct: object|null,
+ *   page: string, catalogView: string, catalogSearch: string, catalogVisit: number, selectedProduct: object|null,
  *   contentPage: string, contentContext: object|null, accountStartTab: string,
  *   navigate: (next: string, options?: {tab?: string, orderId?: string}) => void,
  *   openCatalog: (view: string, searchTerm?: string) => void,
@@ -54,7 +55,14 @@ export function useStorefrontNavigation({
       : null;
   });
   const [catalogView, setCatalogView] = useState("All Products");
-  const [catalogSearch, setCatalogSearch] = useState("");
+  // A search opened from a link (`/shop?q=...`) or restored by a reload.
+  const [catalogSearch, setCatalogSearch] = useState(() =>
+    initialRoute ? initialRoute.search || "" : typeof window === "undefined" ? "" : searchFromLocation());
+  // Bumped whenever the catalogue is opened, so the shop page starts afresh
+  // even when the same search is submitted twice.
+  const [catalogVisit, setCatalogVisit] = useState(0);
+  const catalogRef = useRef({ view: catalogView, search: catalogSearch });
+  catalogRef.current = { view: catalogView, search: catalogSearch };
   const [contentPage, setContentPage] = useState(() => {
     if (initialRoute?.contentSlug) return contentLabel(initialRoute.contentSlug);
     if (typeof window === "undefined") return "Our Story";
@@ -112,6 +120,18 @@ export function useStorefrontNavigation({
         setContentPage(contentLabel(segments[1]));
       }
       if (segments[0] === "product" && segments[1]) setSelectedId(decodeURIComponent(segments[1]));
+      // Back / forward between searches: show the search of that URL.
+      // A category or brand view has no search in its URL and is left alone.
+      if (segments[0] === "shop") {
+        const urlSearch = searchFromLocation();
+        const { view, search } = catalogRef.current;
+        const showingSearch = view === "All Products";
+        if (urlSearch ? !showingSearch || search !== urlSearch : showingSearch && search) {
+          setCatalogView("All Products");
+          setCatalogSearch(urlSearch);
+          setCatalogVisit((visit) => visit + 1);
+        }
+      }
     };
     syncPageFromLocation();
     const cartParam = params.get("cart");
@@ -135,6 +155,7 @@ export function useStorefrontNavigation({
     if (typeof window !== "undefined") {
       try {
         const url = new URL(pagePath(next, options, contentPage), window.location.origin);
+        if (next === "shop" && options.search) url.searchParams.set("q", options.search);
         window.history.pushState({ page: next }, "", url.toString());
       } catch {}
     }
@@ -144,7 +165,9 @@ export function useStorefrontNavigation({
   const openCatalog = (view, searchTerm = "") => {
     setCatalogView(view);
     setCatalogSearch(searchTerm);
-    navigate("shop");
+    setCatalogVisit((visit) => visit + 1);
+    // A text search is part of the URL, so it survives a reload and can be shared.
+    navigate("shop", { search: view === "All Products" ? searchTerm : "" });
   };
 
   const openContent = (next, context = null) => {
@@ -197,6 +220,7 @@ export function useStorefrontNavigation({
     page,
     catalogView,
     catalogSearch,
+    catalogVisit,
     selectedProduct: findSelectedProduct(products, selectedId),
     productLoading: page === "product" && selectedId && (productStatus.id !== selectedId || productStatus.loading),
     productError: productStatus.id === selectedId ? productStatus.error : "",

@@ -54,6 +54,7 @@ export function StorefrontPages({
     openProduct,
     catalogView,
     catalogSearch,
+    catalogVisit,
     selectedProduct,
     contentPage,
     contentContext,
@@ -86,7 +87,7 @@ export function StorefrontPages({
       )}
       {page === "shop" && (
         <ShopPage
-          key={`${catalogView}-${catalogSearch}`}
+          key={`${catalogView}-${catalogSearch}-${catalogVisit}`}
           registerProducts={storeData.registerProducts}
           view={catalogView}
           initialTerm={catalogSearch}
