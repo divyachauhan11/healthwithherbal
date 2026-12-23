@@ -110,12 +110,18 @@
 
 .avatars {
   display: flex;
+  padding-right: 10px;
+}
+
+.app-shell .avatars span {
+  font-size: 12px !important;
 }
 
 .avatars span {
-  margin-right: -8px;
-  width: 31px;
-  height: 31px;
+  flex: none;
+  margin-right: -10px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: var(--gold-light);
   color: var(--forest);
@@ -191,7 +197,7 @@
 
 .hero-note {
   position: absolute;
-  right: clamp(-78px, -4vw, -36px);
+  right: 0;
   bottom: 7px;
   background: var(--paper);
   color: var(--ink);
@@ -500,6 +506,11 @@
   left: 12px;
   top: 12px;
   z-index: 2;
+  /* Never run under the wishlist button on the right. */
+  max-width: calc(100% - 70px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   background: var(--paper);
   color: var(--forest);
   font-size: 8px;
@@ -507,6 +518,28 @@
   letter-spacing: .1em;
   font-weight: 700;
   padding: 7px 9px;
+}
+
+.app-shell .product-badge {
+  font-size: 11px !important;
+}
+
+/* Badges stacked over the top-left corner of a product card image. */
+.product-image-wrap > .product-badge-group {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: calc(100% - 64px);
+}
+
+.product-badge-group .product-badge {
+  position: static;
+  max-width: 100%;
 }
 
 .wish-button {
@@ -536,14 +569,25 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .product-meta > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--gold);
   text-transform: uppercase;
   font-size: 8px;
   letter-spacing: .13em;
   font-weight: 700;
+}
+
+.product-meta .rating {
+  flex: none;
 }
 
 .product-title {
@@ -1632,11 +1676,39 @@ button.brand-logo-only-card:hover .brand-logo-img {
   }
   .trust-strip .page-width {
     width: 100%;
+    min-height: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .trust-strip .page-width > div {
-    padding: 12px;
+    min-height: 68px;
+    padding: 12px 14px;
     justify-content: flex-start;
+    gap: 10px;
     border-left: 0 !important;
+    border-right: 0;
+    border-bottom: 1px solid var(--overlay-light);
+  }
+  .trust-strip .page-width > div:nth-child(odd) {
+    border-right: 1px solid var(--overlay-light);
+  }
+  .trust-strip .page-width > div:nth-last-child(-n+2) {
+    border-bottom: 0;
+  }
+  .trust-strip svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+  .trust-strip .page-width > div > span {
+    min-width: 0;
+  }
+  .trust-strip strong {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  .app-shell .trust-strip small {
+    font-size: 12px !important;
+    line-height: 1.3;
   }
   .new-launches-section {
     padding-block: 44px;
@@ -1701,7 +1773,26 @@ button.brand-logo-only-card:hover .brand-logo-img {
   }
   .section-row {
     align-items: flex-start;
-    gap: 20px;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+  }
+  .section-row > :first-child {
+    flex: 1 1 0;
+    min-width: 150px;
+  }
+  /* Out-of-stock ribbon spans the card instead of sticking out of it. */
+  .out-of-stock-label {
+    left: 0;
+    right: 0;
+    transform: none;
+    gap: 6px;
+    padding: 9px 6px;
+    letter-spacing: .04em;
+    border-left: 0;
+    border-right: 0;
+  }
+  .app-shell .out-of-stock-label {
+    font-size: 11.5px !important;
   }
   .section:has(.section-heading) .section-row {
     margin-bottom: 18px;
@@ -1729,12 +1820,46 @@ button.brand-logo-only-card:hover .brand-logo-img {
   .product-title {
     font-size: 15px;
   }
-  .product-meta .rating span {
-    display: none;
+  /* Brand on its own line, rating under it: the two no longer collide. */
+  .product-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .product-meta > span {
+    flex: none;
+    max-width: 100%;
+    letter-spacing: .06em;
+  }
+  .app-shell .product-meta > span {
+    font-size: 12.5px !important;
+  }
+  .product-image-wrap > .product-badge-group {
+    left: 8px;
+    top: 8px;
+    max-width: calc(100% - 52px);
+  }
+  .product-badge {
+    padding: 5px 7px;
+    letter-spacing: .05em;
+  }
+  .app-shell .product-badge {
+    font-size: 10px !important;
+  }
+  .wish-button {
+    right: 8px;
+    top: 8px;
+    width: 32px;
+    height: 32px;
   }
   .story-grid {
-    grid-template-columns: 1fr;
-    gap: 30px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+    gap: 24px;
+  }
+  .story-section .story-grid > div:nth-child(2) p {
+    font-size: 16px !important;
+    line-height: 1.7;
   }
   .story-stat {
     display: none;

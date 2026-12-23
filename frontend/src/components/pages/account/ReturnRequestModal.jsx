@@ -42,7 +42,7 @@ export function ReturnRequestModal({ form, returnExchangeEnabled }) {
           onQuantityChange={form.setQuantity}
           onReasonChange={form.setReason}
         />
-        <ReturnRequestPhotoField disabled={saving} onChange={form.handlePhotoInput} />
+        <ReturnRequestPhotoField disabled={saving} count={form.photos.length} onChange={form.handlePhotoInput} />
         {form.photos.length > 0 && (
           <ReturnRequestPhotoList photos={form.photos} disabled={saving} onRemove={form.removePhoto} />
         )}

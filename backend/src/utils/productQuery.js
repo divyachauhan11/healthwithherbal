@@ -75,4 +75,10 @@ async function resolveProductQuery(Product, query = {}) {
   if (!searchTerms(query.q).length || (await Product.exists(filter))) return filter;
   return productQuery(query, { searchDescription: true });
 }
-module.exports = { productQuery, resolveProductQuery, sorts, serializeProduct };
+/**
+ * `select()` for product lists: the long text fields are only needed on the
+ * product page, which loads the full record.
+ */
+const PRODUCT_SUMMARY_SELECT = "-description -benefits -ingredientsDirections";
+
+module.exports = { productQuery, resolveProductQuery, sorts, serializeProduct, PRODUCT_SUMMARY_SELECT };

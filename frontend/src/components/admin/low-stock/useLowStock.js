@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { updateAdminProductStock } from "@/lib/admin-api";
+import { alertDialog } from "@/lib/app-dialog";
 import { filterLowStockProducts, isLowStockProduct } from "./low-stock-utils";
 
 /**
@@ -40,7 +41,10 @@ export function useLowStock({ rows, query, token, onRefresh, serverPagination })
       onSuccess?.();
       onRefresh?.();
     } catch (error) {
-      alert(error.message || "Failed to update stock");
+      await alertDialog({
+        title: "Stock not updated",
+        message: error.message || "Failed to update stock",
+      });
     } finally {
       setRestockingId(null);
     }
@@ -60,7 +64,10 @@ export function useLowStock({ rows, query, token, onRefresh, serverPagination })
   const setExactStock = async (productId) => {
     const quantity = Number(customStockInputs[productId]);
     if (!Number.isFinite(quantity) || quantity < 0) {
-      alert("Please enter a valid stock quantity (0 or greater).");
+      await alertDialog({
+        title: "Check the quantity",
+        message: "Please enter a valid stock quantity (0 or greater).",
+      });
       return;
     }
 

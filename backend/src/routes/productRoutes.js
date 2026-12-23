@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const Product = require("../models/Product");
 const asyncHandler = require("../middleware/asyncHandler");
 const pagination = require("../utils/pagination");
-const { productQuery, resolveProductQuery, sorts, serializeProduct } = require("../utils/productQuery");
+const { productQuery, resolveProductQuery, sorts, serializeProduct, PRODUCT_SUMMARY_SELECT } = require("../utils/productQuery");
 
 const router = express.Router();
 
@@ -14,7 +14,7 @@ router.get(
     const filter = await resolveProductQuery(Product, req.query);
     const sort = sorts[req.query.sort] || { legacyId: 1, _id: 1 };
     const [items, total] = await Promise.all([
-      Product.find(filter).select("-description").sort(sort).skip(skip).limit(limit).lean(),
+      Product.find(filter).select(PRODUCT_SUMMARY_SELECT).sort(sort).skip(skip).limit(limit).lean(),
       Product.countDocuments(filter),
     ]);
 
@@ -98,7 +98,7 @@ router.get(
     const legacyIds = ids.filter((id) => /^\d+$/.test(id)).map(Number).filter(Number.isSafeInteger);
     const items = await Product.find({ active: true, $or: [
       { _id: { $in: objectIds } }, { legacyId: { $in: legacyIds } },
-    ] }).select("-description").limit(100).lean();
+    ] }).select(PRODUCT_SUMMARY_SELECT).limit(100).lean();
     res.json({ items: items.map(serializeProduct) });
   }),
 );

@@ -27,6 +27,7 @@ const { optionalUserSession } = require("../middleware/userSession");
 const { ownOrdersFilter } = require("../utils/ownership");
 const { createOrderReceipt, isValidOrderReceipt } = require("../utils/orderReceipt");
 const { invalidateStoreInit } = require("../services/storeInitService");
+const { clearAccountCart } = require("../services/accountCartService");
 const {
   ORDER_STATUSES,
   PAYMENT_STATUSES,
@@ -691,6 +692,11 @@ async function createOrderForPaidPayment(payment, existingOrder) {
     await Order.updateOne({ _id: order._id }, { $set: { fulfilledAt: null } }).catch(() => {});
     throw error;
   }
+  // The bag saved on the customer's account has been bought: empty it so it
+  // does not come back on their other devices. Never fail a paid order on it.
+  await clearAccountCart(order.userId).catch((error) =>
+    console.error("Could not empty the account cart after payment:", error.message),
+  );
   return order;
 }
 

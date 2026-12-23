@@ -69,7 +69,14 @@ export default function App({ initialRoute, initialStoreData = null }) {
     addToCart,
     removeFromCart,
     changeQuantity,
-  } = useCart({ products, ensureProducts, notify, setCartOpen: dialogs.setCartOpen });
+  } = useCart({
+    products,
+    ensureProducts,
+    notify,
+    setCartOpen: dialogs.setCartOpen,
+    currentUser,
+    sessionReady: session.sessionReady,
+  });
   useEffect(() => {
     if (wishlist.length) ensureProducts(wishlist).catch((error) => console.warn("Could not load saved products:", error));
   }, [wishlist, ensureProducts]);
@@ -122,6 +129,7 @@ export default function App({ initialRoute, initialStoreData = null }) {
         cart={cart}
         total={total}
         shippingOption={shippingOption}
+        onSelectShipping={setShippingOption}
         onAdd={addToCart}
         wishlist={wishlist}
         onWish={toggleWish}

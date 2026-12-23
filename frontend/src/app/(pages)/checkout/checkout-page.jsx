@@ -3,6 +3,7 @@ import {
   CHECKOUT_FORM_ID,
   CheckoutAddressFormModal,
   CheckoutAddressStep,
+  CheckoutDeliveryOptions,
   CheckoutHeader,
   CheckoutIntro,
   CheckoutOrderSummary,
@@ -20,6 +21,7 @@ import {
  * @param {object[]} [props.coupons] Store coupons offered as chips.
  * @param {object|null} [props.currentUser] Signed-in customer.
  * @param {object} [props.shippingOption] Selected shipping option.
+ * @param {(option: object) => void} [props.onSelectShipping] Changes the shipping option (standard or express).
  * @param {(page: string) => void} [props.navigate] Storefront navigation.
  * @param {(label: string) => void} [props.openContent] Opens a content page.
  */
@@ -29,6 +31,7 @@ export function CheckoutPage({
   coupons = [],
   currentUser = null,
   shippingOption = { method: "standard", name: "Standard Shipping", price: 0 },
+  onSelectShipping,
   initialCoupon = null,
   onCouponChange,
   orderNote = "",
@@ -51,6 +54,14 @@ export function CheckoutPage({
     shippingOption: deliveryShippingOption,
   } = useCheckout({ cart, products, currentUser, shippingOption, initialCoupon, onCouponChange, orderNote });
 
+  const deliveryOptions = onSelectShipping ? (
+    <CheckoutDeliveryOptions
+      selectedMethod={deliveryShippingOption.method}
+      freeShipping={coupon.appliedCoupon?.discountType === "free_shipping"}
+      onSelect={onSelectShipping}
+    />
+  ) : null;
+
   return (
     <div className="checkout-flow-page">
       <CheckoutHeader step={step} onLogoClick={() => navigate?.("home")} />
@@ -72,6 +83,7 @@ export function CheckoutPage({
               onRemoveAddress={addresses.requestRemoveAddress}
             />
           )}
+          {step === "address" && deliveryOptions}
 
           <form id={CHECKOUT_FORM_ID} onSubmit={placeOrder}>
             {step === "payment" && (
@@ -80,6 +92,7 @@ export function CheckoutPage({
                 submitting={submitting}
                 onBack={backToAddress}
                 onPayWithPayu={payment.payWithPayu}
+                deliveryOptions={deliveryOptions}
               />
             )}
           </form>

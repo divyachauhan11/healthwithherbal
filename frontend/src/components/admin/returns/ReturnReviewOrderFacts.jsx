@@ -1,5 +1,5 @@
 import { dateLabel } from "@/components/admin/global/admin-utils";
-import { getOrderCustomerName } from "./returns-utils";
+import { getOrderCouponLabel, getOrderCustomerName, getOrderPaymentStatusLabel } from "./returns-utils";
 
 /**
  * Key facts of the order linked to a request (number, dates, contact, payment, coupon, tracking).
@@ -15,9 +15,9 @@ export function ReturnReviewOrderFacts({ request, order }) {
       <article><span>Customer</span><strong>{orderCustomer}</strong><small>{order.customer?.email || order.guestEmail || request.customer?.email || "—"}</small></article>
       <article><span>Phone</span><strong>{order.shippingAddress?.phone || order.customer?.phone || "—"}</strong></article>
       <article><span>Payment method</span><strong>{order.paymentMethod === "payu" ? "PayU" : "—"}</strong></article>
-      <article><span>Payment status</span><strong>{order.paymentStatus || "See payment records"}</strong></article>
-      <article><span>Coupon applied</span><strong>{order.couponCode || "No coupon"}</strong></article>
-      <article><span>Tracking ID</span><strong>{order.trackingId || "Not assigned"}</strong></article>
+      <article><span>Payment status</span><strong>{getOrderPaymentStatusLabel(order, request.payments)}</strong></article>
+      <article><span>Coupon applied</span><strong className="is-verbatim">{getOrderCouponLabel(order)}</strong></article>
+      <article><span>Tracking ID</span><strong className="is-verbatim">{order.trackingId || "Not added yet"}</strong></article>
     </div>
   );
 }

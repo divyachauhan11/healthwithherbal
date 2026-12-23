@@ -18,6 +18,8 @@ export function buildPreviewProduct(form, images, initial = null) {
     brand: form.brand || "Brand",
     category: form.category || "Category",
     description: form.description || "",
+    benefits: form.benefits || "",
+    ingredientsDirections: form.ingredientsDirections || "",
     badge: form.badge || "",
     price,
     // The storefront strikes through the regular price; without one it

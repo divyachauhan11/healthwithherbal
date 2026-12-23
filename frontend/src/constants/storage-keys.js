@@ -11,6 +11,8 @@ export const STORAGE_KEYS = Object.freeze({
   CART_SESSION: "hwh_cart_session",
   /** Cart contents: JSON array of product IDs (one entry per unit). */
   CART: "hwh_cart",
+  /** Account ID whose saved bag the local cart mirrors (absent for a guest's cart). */
+  CART_OWNER: "hwh_cart_owner",
   /** Legacy local wishlist; removed on startup now that wishlists live on the server. */
   LEGACY_WISHLIST: "hwh_wishlist",
   /** Last successful `/store/init` payload, shown while the API reloads. */

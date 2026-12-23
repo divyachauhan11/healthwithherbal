@@ -2,44 +2,6 @@
  * Pure helpers shared by the cart drawer (and the checkout totals).
  */
 
-/** Indian states offered by the drawer's shipping estimator. */
-export const ALL_INDIAN_STATES = [
-  "Jharkhand",
-  "Tamil Nadu",
-  "Maharashtra",
-  "Karnataka",
-  "Delhi",
-  "Uttar Pradesh",
-  "Gujarat",
-  "Kerala",
-  "West Bengal",
-  "Punjab",
-  "Haryana",
-  "Rajasthan",
-  "Madhya Pradesh",
-  "Bihar",
-  "Andhra Pradesh",
-  "Telangana",
-  "Assam",
-  "Odisha",
-  "Himachal Pradesh",
-  "Uttarakhand",
-  "Goa",
-  "Jammu and Kashmir",
-];
-
-/** Destination countries offered by the drawer's shipping estimator. */
-export const COUNTRIES = [
-  "India",
-  "United States",
-  "United Kingdom",
-  "Canada",
-  "Australia",
-  "United Arab Emirates",
-  "Singapore",
-  "Germany",
-];
-
 /** Delay (ms) before the drawer pushes cart changes to the backend. */
 export const CART_SYNC_DELAY_MS = 600;
 
@@ -168,13 +130,22 @@ export const shippingCostFor = (shippingOption, coupon) =>
     : Math.max(0, Number(shippingOption.price) || 0);
 
 /**
+ * Delivery options within India, offered in the bag and at checkout. The
+ * charges mirror the ones the API applies when the order is placed.
+ */
+export const DOMESTIC_SHIPPING_OPTIONS = Object.freeze([
+  Object.freeze({ method: "standard", name: "Standard Shipping", price: 0, estimatedDays: "3-5 business days" }),
+  Object.freeze({ method: "express", name: "Express Delivery", price: 99, estimatedDays: "1-2 business days" }),
+]);
+
+/**
  * Default shipping option for a destination country (a new object per call).
  * @param {string} country
  * @returns {{method: string, name: string, price: number, estimatedDays: string}}
  */
 export const defaultShippingOptionFor = (country) =>
   country === "India"
-    ? { method: "standard", name: "Standard Shipping", price: 0, estimatedDays: "3-5 business days" }
+    ? { ...DOMESTIC_SHIPPING_OPTIONS[0] }
     : { method: "international_express", name: "International Express", price: 450, estimatedDays: "7-10 business days" };
 
 /**
@@ -242,8 +213,45 @@ export const toCouponOffers = (coupons) =>
     discountType: c.discountType || "percent",
     discountValue: Number(c.discountValue) || 0,
     minOrderAmount: Number(c.minOrderAmount) || 0,
+    maxDiscountAmount: Number(c.maxDiscountAmount) || 0,
+    expiresAt: c.expiresAt || null,
     description: c.description || "",
   }));
+
+/** Whole rupees with Indian digit grouping, e.g. `₹1,499`. */
+const rupees = (value) => `₹${(Number(value) || 0).toLocaleString("en-IN")}`;
+
+/**
+ * What a coupon gives, in words, e.g. `10% off (up to ₹200)`, `₹150 off`
+ * or `Free shipping`.
+ * @param {{discountType: string, discountValue: number, maxDiscountAmount?: number}} coupon
+ * @returns {string}
+ */
+export const couponHeadline = (coupon) =>
+  coupon.discountType === "percent"
+    ? `${Number(coupon.discountValue) || 0}% off${Number(coupon.maxDiscountAmount) > 0 ? ` (up to ${rupees(coupon.maxDiscountAmount)})` : ""}`
+    : coupon.discountType === "free_shipping"
+      ? "Free shipping"
+      : `${rupees(coupon.discountValue)} off`;
+
+/**
+ * Conditions of a coupon shown under its description: the minimum order and
+ * the last day it is valid.
+ * @param {{minOrderAmount?: number, expiresAt?: string|Date|null}} coupon
+ * @returns {string[]}
+ */
+export function couponTerms(coupon) {
+  const terms = [];
+  if (Number(coupon.minOrderAmount) > 0) {
+    terms.push(`On orders of ${rupees(coupon.minOrderAmount)} or more`);
+  }
+  const expiry = coupon.expiresAt ? new Date(coupon.expiresAt) : null;
+  if (expiry && !Number.isNaN(expiry.getTime())) {
+    // Expiry dates are stored as UTC calendar dates.
+    terms.push(`Valid till ${expiry.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}`);
+  }
+  return terms;
+}
 
 /**
  * Coupon value as an "... OFF" label, e.g. `10% OFF` or `Rs. 150 OFF`.

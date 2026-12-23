@@ -10,7 +10,7 @@ const config = require("../config");
 const { isCouponExpired } = require("../utils/couponExpiry");
 const { attachBlogMetrics } = require("../utils/blogMetrics");
 const { createCachedLoader } = require("../utils/cachedLoader");
-const { serializeProduct } = require("../utils/productQuery");
+const { serializeProduct, PRODUCT_SUMMARY_SELECT } = require("../utils/productQuery");
 const { BLOG_POST_STATUSES } = require("../constants/statuses");
 
 /** Active leaf categories (those that are not a parent of another category). */
@@ -47,9 +47,9 @@ async function buildStoreInit() {
       // Bounded homepage sections; the shop loads the catalogue page by page
       // from /api/products.
       Promise.all([
-        Product.find({ active: true }).select("-description").sort({ createdAt: -1, _id: -1 }).limit(6).lean(),
-        Product.find({ active: true }).select("-description").sort({ rating: -1, reviews: -1, _id: 1 }).limit(4).lean(),
-        Product.find({ active: true, badge: /(^|,)\s*featured\s*(,|$)/i }).select("-description").sort({ createdAt: -1, _id: -1 }).limit(4).lean(),
+        Product.find({ active: true }).select(PRODUCT_SUMMARY_SELECT).sort({ createdAt: -1, _id: -1 }).limit(6).lean(),
+        Product.find({ active: true }).select(PRODUCT_SUMMARY_SELECT).sort({ rating: -1, reviews: -1, _id: 1 }).limit(4).lean(),
+        Product.find({ active: true, badge: /(^|,)\s*featured\s*(,|$)/i }).select(PRODUCT_SUMMARY_SELECT).sort({ createdAt: -1, _id: -1 }).limit(4).lean(),
       ]),
       getStoreCategories(),
       getStoreNavigationCategories(),

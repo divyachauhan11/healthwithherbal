@@ -649,16 +649,33 @@
   .admin-shell .admin {
     display: none;
   }
+  /* The search box gives way so the header buttons stay on screen. */
+  .admin-shell header {
+    gap: 12px;
+  }
+  .admin-shell .admin-search {
+    flex: 1;
+    min-width: 0;
+  }
+  .admin-shell .search {
+    width: auto;
+    max-width: 460px;
+  }
+  .admin-shell .header-actions {
+    flex: none;
+  }
 }
 
 @media (max-width: 760px) {
   .admin-shell .sidebar {
     transform: translateX(-100%);
     transition: .25s;
-    box-shadow: 15px 0 40px #0d241e40;
+    /* No shadow while closed: it would show along the left edge of the page. */
+    box-shadow: none;
   }
   .admin-shell .sidebar.open {
     transform: translateX(0);
+    box-shadow: 15px 0 40px #0d241e40;
   }
   .admin-shell .mobile-close {
     display: grid;
@@ -670,7 +687,9 @@
   .admin-shell .menu-button {
     display: grid;
   }
-  .admin-shell .app main {
+  /* The sidebar slides over the page here, so it keeps no space of its own.
+     (`:not(...)` outranks the desktop rule in login.css that reserves it.) */
+  .admin-shell .app main:not(.admin-login-wrap) {
     margin-left: 0;
   }
   .admin-shell header {

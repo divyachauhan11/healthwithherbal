@@ -23,6 +23,10 @@ const productSchema = new mongoose.Schema(
     images: { type: [String], default: [] },
     badge: { type: String, default: null },
     description: { type: String, required: true },
+    // Shown on the product page under "Why you'll love it" and
+    // "Ingredients & directions". Empty hides that section.
+    benefits: { type: String, default: "" },
+    ingredientsDirections: { type: String, default: "" },
     active: { type: Boolean, default: true, index: true },
     avgRating: { type: Number, min: 0, max: 5, default: 0 },
   },

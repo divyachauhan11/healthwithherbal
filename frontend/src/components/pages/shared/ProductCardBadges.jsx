@@ -1,30 +1,15 @@
 "use client";
 
 /**
- * Stack of badge labels over a product card image.
- * @param {{badges: string[]}} props
+ * Stack of badge labels over the top-left corner of a product card image.
+ * @param {object} props
+ * @param {string[]} props.badges
  */
 export function ProductCardBadges({ badges }) {
   return (
-    <div
-      className="product-badge-group"
-      style={{
-        position: "absolute",
-        top: "10px",
-        left: "10px",
-        display: "flex",
-        flexDirection: "column",
-        gap: "4px",
-        zIndex: 2,
-        alignItems: "flex-start",
-      }}
-    >
+    <div className="product-badge-group">
       {badges.map((b, idx) => (
-        <span
-          key={idx}
-          className="product-badge"
-          style={{ position: "static" }}
-        >
+        <span key={idx} className="product-badge">
           {b}
         </span>
       ))}

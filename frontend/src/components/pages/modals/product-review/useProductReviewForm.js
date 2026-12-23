@@ -20,7 +20,6 @@ import {
  * @returns {{
  *   rating: number, setRating: Function, hoverRating: number, setHoverRating: Function,
  *   title: string, setTitle: Function, comment: string, setComment: Function,
- *   userName: string, setUserName: Function, userEmail: string, setUserEmail: Function,
  *   busy: boolean, error: string, success: boolean,
  *   handleSubmit: (event: Event) => Promise<void>, handleClose: () => void,
  * }}
@@ -30,8 +29,10 @@ export function useProductReviewForm({ product, order, currentUser, onClose, onS
   const [hoverRating, setHoverRating] = useState(0);
   const [title, setTitle] = useState("");
   const [comment, setComment] = useState("");
-  const [userName, setUserName] = useState(defaultReviewerName(currentUser, order));
-  const [userEmail, setUserEmail] = useState(defaultReviewerEmail(currentUser, order));
+  // The reviewer is the signed-in customer (or the order's customer): the
+  // form does not ask for a name or email.
+  const userName = defaultReviewerName(currentUser, order);
+  const userEmail = defaultReviewerEmail(currentUser, order);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
@@ -91,10 +92,6 @@ export function useProductReviewForm({ product, order, currentUser, onClose, onS
     setTitle,
     comment,
     setComment,
-    userName,
-    setUserName,
-    userEmail,
-    setUserEmail,
     busy,
     error,
     success,

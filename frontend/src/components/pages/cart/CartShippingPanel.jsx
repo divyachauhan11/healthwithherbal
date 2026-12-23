@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { ALL_INDIAN_STATES, COUNTRIES } from "./cart-utils";
+import { INDIAN_STATES } from "@/constants/indian-states";
 import { CartSavedAddressPicker } from "./CartSavedAddressPicker";
 import { CartSelectField } from "./CartSelectField";
 import { CartShippingRates } from "./CartShippingRates";
@@ -48,29 +48,22 @@ export function CartShippingPanel({
       )}
 
       <CartSelectField
-        label="Country"
-        value={estimate.country}
-        options={COUNTRIES}
-        onChange={estimate.changeCountry}
+        label="State"
+        value={estimate.province}
+        options={INDIAN_STATES}
+        onChange={estimate.changeProvince}
       />
 
-      {estimate.country === "India" && (
-        <CartSelectField
-          label="Province"
-          value={estimate.province}
-          options={ALL_INDIAN_STATES}
-          onChange={estimate.changeProvince}
-        />
-      )}
-
       <div className="cart-form-group">
-        <label className="cart-submodal-label">Zip/Postal Code</label>
+        <label className="cart-submodal-label">PIN code</label>
         <input
           type="text"
           className="cart-submodal-input"
           value={estimate.zip}
           onChange={(e) => estimate.changeZip(e.target.value)}
-          placeholder="345677"
+          inputMode="numeric"
+          maxLength={6}
+          placeholder="e.g. 110001"
         />
       </div>
 

@@ -85,7 +85,7 @@ export function ProductSummary({
 
       <ProductDeliveryNotes />
 
-      <ProductDetailsAccordions />
+      <ProductDetailsAccordions product={product} />
     </div>
   );
 }

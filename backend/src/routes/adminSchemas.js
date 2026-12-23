@@ -18,6 +18,8 @@ const productSchema = z.object({
   brand: z.string().trim().min(1).max(100),
   category: z.string().trim().min(1).max(100),
   description: z.string().trim().min(1).max(50000),
+  benefits: z.string().trim().max(5000).optional().default(""),
+  ingredientsDirections: z.string().trim().max(5000).optional().default(""),
   original: z.coerce.number().min(0),
   price: z.coerce.number().min(0),
   stockQty: z.coerce.number().int().min(0),

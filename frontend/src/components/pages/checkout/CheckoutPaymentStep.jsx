@@ -9,12 +9,14 @@ import { CheckoutTrustBadges } from "./CheckoutTrustBadges";
  * @param {boolean} props.submitting An order is being placed.
  * @param {() => void} props.onBack Returns to the address step.
  * @param {() => void} props.onPayWithPayu Selects PayU and submits.
+ * @param {import("react").ReactNode} [props.deliveryOptions] Delivery speed choice, shown above the payment method.
  */
 export function CheckoutPaymentStep({
   payuAvailable,
   submitting,
   onBack,
   onPayWithPayu,
+  deliveryOptions = null,
 }) {
   return (
     <>
@@ -26,6 +28,7 @@ export function CheckoutPaymentStep({
         <ArrowLeft size={16} aria-hidden="true" />
         Back to address
       </button>
+      {deliveryOptions}
       <h3 className="checkout-section-title">
         <CreditCard size={20} />
         Payment Method

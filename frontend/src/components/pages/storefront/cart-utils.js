@@ -84,6 +84,24 @@ export function toCartLines(cartIds) {
 }
 
 /**
+ * Combine two carts into one: every product of either cart, with the larger
+ * of the two quantities when both hold it. `primaryIds` keeps its order and
+ * the products only in `secondaryIds` follow.
+ * @param {Array<string|number>} primaryIds
+ * @param {Array<string|number>} secondaryIds
+ * @returns {Array<string|number>}
+ */
+export function mergeCartIds(primaryIds, secondaryIds) {
+  const merged = new Map(toCartLines(primaryIds).map((line) => [String(line.id), line]));
+  toCartLines(secondaryIds).forEach((line) => {
+    const existing = merged.get(String(line.id));
+    if (existing) existing.quantity = Math.max(existing.quantity, line.quantity);
+    else merged.set(String(line.id), line);
+  });
+  return expandCartLines([...merged.values()]);
+}
+
+/**
  * Sum of the prices of every unit in the cart (matched by `product.id`).
  * @param {Array<string|number>} cartIds
  * @param {Array<object>} products

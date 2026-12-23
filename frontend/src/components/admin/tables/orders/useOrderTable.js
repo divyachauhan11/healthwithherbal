@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { ORDER_STATUSES } from "@/constants/statuses";
 import { updateAdminOrderStatus } from "@/lib/admin-api";
+import { alertDialog, confirmDialog } from "@/lib/app-dialog";
 import { publishOrderStatusUpdate } from "@/lib/order-status-sync";
 import { getOrderColumns } from "./order-columns";
 
@@ -20,7 +21,12 @@ export function useOrderTable({ compact, onStatus }) {
     // A refund also changes the payment record, so make sure it is intended.
     if (
       status === ORDER_STATUSES[6] &&
-      !window.confirm(`Mark order ${order.orderNumber} as refunded? Its payment will be recorded as refunded on the Payments page.`)
+      !(await confirmDialog({
+        title: `Mark order ${order.orderNumber} as refunded?`,
+        message: "Its payment will be recorded as refunded on the Payments page.",
+        confirmLabel: "Mark as refunded",
+        variant: "warning",
+      }))
     ) return;
     try {
       await updateAdminOrderStatus(order._id, status);
@@ -29,7 +35,10 @@ export function useOrderTable({ compact, onStatus }) {
       // Wait for the reloaded rows so the dropdown never shows the old status.
       await onStatusRef.current?.();
     } catch (error) {
-      window.alert(error.message);
+      await alertDialog({
+        title: "Order status not changed",
+        message: error.message || "Could not update the order status.",
+      });
     }
   };
   const closeOrderDetails = useCallback(() => setSelectedOrder(null), []);

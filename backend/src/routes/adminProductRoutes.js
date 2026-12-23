@@ -43,7 +43,7 @@ function registerAdminProductRoutes({
         // every matching product ID before paginating.
         const scopedPipeline = [
           { $match: productSearchFilter(q) || {} },
-          { $project: { description: 0 } },
+          { $project: { description: 0, benefits: 0, ingredientsDirections: 0 } },
           { $lookup: {
             from: ProductCategory.collection.name, localField: "_id", foreignField: "productId",
             pipeline: [{ $match: { categoryId: { $in: childCategoryIds } } }, { $limit: 1 }, { $project: { _id: 1 } }],
@@ -63,7 +63,7 @@ function registerAdminProductRoutes({
       }
       const filter = productSearchFilter(q) || {};
       const products = await Product.find(filter)
-        .select("-description").sort(adminSort(req.query, { createdAt: -1, _id: -1 })).skip(skip).limit(limit)
+        .select("-description -benefits -ingredientsDirections").sort(adminSort(req.query, { createdAt: -1, _id: -1 })).skip(skip).limit(limit)
         .lean();
       const total = await Product.countDocuments(filter);
       res.json({ items: products, total, page, limit, pages: Math.ceil(total / limit) });
@@ -81,7 +81,7 @@ function registerAdminProductRoutes({
       const bands = { out: { $lte: 0 }, critical: { $gt: 0, $lte: 4 }, warning: { $gte: 5, $lt: 10 } };
       if (bands[req.query.stock]) filter.stockQty = bands[req.query.stock];
       const products = await Product.find(filter)
-        .select("-description").sort(adminSort(req.query, { stockQty: 1, title: 1, _id: 1 })).skip(skip).limit(limit)
+        .select("-description -benefits -ingredientsDirections").sort(adminSort(req.query, { stockQty: 1, title: 1, _id: 1 })).skip(skip).limit(limit)
         .lean();
       const [total, counts] = await Promise.all([
         Product.countDocuments(filter),

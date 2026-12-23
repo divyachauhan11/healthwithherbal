@@ -45,7 +45,7 @@ export function CartSavedAddressPicker({
               <span>
                 {formatAddressOneLine(selectedAddress)}
               </span>
-              <small>Country, province, and postal code are filled from this address.</small>
+              <small>State and PIN code are filled from this address.</small>
             </div>
           )}
         </>

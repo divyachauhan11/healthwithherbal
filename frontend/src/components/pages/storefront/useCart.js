@@ -1,11 +1,18 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { fetchCartFromBackend, syncCartWithBackend } from "@/lib/api";
 import {
+  fetchAccountCart,
+  fetchCartFromBackend,
+  saveAccountCart,
+  syncCartWithBackend,
+} from "@/lib/api";
+import {
+  getCartOwner,
   getCartSessionId,
   getStoredCart,
   hasStoredCart,
   saveStoredCart,
+  setCartOwner,
 } from "@/lib/session";
 import {
   cartTotal,
@@ -13,16 +20,24 @@ import {
   expandCartLines,
   findCartProduct,
   limitCartToStock,
+  mergeCartIds,
   normalizeCartIds,
   toCartLines,
 } from "./cart-utils";
+import { defaultShippingOptionFor } from "@/components/pages/cart/cart-utils";
 
 /**
  * Owns the shopping bag: the cart (one product ID per unit, capped by stock),
  * its local copy, restoring it on load (`?cart=` link, then the saved local
  * cart, then the backend cart) and the debounced (250 ms) backend sync, plus
  * the selected shipping option.
+ *
+ * A signed-in customer's bag is saved on their account, so it follows them to
+ * every browser and device: it is loaded on sign-in (a guest's bag is merged
+ * into it), every change is saved back, and it leaves this browser on sign-out.
  * @param {object} options
+ * @param {object|null} options.currentUser Signed-in customer, if any.
+ * @param {boolean} options.sessionReady True once the saved session has been read.
  * @param {Array<object>} options.products Catalogue, used for stock limits and prices.
  * @param {(message: string) => void} options.notify
  * @param {(open: boolean) => void} options.setCartOpen Stable cart-drawer state setter.
@@ -35,21 +50,24 @@ import {
  *   changeQuantity: (id: string|number, change: number) => void,
  * }}
  */
-export function useCart({ products, ensureProducts, notify, setCartOpen }) {
+export function useCart({ products, ensureProducts, notify, setCartOpen, currentUser = null, sessionReady = false }) {
   const [cart, setCart] = useState([]);
   const cartRef = useRef([]);
+  const userId = currentUser?._id ? String(currentUser._id) : "";
+  // Account whose saved bag is loaded here; cart changes are saved to it.
+  const [linkedAccountId, setLinkedAccountId] = useState("");
+  // Counts the changes made in this browser, to spot one made while the account bag loads.
+  const cartChangesRef = useRef(0);
+  // Lines last read from, or sent to, the account (as JSON).
+  const accountCartSnapshotRef = useRef(null);
+  // Saves run one after another so an older bag can never land last.
+  const accountSaveRef = useRef(Promise.resolve());
+  const openedFromCartLinkRef = useRef(false);
   const [cartSessionId, setCartSessionId] = useState("");
   const [cartReady, setCartReady] = useState(false);
-  const [shippingOption, setShippingOption] = useState({
-    method: "standard",
-    name: "Standard Shipping",
-    price: 0,
-    estimatedDays: "3-5 business days",
-  });
+  const [shippingOption, setShippingOption] = useState(() => defaultShippingOptionFor("India"));
 
-  const updateCart = (updater) => {
-    const requestedCart = typeof updater === "function" ? updater(cartRef.current) : updater;
-    const nextCart = limitCartToStock(products, requestedCart);
+  const applyCart = (nextCart) => {
     cartRef.current = nextCart;
     setCart(nextCart);
     try {
@@ -57,6 +75,12 @@ export function useCart({ products, ensureProducts, notify, setCartOpen }) {
     } catch (error) {
       console.warn("Could not save local cart:", error);
     }
+  };
+
+  const updateCart = (updater) => {
+    const requestedCart = typeof updater === "function" ? updater(cartRef.current) : updater;
+    cartChangesRef.current += 1;
+    applyCart(limitCartToStock(products, requestedCart));
   };
 
   useEffect(() => {
@@ -100,6 +124,7 @@ export function useCart({ products, ensureProducts, notify, setCartOpen }) {
       console.warn("Could not restore local cart:", error);
     }
 
+    openedFromCartLinkRef.current = queryIds.length > 0;
     const preferredIds = queryIds.length ? queryIds : hasLocalCart ? localIds : null;
     if (preferredIds) {
       cartRef.current = preferredIds;
@@ -136,6 +161,78 @@ export function useCart({ products, ensureProducts, notify, setCartOpen }) {
     }, 250);
     return () => window.clearTimeout(timeout);
   }, [cart, cartReady, cartSessionId]);
+
+  // Load the bag saved on the account when a customer signs in (or their
+  // session is restored), and hand it back when they sign out.
+  useEffect(() => {
+    if (!sessionReady || !cartReady) return undefined;
+    const readOwner = () => {
+      try { return getCartOwner(); } catch { return ""; }
+    };
+    const writeOwner = (ownerId) => {
+      try { setCartOwner(ownerId); } catch {}
+    };
+
+    if (!userId) {
+      setLinkedAccountId("");
+      accountCartSnapshotRef.current = null;
+      // Signed out: the bag stays on the account, not in this browser.
+      if (readOwner()) {
+        writeOwner("");
+        applyCart([]);
+      }
+      return undefined;
+    }
+
+    let active = true;
+    const owner = readOwner();
+    const changesAtStart = cartChangesRef.current;
+    fetchAccountCart()
+      .then((items) => {
+        if (!active) return;
+        const accountIds = normalizeCartIds(expandCartLines(items));
+        const localIds = cartRef.current;
+        let nextIds;
+        if (owner === userId && !openedFromCartLinkRef.current) {
+          // This browser already mirrors the account, which may have changed
+          // on another device; a change made here while loading still wins.
+          nextIds = cartChangesRef.current !== changesAtStart ? localIds : accountIds;
+        } else if (owner && owner !== userId) {
+          // Left behind by a different account: not this customer's bag.
+          nextIds = accountIds;
+        } else {
+          // A guest's bag (or a shared cart link) joins the account's bag.
+          nextIds = mergeCartIds(accountIds, localIds);
+        }
+        openedFromCartLinkRef.current = false;
+        accountCartSnapshotRef.current = JSON.stringify(toCartLines(accountIds));
+        writeOwner(userId);
+        applyCart(nextIds);
+        setLinkedAccountId(userId);
+      })
+      .catch((error) => console.warn("Could not load the bag saved on the account:", error.message));
+    return () => { active = false; };
+    // Runs when the session is restored, the cart is restored or the account changes.
+  }, [sessionReady, cartReady, userId]);
+
+  // Save every change to the account's bag, debounced by 250 ms.
+  useEffect(() => {
+    if (!linkedAccountId || linkedAccountId !== userId) return undefined;
+    const lines = toCartLines(cart);
+    const snapshot = JSON.stringify(lines);
+    if (snapshot === accountCartSnapshotRef.current) return undefined;
+    const timeout = window.setTimeout(() => {
+      accountCartSnapshotRef.current = snapshot;
+      accountSaveRef.current = accountSaveRef.current
+        .then(() => saveAccountCart(lines))
+        .catch((error) => {
+          // Forget the snapshot so the next change sends the whole bag again.
+          if (accountCartSnapshotRef.current === snapshot) accountCartSnapshotRef.current = null;
+          console.warn("Could not save the bag to the account:", error.message);
+        });
+    }, 250);
+    return () => window.clearTimeout(timeout);
+  }, [cart, linkedAccountId, userId]);
 
   const total = useMemo(() => cartTotal(cart, products), [cart, products]);
 

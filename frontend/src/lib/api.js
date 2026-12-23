@@ -129,7 +129,7 @@ export const listReviews = (productId) =>
   );
 
 /** Submit a product review for moderation. */
-export const submitProductReview = (payload) => apiPost("/reviews", payload);
+export const submitProductReview = (payload) => apiPost("/reviews", payload, { auth: "customer" });
 
 /* ------------------------------------------------------------------ */
 /* Cart and shipping                                                   */
@@ -154,6 +154,22 @@ export async function fetchCartFromBackend(sessionId) {
     emptyCart,
   );
 }
+
+/**
+ * The bag saved on the signed-in customer's account.
+ * @returns {Promise<Array<{id: number, quantity: number}>>}
+ */
+export async function fetchAccountCart() {
+  const data = await apiGet("/user/cart", { ...noStore, auth: "customer" });
+  return Array.isArray(data?.items) ? data.items : [];
+}
+
+/**
+ * Replace the bag saved on the signed-in customer's account.
+ * @param {Array<{id: string|number, quantity: number}>} items
+ */
+export const saveAccountCart = (items) =>
+  apiPut("/user/cart", { items }, { auth: "customer" });
 
 /* ------------------------------------------------------------------ */
 /* Orders, payments, returns                                           */

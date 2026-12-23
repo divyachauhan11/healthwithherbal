@@ -139,6 +139,17 @@ export function saveStoredCart(productIds) {
   localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(productIds));
 }
 
+/** @returns {string} Account ID the local cart belongs to, or "" for a guest's cart. */
+export function getCartOwner() {
+  return localStorage.getItem(STORAGE_KEYS.CART_OWNER) || "";
+}
+
+/** @param {string} userId Account the local cart now mirrors; "" makes it a guest's cart. */
+export function setCartOwner(userId) {
+  if (userId) localStorage.setItem(STORAGE_KEYS.CART_OWNER, String(userId));
+  else localStorage.removeItem(STORAGE_KEYS.CART_OWNER);
+}
+
 /** Remove the saved cart (after a paid order). */
 export function clearStoredCart() {
   localStorage.removeItem(STORAGE_KEYS.CART);

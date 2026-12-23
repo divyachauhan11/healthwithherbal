@@ -4,6 +4,7 @@ export { CheckoutAddressStep } from "./CheckoutAddressStep";
 export { CheckoutAppliedCoupon } from "./CheckoutAppliedCoupon";
 export { CheckoutCouponCard } from "./CheckoutCouponCard";
 export { CheckoutCouponOffers } from "./CheckoutCouponOffers";
+export { CheckoutDeliveryOptions } from "./CheckoutDeliveryOptions";
 export { CheckoutHeader } from "./CheckoutHeader";
 export { CheckoutIntro } from "./CheckoutIntro";
 export { CheckoutOrderSummary } from "./CheckoutOrderSummary";

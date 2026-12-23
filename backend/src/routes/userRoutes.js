@@ -9,6 +9,8 @@ const { requireUserSession } = require("../middleware/userSession");
 const { validateObjectId } = require("../middleware/validateObjectId");
 const { normalizePhone } = require("../utils/string");
 const { ownOrdersFilter, ownAddressesFilter } = require("../utils/ownership");
+const asyncHandler = require("../middleware/asyncHandler");
+const { readAccountCart, replaceAccountCart } = require("../services/accountCartService");
 
 const router = express.Router();
 
@@ -33,11 +35,11 @@ function validateAddressInput({ fullName, phone, line1, line2, city, state, post
   if (!addressPattern.test(String(line1 || "").trim()) || String(line1).trim().length < 5 || String(line1).trim().length > 200) return "Enter a valid street address using letters or numbers (5–200 characters).";
   if (line2 && (!addressPattern.test(String(line2).trim()) || String(line2).trim().length > 200)) return "Enter a valid address line 2 using letters or numbers (up to 200 characters).";
   if (!placePattern.test(String(city || "").trim()) || String(city).trim().length > 80) return "Enter a valid city using letters (up to 80 characters).";
-  if (state && (!placePattern.test(String(state).trim()) || String(state).trim().length > 80)) return "Enter a valid state using letters (up to 80 characters).";
+  if (!placePattern.test(String(state || "").trim()) || String(state).trim().length > 80) return "Select the state for this address.";
   if (!postalPattern.test(cleanPostalCode)) return cleanCountry === "India"
     ? "Enter a valid 6-digit Indian PIN code."
     : "Enter a valid postal code for the selected country.";
-  if (!["India", "United States", "United Kingdom", "Canada", "Australia", "United Arab Emirates"].includes(cleanCountry)) return "Select a valid country.";
+  if (cleanCountry !== "India") return "We currently deliver within India only.";
   if (tag && !["Home", "Work", "Other"].includes(String(tag).trim())) return "Select a valid address type.";
   return "";
 }
@@ -51,6 +53,19 @@ async function findWishlistProduct(rawId) {
   if (!mongoose.isValidObjectId(value)) return null;
   return Product.findById(value).select("_id");
 }
+
+// The shopping bag saved on the account: it follows the customer to every
+// browser and device they sign in on.
+router.get("/cart", requireUserSession, asyncHandler(async (req, res) => {
+  res.json({ items: await readAccountCart(req.user._id) });
+}));
+
+router.put("/cart", requireUserSession, asyncHandler(async (req, res) => {
+  if (!Array.isArray(req.body?.items)) {
+    return res.status(400).json({ error: "Send the bag as a list of items." });
+  }
+  res.json({ items: await replaceAccountCart(req.user._id, req.body.items) });
+}));
 
 router.get("/wishlist", requireUserSession, async (req, res) => {
   try {
