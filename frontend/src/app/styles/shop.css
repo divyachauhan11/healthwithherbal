@@ -427,10 +427,6 @@ details summary::-webkit-details-marker {
   gap: 20px;
 }
 
-.shop-products .product-image-wrap {
-  height: 260px;
-}
-
 .shop-pagination {
   display: flex;
   align-items: center;
@@ -589,9 +585,6 @@ details summary::-webkit-details-marker {
   }
   .shop-products {
     grid-template-columns: repeat(2, 1fr);
-  }
-  .shop-products .product-image-wrap {
-    height: 190px;
   }
   .results-tools {
     margin-bottom: 10px;

@@ -1,6 +1,7 @@
 /* Product Detail Page, Gallery, Purchase Controls & Reviews Section */
 
 .product-page {
+  padding-top: 28px;
   padding-bottom: 100px;
   overflow-x: clip;
 }
@@ -20,10 +21,17 @@
   cursor: pointer;
 }
 
+/* The photo column stops at 540px, takes under half the row on narrow
+   screens and shrinks on short ones, so the photo and its thumbnails fit in
+   the window instead of filling it. */
 .product-detail {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-columns:
+    minmax(0, min(46%, 540px, max(400px, 100vh - 300px)))
+    minmax(0, 1fr);
   gap: clamp(28px, 4vw, 64px);
+  max-width: 1200px;
+  margin-inline: auto;
   margin-bottom: 5rem;
   align-items: start;
 }
@@ -38,7 +46,9 @@
   aspect-ratio: 1 / 1;
   position: relative;
   overflow: hidden;
-  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
   width: 100%;
 }
 
@@ -115,7 +125,8 @@
   width: 100%;
   height: auto;
   padding: 2px;
-  border: 1px solid transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
   background: var(--white);
   aspect-ratio: 1;
   min-width: 0;
@@ -128,13 +139,13 @@
 
 .thumbnail-row img {
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
   width: 100%;
 }
 
 .detail-copy {
-  padding-top: 20px;
+  padding-top: 8px;
   overflow-wrap: anywhere;
 }
 
@@ -802,9 +813,11 @@
     margin-bottom: 1.25rem;
     gap: 35px;
   }
-  .detail-main-image {
-    aspect-ratio: 1 / 1;
-    height: 500px;
+  /* One column: the photo stays a centred square instead of a wide strip. */
+  .detail-gallery {
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
   }
   .detail-copy {
     padding-top: 0;
@@ -850,11 +863,6 @@
     grid-template-columns: minmax(0, 1fr);
     flex-direction: column;
     gap: 12px;
-  }
-  .detail-main-image {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1 / 1;
   }
   .product-detail h1 {
     font-size: 39px;

@@ -403,21 +403,22 @@
   box-shadow: var(--shadow);
 }
 
+/* A square frame that shows the whole photo: product photos are square, and
+   a fixed-height frame cropped (zoomed) them differently at every card width. */
 .product-image-wrap {
-  height: 285px;
+  aspect-ratio: 1 / 1;
   position: relative;
   background: var(--sage-light);
   overflow: hidden;
 }
 
-.product-image-wrap img {
-  height: 100%;
-  object-fit: cover;
-  transition: .4s ease;
+.product-image-wrap:has(img) {
+  background: var(--white);
 }
 
-.product-card:hover .product-image-wrap img {
-  transform: scale(1.035);
+.product-image-wrap img {
+  height: 100%;
+  object-fit: contain;
 }
 
 .product-card.is-out-of-stock .product-image-wrap img {
@@ -1798,9 +1799,6 @@ button.brand-logo-only-card:hover .brand-logo-img {
     margin-top: 4px;
     padding: 9px 12px;
     font-size: 10px;
-  }
-  .product-image-wrap {
-    height: 220px;
   }
   .products-grid {
     gap: 9px;
