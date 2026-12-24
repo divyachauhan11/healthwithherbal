@@ -1096,10 +1096,8 @@ button.brand-logo-only-card:hover .brand-logo-img {
 .why-section {
   background: var(--mint-bg);
   padding: 72px 0 95px;
-  border-top: 1px solid var(--mint-border);
-  border-bottom: 1px solid var(--mint-border);
-  margin-top: 35px;
-  margin-bottom: 35px;
+  /* Sits flush against the sections above and below: no outline and no gap,
+     which used to show as two thin light strips around it. */
   position: relative;
 }
 
@@ -1598,13 +1596,8 @@ button.brand-logo-only-card:hover .brand-logo-img {
   .carousel-arrow.next {
     right: 4px;
   }
-  .brand-slider-section {
-    margin-bottom: 25px;
-  }
   .why-section {
     padding: 60px 0 75px;
-    margin-top: 25px;
-    margin-bottom: 25px;
   }
   .why-grid {
     grid-template-columns: 1fr;
@@ -1718,7 +1711,7 @@ button.brand-logo-only-card:hover .brand-logo-img {
   }
   .brand-slider-section {
     padding: 0 0 40px;
-    margin: 0 0 20px;
+    margin: 0;
   }
   .brand-slider-section > .page-width {
     display: flex;
@@ -1745,8 +1738,6 @@ button.brand-logo-only-card:hover .brand-logo-img {
   }
   .why-section {
     padding: 48px 0 55px;
-    margin-top: 20px;
-    margin-bottom: 20px;
   }
   .why-heading h2 {
     font-size: 28px;

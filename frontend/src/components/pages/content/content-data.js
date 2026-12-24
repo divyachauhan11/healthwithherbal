@@ -292,7 +292,7 @@ export const CONTENT_HERO_IMAGES = {
   Disclaimer: "/images/disclaimer-hero-bg.jpg",
   "Privacy Policy": "/images/privacy-hero-bg.jpg",
   "Shipping Policy": "/images/shipping-hero-bg.webp",
-  "Returns & Refunds": "/images/returns-hero-bg.webp",
+  "Returns & Refunds": "/images/returns-hero-bg-v2.webp",
   "Contact Us": "/images/contact-hero-bg.jpg",
   "Our Story": "/images/about-story-bg.jpg",
 };
