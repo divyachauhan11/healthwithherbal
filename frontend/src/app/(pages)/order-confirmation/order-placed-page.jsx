@@ -103,8 +103,8 @@ export function OrderPlacedPage({
           <OrderPaymentMethodCard
             paymentStatus={displayOrder.paymentStatus}
           />
-          {displayOrder.trackingId && (
-            <OrderTrackingCard trackingId={displayOrder.trackingId} />
+          {(displayOrder.courierName || displayOrder.trackingId) && (
+            <OrderTrackingCard courierName={displayOrder.courierName} trackingId={displayOrder.trackingId} />
           )}
           {displayOrder.billingAddress && (
             <OrderBillingAddressCard address={displayOrder.billingAddress} />

@@ -26,6 +26,7 @@ export function buildPreviewProduct(form, images, initial = null) {
     // shows the sale price alone.
     original: original || price,
     stockQty: stock,
+    trackStock: !form.noStockTracking,
     image: photos[0] || "",
     images: photos,
     rating: Number(initial?.rating) || 0,
@@ -49,7 +50,7 @@ export function previewWarnings(product, form) {
     warnings.push("The sale price is higher than the regular price.");
   }
   if (!String(form.description || "").trim()) warnings.push("No description: a standard text is shown instead.");
-  if (product.stockQty <= 0) warnings.push("Stock is 0: the product shows as out of stock.");
+  if (product.trackStock && product.stockQty <= 0) warnings.push("Stock is 0: the product shows as out of stock.");
   if (!product.active) warnings.push("“Visible in storefront” is off: customers will not see this product.");
   return warnings;
 }

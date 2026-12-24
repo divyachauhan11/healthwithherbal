@@ -24,6 +24,10 @@ const { validate } = require("../middleware/validate");
 const { optionalUserSession } = require("../middleware/userSession");
 const escapeRegex = require("../utils/escapeRegex");
 const {
+  DOMESTIC_DELIVERY_CHARGE,
+  INTERNATIONAL_DELIVERY_CHARGE,
+} = require("../services/pricingService");
+const {
   getStoreCategories,
   getStoreInit,
 } = require("../services/storeInitService");
@@ -223,36 +227,28 @@ router.post(
         }
       }
 
-      const isFree = true;
       const today = new Date();
       const minDate = new Date(today.getTime() + 3 * 24 * 60 * 60 * 1000);
       const maxDate = new Date(today.getTime() + 5 * 24 * 60 * 60 * 1000);
       const opts = { day: "numeric", month: "long" };
 
+      // One delivery option with one flat charge; nothing is free by order value.
       return res.json({
         country,
         province,
         postalCode: cleanZip,
-        eligibleForFreeShipping: isFree,
-        freeShippingThreshold: 0,
+        eligibleForFreeShipping: false,
         deliveryWindow: `${minDate.toLocaleDateString("en-IN", opts)} - ${maxDate.toLocaleDateString("en-IN", opts)}`,
         rates: [
           {
-            name: "Standard Shipping",
-            price: 0,
+            name: "Standard Delivery",
+            price: DOMESTIC_DELIVERY_CHARGE,
             currency: "INR",
             estimatedDays: "3-5 business days",
-            isFree,
-          },
-          {
-            name: "Express Delivery",
-            price: 99,
-            currency: "INR",
-            estimatedDays: "1-2 business days",
             isFree: false,
           },
         ],
-        message: `Standard Shipping: FREE for ${province}! (Estimated delivery in 3-5 days)`,
+        message: `Delivery to ${province}: ₹${DOMESTIC_DELIVERY_CHARGE} (Estimated delivery in 3-5 days)`,
       });
     }
 
@@ -265,13 +261,13 @@ router.post(
       rates: [
         {
           name: "International Express",
-          price: 450,
+          price: INTERNATIONAL_DELIVERY_CHARGE,
           currency: "INR",
           estimatedDays: "7-10 business days",
           isFree: false,
         },
       ],
-      message: `International Express: Rs. 450.00 to ${country} (Estimated delivery in 7-10 days)`,
+      message: `International Express: Rs. ${INTERNATIONAL_DELIVERY_CHARGE.toFixed(2)} to ${country} (Estimated delivery in 7-10 days)`,
     });
   }),
 );

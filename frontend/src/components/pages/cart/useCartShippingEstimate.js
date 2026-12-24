@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { estimateShipping, fetchUserAddresses } from "@/lib/api";
-import { defaultShippingOptionFor } from "./cart-utils";
+import { DELIVERY_CHARGE, defaultShippingOptionFor, formatPrice } from "./cart-utils";
 
 /**
  * Cart drawer shipping estimator: destination fields, the signed-in user's
@@ -127,7 +127,7 @@ export function useCartShippingEstimate({ activeModal, currentUser, subtotal, on
       setShippingFeedback({
         type: "success",
         text:
-          result.message || `Standard Shipping: Free for ${shippingProvince}!`,
+          result.message || `Delivery to ${shippingProvince}: ${formatPrice(DELIVERY_CHARGE)}`,
       });
       setAvailableShippingRates(Array.isArray(result.rates) ? result.rates : []);
     } catch (err) {

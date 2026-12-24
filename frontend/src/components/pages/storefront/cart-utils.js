@@ -1,6 +1,7 @@
 /**
  * Pure cart helpers. A cart is an array of product IDs with one entry per unit.
  */
+import { productStockLimit } from "@/components/pages/shared/product-utils";
 
 /**
  * Catalogue product a cart ID refers to (matches `id`, `_id` or `legacyId`).
@@ -24,8 +25,8 @@ export const findCartProduct = (products, id) =>
 export const countCartUnits = (cartIds, id) => cartIds.filter((item) => String(item) === String(id)).length;
 
 /**
- * Drop units beyond each product's `stockQty`. Unknown products and products
- * without a finite stock quantity are kept as they are.
+ * Drop units beyond each product's stock. Unknown products and products
+ * without a stock limit (stock not tracked, or no quantity) are kept as they are.
  * @param {Array<object>} products
  * @param {Array<string|number>} cartIds
  * @returns {Array<string|number>}
@@ -34,11 +35,11 @@ export function limitCartToStock(products, cartIds) {
   const usedByProduct = new Map();
   return cartIds.filter((id) => {
     const product = findCartProduct(products, id);
-    const stock = Number(product?.stockQty);
-    if (!product || product.stockQty == null || !Number.isFinite(stock)) return true;
+    const stock = productStockLimit(product);
+    if (!product || stock === null) return true;
     const key = String(product.id ?? product._id ?? product.legacyId);
     const used = usedByProduct.get(key) || 0;
-    if (used >= Math.max(0, stock)) return false;
+    if (used >= stock) return false;
     usedByProduct.set(key, used + 1);
     return true;
   });

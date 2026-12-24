@@ -1,5 +1,6 @@
 "use client";
 import { Clock3, Truck } from "lucide-react";
+import { DELIVERY_CHARGE } from "@/components/pages/cart/cart-utils";
 
 /**
  * Delivery and dispatch notes on the product page.
@@ -10,8 +11,8 @@ export function ProductDeliveryNotes() {
       <span>
         <Truck />
         <p>
-          <strong>Free delivery</strong>
-          <small>On orders over ₹75</small>
+          <strong>Delivery across India</strong>
+          <small>Flat ₹{DELIVERY_CHARGE} delivery charge per order</small>
         </p>
       </span>
       <span>

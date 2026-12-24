@@ -25,6 +25,7 @@ import {
   toCartLines,
 } from "./cart-utils";
 import { defaultShippingOptionFor } from "@/components/pages/cart/cart-utils";
+import { productStockLimit } from "@/components/pages/shared/product-utils";
 
 /**
  * Owns the shopping bag: the cart (one product ID per unit, capped by stock),
@@ -238,9 +239,9 @@ export function useCart({ products, ensureProducts, notify, setCartOpen, current
 
   const addToCart = (id, quantity = 1) => {
     const product = findCartProduct(products, id);
-    const stock = Number(product?.stockQty);
+    const stock = productStockLimit(product);
     const inCart = countCartUnits(cartRef.current, id);
-    if (product?.stockQty != null && Number.isFinite(stock)) {
+    if (stock !== null) {
       const remaining = Math.max(0, stock - inCart);
       const requested = Math.max(1, Math.floor(Number(quantity) || 1));
       if (remaining < requested) {
@@ -270,8 +271,8 @@ export function useCart({ products, ensureProducts, notify, setCartOpen, current
   const changeQuantity = (id, change) => {
     const currentQuantity = countCartUnits(cartRef.current, id);
     const product = findCartProduct(products, id);
-    const stock = Number(product?.stockQty);
-    if (change > 0 && product?.stockQty != null && Number.isFinite(stock) && currentQuantity >= stock) {
+    const stock = productStockLimit(product);
+    if (change > 0 && stock !== null && currentQuantity >= stock) {
       notify("You have reached the available stock limit for this product");
       return;
     }

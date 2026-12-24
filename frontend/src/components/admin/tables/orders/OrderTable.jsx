@@ -1,11 +1,12 @@
 import { DataTable } from "../DataTable";
 import { OrderDetailsModal } from "./OrderDetailsModal";
+import { OrderShipmentModal } from "./OrderShipmentModal";
 import { useOrderTable } from "./useOrderTable";
 import { OrderInvoicePage } from "@/components/pages/orders";
 
 /**
- * Orders table with inline status changes, row actions (details, invoice
- * download/print) and the order details dialog.
+ * Orders table with inline status changes, row actions (details, courier and
+ * tracking number, invoice download/print) and the order details dialog.
  * @param {Object} props
  * @param {Array<Object>} [props.rows=[]] Orders (the API returns only orders whose payment was collected).
  * @param {boolean} [props.compact=false] Dashboard variant without items, address and actions.
@@ -18,7 +19,18 @@ export function OrderTable({
   onStatus,
   pageSize: initialPageSize = 10,
 }) {
-  const { columns, selectedOrder, selectedInvoice, closeOrderDetails, closeInvoice } = useOrderTable({ compact, onStatus });
+  const {
+    columns,
+    selectedOrder,
+    selectedInvoice,
+    closeOrderDetails,
+    closeInvoice,
+    shipmentOrder,
+    savingShipment,
+    editShipmentFromDetails,
+    saveShipment,
+    closeShipment,
+  } = useOrderTable({ compact, onStatus });
 
   return (
     <>
@@ -29,7 +41,8 @@ export function OrderTable({
         pageSizeOptions={compact ? [7, 10, 20] : [10, 25, 50]}
         emptyMessage="No orders found yet."
       />
-      <OrderDetailsModal order={selectedOrder} onClose={closeOrderDetails} />
+      <OrderDetailsModal order={selectedOrder} onClose={closeOrderDetails} onEditShipment={editShipmentFromDetails} />
+      <OrderShipmentModal order={shipmentOrder} busy={savingShipment} onSave={saveShipment} onClose={closeShipment} />
       {selectedInvoice && (
         <div
           className={`order-detail-overlay invoice-preview-overlay${selectedInvoice.autoDownload ? " invoice-output-host" : ""}`}

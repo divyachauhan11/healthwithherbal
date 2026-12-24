@@ -1,6 +1,7 @@
 const inventoryService = require("../services/inventoryService");
 const { ORDER_STATUSES, PAYMENT_STATUSES } = require("../constants/statuses");
 const { planOrderStatusChange } = require("../utils/orderStatusChange");
+const { planShipmentUpdate } = require("../utils/orderShipment");
 const { validate } = require("../middleware/validate");
 const { validateObjectId } = require("../middleware/validateObjectId");
 
@@ -16,6 +17,7 @@ function registerAdminOrderRoutes({
   Product,
   InventoryLog,
   orderStatusSchema,
+  orderShipmentSchema,
   invalid,
 }) {
   router.get(
@@ -115,6 +117,30 @@ function registerAdminOrderRoutes({
     }),
   );
 
+  // Courier name and tracking number of an order, shown to its customer.
+  // Sending both empty removes them. The order status is not changed here.
+  router.patch(
+    "/orders/:id/shipment",
+    validateObjectId("id", { message: "Invalid order ID." }),
+    validate(orderShipmentSchema, { onInvalid: invalid }),
+    asyncHandler(async (req, res) => {
+      const order = await Order.findById(req.params.id);
+      if (!order) return res.status(404).json({ error: "Order not found." });
+
+      const plan = planShipmentUpdate({ status: order.status, ...req.validatedBody });
+      if (plan.error) {
+        return res.status(plan.conflict ? 409 : 400).json({
+          error: plan.error,
+          ...(plan.field ? { details: { [plan.field]: [plan.error] } } : {}),
+        });
+      }
+
+      order.courierName = plan.courierName;
+      order.trackingId = plan.trackingId;
+      await order.save();
+      return res.json({ item: order.toObject() });
+    }),
+  );
 }
 
 module.exports = registerAdminOrderRoutes;

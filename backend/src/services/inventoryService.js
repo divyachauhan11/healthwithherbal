@@ -1,16 +1,25 @@
 /**
- * Atomically lowers a product's stock by `quantity`, never below zero.
+ * Whether a product's stock is counted. Products with `trackStock: false` can
+ * always be ordered, so their quantity is never checked, deducted or restored.
+ * @param {{trackStock?: boolean}|null|undefined} product
+ * @returns {boolean}
+ */
+const isStockTracked = (product) => product?.trackStock !== false;
+
+/**
+ * Atomically lowers a tracked product's stock by `quantity`, never below zero.
  * Mongoose 9 only accepts an aggregation-pipeline update when
  * `updatePipeline` is set; without it the update throws.
  * @param {import("mongoose").Model} Product Product model.
  * @param {*} productId Product `_id`.
  * @param {number} quantity Units to deduct.
  * @returns {Promise<{_id: *, stockQty: number}|null>} The product as it was
- *   before the deduction, or null when it no longer exists.
+ *   before the deduction, or null when it no longer exists or its stock is
+ *   not tracked.
  */
 function deductStock(Product, productId, quantity) {
   return Product.findOneAndUpdate(
-    { _id: productId },
+    { _id: productId, trackStock: { $ne: false } },
     [
       {
         $set: {
@@ -39,8 +48,8 @@ async function restoreCancelledOrderStock({
 }) {
   for (const item of orderItems) {
     if (!item.productId) continue;
-    const product = await Product.findById(item.productId).select("stockQty");
-    if (product) {
+    const product = await Product.findById(item.productId).select("stockQty trackStock");
+    if (product && isStockTracked(product)) {
       const before = product.stockQty || 0;
       const after = before + item.quantity;
       await Product.updateOne(
@@ -140,6 +149,8 @@ async function logEditedProductStockChange({ InventoryLog, before, product }) {
  * @returns {Promise<void>}
  */
 async function deductStockForPaidOrder({ Product, InventoryLog, item, order }) {
+  // Nothing to deduct or record for a product whose stock is not tracked.
+  if (await Product.exists({ _id: item.product, trackStock: false })) return;
   const product = await deductStock(Product, item.product, item.quantity);
   const before = product ? product.stockQty ?? 0 : 0;
   const after = Math.max(0, before - item.quantity);
@@ -156,6 +167,7 @@ async function deductStockForPaidOrder({ Product, InventoryLog, item, order }) {
 }
 
 module.exports = {
+  isStockTracked,
   restoreCancelledOrderStock,
   redeductCancelledOrderStock,
   setAbsoluteStockAndLog,

@@ -119,6 +119,13 @@ export function couponDiscountFor(coupon, subtotal) {
 }
 
 /**
+ * Delivery charge added to every order within India. There is no
+ * free-delivery threshold; the API applies the same amount when the order is
+ * placed (`DOMESTIC_DELIVERY_CHARGE` in backend/src/services/pricingService.js).
+ */
+export const DELIVERY_CHARGE = 100;
+
+/**
  * Shipping charge for the chosen option; free with a free-shipping coupon.
  * @param {{price?: number|string}} shippingOption
  * @param {object|null} coupon
@@ -129,14 +136,13 @@ export const shippingCostFor = (shippingOption, coupon) =>
     ? 0
     : Math.max(0, Number(shippingOption.price) || 0);
 
-/**
- * Delivery options within India, offered in the bag and at checkout. The
- * charges mirror the ones the API applies when the order is placed.
- */
-export const DOMESTIC_SHIPPING_OPTIONS = Object.freeze([
-  Object.freeze({ method: "standard", name: "Standard Shipping", price: 0, estimatedDays: "3-5 business days" }),
-  Object.freeze({ method: "express", name: "Express Delivery", price: 99, estimatedDays: "1-2 business days" }),
-]);
+/** The one delivery option within India, used in the bag and at checkout. */
+export const DOMESTIC_SHIPPING_OPTION = Object.freeze({
+  method: "standard",
+  name: "Standard Delivery",
+  price: DELIVERY_CHARGE,
+  estimatedDays: "3-5 business days",
+});
 
 /**
  * Default shipping option for a destination country (a new object per call).
@@ -145,32 +151,8 @@ export const DOMESTIC_SHIPPING_OPTIONS = Object.freeze([
  */
 export const defaultShippingOptionFor = (country) =>
   country === "India"
-    ? { ...DOMESTIC_SHIPPING_OPTIONS[0] }
+    ? { ...DOMESTIC_SHIPPING_OPTION }
     : { method: "international_express", name: "International Express", price: 450, estimatedDays: "7-10 business days" };
-
-/**
- * Shipping method key for an estimated rate.
- * @param {{name: string}} rate
- * @param {string} country Destination country.
- * @returns {"international_express"|"express"|"standard"}
- */
-export const shippingMethodForRate = (rate, country) =>
-  country !== "India"
-    ? "international_express"
-    : rate.name.toLowerCase().includes("express") ? "express" : "standard";
-
-/**
- * Shipping option to select for an estimated rate.
- * @param {{name: string, price: number|string, estimatedDays?: string}} rate
- * @param {string} method Result of {@link shippingMethodForRate}.
- * @returns {{method: string, name: string, price: number, estimatedDays: string}}
- */
-export const shippingOptionFromRate = (rate, method) => ({
-  method,
-  name: rate.name,
-  price: Number(rate.price) || 0,
-  estimatedDays: rate.estimatedDays || "",
-});
 
 /**
  * Estimated delivery window, 3 to 5 days from now, as "21 November" labels.

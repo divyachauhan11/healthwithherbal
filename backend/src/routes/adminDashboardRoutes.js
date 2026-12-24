@@ -39,7 +39,7 @@ function registerAdminDashboardRoutes({
         canSee(ADMIN_PAGE_BY_PATH["return-exchange"]) ? ReturnExchangeRequest.find({ $or: [{ createdAt: { $gte: since } }, { updatedAt: { $gte: since } }] }).sort({ updatedAt: -1 }).limit(12).lean() : [],
         canSee(ADMIN_PAGE_BY_PATH.reviews) ? ProductReview.find({ status: REVIEW_STATUSES[0] }).sort({ createdAt: -1 }).limit(8).lean() : [],
         canSee(ADMIN_PAGE_BY_PATH.blogs) ? BlogComment.find({ status: BLOG_COMMENT_STATUSES[0] }).sort({ createdAt: -1 }).limit(8).lean() : [],
-        canSee(ADMIN_PAGE_BY_PATH["low-stock"]) ? Product.find({ active: true, stockQty: { $lte: 10 }, updatedAt: { $gte: since } }).sort({ stockQty: 1, updatedAt: -1 }).limit(8).lean() : [],
+        canSee(ADMIN_PAGE_BY_PATH["low-stock"]) ? Product.find({ active: true, trackStock: { $ne: false }, stockQty: { $lte: 10 }, updatedAt: { $gte: since } }).sort({ stockQty: 1, updatedAt: -1 }).limit(8).lean() : [],
       ]);
       const [orders, payments, requests, reviews, comments, lowStock] = tasks;
       const notifications = [
@@ -226,13 +226,21 @@ function registerAdminDashboardRoutes({
         pendingReviews,
         pendingReturns,
       ] = await Promise.all([
-        Product.aggregate([{ $group: { _id: null,
-          count: { $sum: 1 }, inventoryVal: { $sum: { $multiply: ["$price", "$stockQty"] } },
-          totalUnits: { $sum: "$stockQty" }, avgUnitPrice: { $avg: "$price" },
-          outCount: { $sum: { $cond: [{ $lte: ["$stockQty", 0] }, 1, 0] } },
-          criticalCount: { $sum: { $cond: [{ $and: [{ $gt: ["$stockQty", 0] }, { $lte: ["$stockQty", 4] }] }, 1, 0] } },
-          safeCount: { $sum: { $cond: [{ $gte: ["$stockQty", 5] }, 1, 0] } },
-        } }]),
+        // Products whose stock is not tracked hold no counted units and are never
+        // out of stock or critical: they count as healthy.
+        Product.aggregate([
+          { $addFields: {
+            tracked: { $ne: ["$trackStock", false] },
+            units: { $cond: [{ $ne: ["$trackStock", false] }, { $ifNull: ["$stockQty", 0] }, 0] },
+          } },
+          { $group: { _id: null,
+            count: { $sum: 1 }, inventoryVal: { $sum: { $multiply: ["$price", "$units"] } },
+            totalUnits: { $sum: "$units" }, avgUnitPrice: { $avg: "$price" },
+            outCount: { $sum: { $cond: [{ $and: ["$tracked", { $lte: ["$units", 0] }] }, 1, 0] } },
+            criticalCount: { $sum: { $cond: [{ $and: ["$tracked", { $gt: ["$units", 0] }, { $lte: ["$units", 4] }] }, 1, 0] } },
+            safeCount: { $sum: { $cond: [{ $or: [{ $not: ["$tracked"] }, { $gte: ["$units", 5] }] }, 1, 0] } },
+          } },
+        ]),
         Product.countDocuments({ active: true }),
         Product.countDocuments(lowStockFilter),
         Order.countDocuments({ _id: { $in: settledOrderIds } }),

@@ -5,7 +5,7 @@ import { invoiceDate } from "./invoice-utils";
 
 /**
  * "Order details" card: invoice and order dates, order number, status,
- * payment method and tracking id.
+ * payment method, courier and tracking number.
  * @param {object} props
  * @param {object} props.order Invoiced order.
  */
@@ -22,7 +22,8 @@ export function InvoiceOrderDetails({ order }) {
       <dt>Order status</dt><dd>{String(order.status || ORDER_STATUSES[0]).toUpperCase()}</dd>
       {deliveredAt && <><dt>Delivered date</dt><dd>{invoiceDate(deliveredAt)}</dd></>}
       <dt>Payment method</dt><dd>{formatPaymentMode(order.paymentMode, order.paymentMethod)}</dd>
-      {order.trackingId && <><dt>Tracking ID</dt><dd>{order.trackingId}</dd></>}
+      {order.courierName && <><dt>Courier</dt><dd>{order.courierName}</dd></>}
+      {order.trackingId && <><dt>Tracking number</dt><dd>{order.trackingId}</dd></>}
     </InvoiceInfoCard>
   );
 }

@@ -1,22 +1,13 @@
 import { formatPrice } from "./cart-utils";
 
 /**
- * Radio-style button for one estimated shipping rate.
+ * One estimated delivery rate: name, delivery time and charge.
  * @param {object} props
  * @param {{name: string, price: number|string, estimatedDays?: string}} props.rate Estimated rate.
- * @param {boolean} props.selected Whether this rate's method is selected.
- * @param {() => void} props.onSelect Selects this rate.
  */
-export function CartShippingRateOption({ rate, selected, onSelect }) {
+export function CartShippingRateOption({ rate }) {
   return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      className={`cart-shipping-option${selected ? " selected" : ""}`}
-      onClick={onSelect}
-    >
-      <span className="cart-shipping-radio" aria-hidden="true" />
+    <div className="cart-shipping-option">
       <span className="cart-shipping-option-copy">
         <strong>{rate.name}</strong>
         <small>{rate.estimatedDays}</small>
@@ -24,6 +15,6 @@ export function CartShippingRateOption({ rate, selected, onSelect }) {
       <strong className="cart-shipping-option-price">
         {Number(rate.price) === 0 ? "FREE" : formatPrice(rate.price)}
       </strong>
-    </button>
+    </div>
   );
 }

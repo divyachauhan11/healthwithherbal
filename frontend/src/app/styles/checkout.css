@@ -1167,65 +1167,6 @@
   overflow-wrap: anywhere;
 }
 
-.checkout-delivery-options {
-  display: grid;
-  gap: 10px;
-  margin-bottom: 24px;
-}
-
-.checkout-delivery-option {
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 14px 16px;
-  border: 1.5px solid #e8ddd0;
-  border-radius: 12px;
-  background: var(--paper);
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.checkout-delivery-option:hover,
-.checkout-delivery-option.selected {
-  border-color: var(--forest);
-}
-
-.checkout-delivery-option.selected {
-  background: var(--white);
-}
-
-.checkout-delivery-option:focus-visible {
-  outline: 3px solid rgba(74,36,19,0.25);
-  outline-offset: 2px;
-}
-
-.checkout-delivery-option-copy {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.checkout-delivery-option-copy strong {
-  color: var(--forest-deep);
-  font-size: 14px;
-}
-
-.checkout-delivery-option-copy small {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.checkout-delivery-option-price {
-  color: var(--forest-deep);
-  font-size: 14px;
-  white-space: nowrap;
-}
-
 .checkout-coupon-msg {
   font-size: 12px;
   margin: 8px 0 0;

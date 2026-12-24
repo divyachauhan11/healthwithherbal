@@ -129,7 +129,6 @@ export default function App({ initialRoute, initialStoreData = null }) {
         cart={cart}
         total={total}
         shippingOption={shippingOption}
-        onSelectShipping={setShippingOption}
         onAdd={addToCart}
         wishlist={wishlist}
         onWish={toggleWish}

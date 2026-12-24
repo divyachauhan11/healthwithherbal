@@ -3,7 +3,6 @@ import {
   CHECKOUT_FORM_ID,
   CheckoutAddressFormModal,
   CheckoutAddressStep,
-  CheckoutDeliveryOptions,
   CheckoutHeader,
   CheckoutIntro,
   CheckoutOrderSummary,
@@ -11,6 +10,7 @@ import {
   CheckoutRemoveAddressModal,
   useCheckout,
 } from "@/components/pages/checkout";
+import { DOMESTIC_SHIPPING_OPTION } from "@/components/pages/cart/cart-utils";
 
 /**
  * Checkout page: delivery address step, then PayU payment beside the order summary.
@@ -20,8 +20,7 @@ import {
  * @param {object[]} [props.products] Store products.
  * @param {object[]} [props.coupons] Store coupons offered as chips.
  * @param {object|null} [props.currentUser] Signed-in customer.
- * @param {object} [props.shippingOption] Selected shipping option.
- * @param {(option: object) => void} [props.onSelectShipping] Changes the shipping option (standard or express).
+ * @param {object} [props.shippingOption] Delivery option (one flat charge within India).
  * @param {(page: string) => void} [props.navigate] Storefront navigation.
  * @param {(label: string) => void} [props.openContent] Opens a content page.
  */
@@ -30,8 +29,7 @@ export function CheckoutPage({
   products = [],
   coupons = [],
   currentUser = null,
-  shippingOption = { method: "standard", name: "Standard Shipping", price: 0 },
-  onSelectShipping,
+  shippingOption = DOMESTIC_SHIPPING_OPTION,
   initialCoupon = null,
   onCouponChange,
   orderNote = "",
@@ -51,16 +49,7 @@ export function CheckoutPage({
     placeOrder,
     submitDisabled,
     submitStep,
-    shippingOption: deliveryShippingOption,
   } = useCheckout({ cart, products, currentUser, shippingOption, initialCoupon, onCouponChange, orderNote });
-
-  const deliveryOptions = onSelectShipping ? (
-    <CheckoutDeliveryOptions
-      selectedMethod={deliveryShippingOption.method}
-      freeShipping={coupon.appliedCoupon?.discountType === "free_shipping"}
-      onSelect={onSelectShipping}
-    />
-  ) : null;
 
   return (
     <div className="checkout-flow-page">
@@ -83,7 +72,6 @@ export function CheckoutPage({
               onRemoveAddress={addresses.requestRemoveAddress}
             />
           )}
-          {step === "address" && deliveryOptions}
 
           <form id={CHECKOUT_FORM_ID} onSubmit={placeOrder}>
             {step === "payment" && (
@@ -92,7 +80,6 @@ export function CheckoutPage({
                 submitting={submitting}
                 onBack={backToAddress}
                 onPayWithPayu={payment.payWithPayu}
-                deliveryOptions={deliveryOptions}
               />
             )}
           </form>
@@ -105,7 +92,7 @@ export function CheckoutPage({
           orderNote={orderNote}
           coupon={coupon}
           totals={totals}
-          shippingLabel={deliveryShippingOption.name}
+          shippingLabel="Delivery charge"
           error={error}
           onOpenContent={openContent}
           step={step}

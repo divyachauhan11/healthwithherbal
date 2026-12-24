@@ -218,6 +218,10 @@ export async function adminUploadRequest(files, { token } = {}) {
 export const updateAdminOrderStatus = (orderId, status, token) =>
   adminRequest(apiPath`/orders/${orderId}`, { token, method: "PATCH", body: { status } });
 
+/** Save (or, with both values empty, remove) an order's courier name and tracking number. */
+export const updateAdminOrderShipment = (orderId, { courierName = "", trackingId = "" }, token) =>
+  adminRequest(apiPath`/orders/${orderId}/shipment`, { token, method: "PATCH", body: { courierName, trackingId } });
+
 /** Update a payment record (status, method, reference). */
 export const updateAdminPayment = (paymentId, body, token) =>
   adminRequest(apiPath`/payments/${paymentId}`, { token, method: "PATCH", body });

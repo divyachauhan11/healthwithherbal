@@ -55,6 +55,17 @@ export function buildProductSchema({ isEditing, brands, productCategories }) {
         required: true,
         placeholder: "0",
         defaultValue: 0,
+        // No quantity is needed while the stock of the product is not tracked.
+        hide: (form) => Boolean(form.noStockTracking),
+      },
+      {
+        // Saved as `trackStock: false` (see `normalizeProductPayload`).
+        name: "noStockTracking",
+        label: "Do not track stock for this product",
+        type: "checkbox",
+        span: "wide",
+        initialValue: (product) => product?.trackStock === false,
+        help: "Customers can always order it and it never shows as out of stock. Untick this and enter a quantity to count stock again.",
       },
       {
         name: "original",
@@ -141,6 +152,10 @@ export function normalizeProductPayload(payload) {
   if (payload.price !== undefined) payload.price = Number(payload.price);
   if (payload.original !== undefined)
     payload.original = Number(payload.original);
+  payload.trackStock = !payload.noStockTracking;
+  delete payload.noStockTracking;
+  // An untracked product may have no quantity; a tracked one always sends a number.
+  if (!payload.trackStock && (payload.stockQty === "" || payload.stockQty == null)) delete payload.stockQty;
   if (payload.stockQty !== undefined)
     payload.stockQty = Number(payload.stockQty);
   if (payload.badge !== undefined) {

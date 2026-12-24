@@ -18,26 +18,26 @@ export function resolveStatsRows({ page, rows, allRows, catalog }) {
 
 /**
  * Inventory value, unit totals and stock health buckets for a list of products.
- * @param {Array<Object>} targetRows Products (price, stockQty).
+ * Products whose stock is not tracked hold no counted units and count as healthy.
+ * @param {Array<Object>} targetRows Products (price, stockQty, trackStock).
  * @returns {{inventoryVal: number, totalUnits: number, outOfStockItems: Array<Object>, criticalStockItems: Array<Object>, safeStockItems: Array<Object>, avgUnitPrice: number, totalSkus: number}}
  */
 export function summarizeInventory(targetRows) {
+  const tracked = (item) => item.trackStock !== false;
+  const units = (item) => (tracked(item) ? Number(item.stockQty || 0) : 0);
   const inventoryVal = targetRows.reduce(
-    (sum, item) => sum + Number(item.price || 0) * Number(item.stockQty || 0),
+    (sum, item) => sum + Number(item.price || 0) * units(item),
     0,
   );
-  const totalUnits = targetRows.reduce(
-    (sum, item) => sum + Number(item.stockQty || 0),
-    0,
-  );
+  const totalUnits = targetRows.reduce((sum, item) => sum + units(item), 0);
   const outOfStockItems = targetRows.filter(
-    (item) => Number(item.stockQty || 0) === 0,
+    (item) => tracked(item) && units(item) === 0,
   );
   const criticalStockItems = targetRows.filter(
-    (item) => Number(item.stockQty || 0) > 0 && Number(item.stockQty || 0) <= 4,
+    (item) => tracked(item) && units(item) > 0 && units(item) <= 4,
   );
   const safeStockItems = targetRows.filter(
-    (item) => Number(item.stockQty || 0) >= 5,
+    (item) => !tracked(item) || units(item) >= 5,
   );
   const avgUnitPrice =
     targetRows.length > 0

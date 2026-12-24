@@ -1,4 +1,44 @@
 /**
+ * Delivery charge added to every order shipped within India. There is one
+ * delivery option and no free-delivery threshold; only a free-shipping coupon
+ * created in the admin panel waives it. The storefront shows the same amount
+ * (`DELIVERY_CHARGE` in frontend/src/components/pages/cart/cart-utils.js).
+ */
+const DOMESTIC_DELIVERY_CHARGE = 100;
+
+/** Charge for the only delivery option abroad. */
+const INTERNATIONAL_DELIVERY_CHARGE = 450;
+
+/**
+ * Delivery charge for an order before any coupon is applied.
+ * @param {object} [options] Order destination.
+ * @param {boolean} [options.isDomestic] Whether the order ships within India.
+ * @returns {number} Delivery charge in rupees.
+ */
+function deliveryChargeFor({ isDomestic = true } = {}) {
+  return isDomestic ? DOMESTIC_DELIVERY_CHARGE : INTERNATIONAL_DELIVERY_CHARGE;
+}
+
+/**
+ * Delivery method stored on an order. Orders within India always use the
+ * single standard option; a stale storefront tab may still send the retired
+ * "express" method, which is treated as standard. Returns null when the
+ * method does not match the destination.
+ * @param {object} options Requested method and destination.
+ * @param {string} [options.requestedMethod] Method sent by the storefront.
+ * @param {boolean} options.isDomestic Whether the order ships within India.
+ * @returns {"standard"|"international_express"|null} Method to store.
+ */
+function resolveShippingMethod({ requestedMethod, isDomestic }) {
+  const fallback = isDomestic ? "standard" : "international_express";
+  const method = requestedMethod || fallback;
+  if (isDomestic) {
+    return method === "international_express" ? null : "standard";
+  }
+  return method === "international_express" ? method : null;
+}
+
+/**
  * Checks the same truthy minimum-order rule used by coupon checkout logic.
  * @param {number} subtotal Cart subtotal.
  * @param {number} minOrderAmount Coupon minimum amount.
@@ -55,6 +95,10 @@ function calculateOrderTotal({ subtotal, discount, shipping }) {
 }
 
 module.exports = {
+  DOMESTIC_DELIVERY_CHARGE,
+  INTERNATIONAL_DELIVERY_CHARGE,
+  deliveryChargeFor,
+  resolveShippingMethod,
   meetsMinimumOrderAmount,
   calculateCouponAdjustment,
   calculateOrderTotal,

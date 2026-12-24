@@ -9,9 +9,9 @@ import { useCloseOnEscape } from "./useCloseOnEscape";
 /**
  * Full order details dialog (portalled into the body). Closes on Escape, the
  * close button or a click on the backdrop. Renders nothing without an order.
- * @param {{order: Object|null, onClose: () => void}} props
+ * @param {{order: Object|null, onClose: () => void, onEditShipment?: (order: Object) => void}} props
  */
-export function OrderDetailsModal({ order, onClose }) {
+export function OrderDetailsModal({ order, onClose, onEditShipment }) {
   useCloseOnEscape(order, onClose);
 
   if (!order || typeof document === "undefined") return null;
@@ -22,7 +22,7 @@ export function OrderDetailsModal({ order, onClose }) {
         <OrderDetailsHeader order={order} onClose={onClose} />
 
         <div className="order-detail-content">
-          <OrderDetailsSummary order={order} />
+          <OrderDetailsSummary order={order} onEditShipment={onEditShipment} />
           <OrderDetailsCards order={order} />
           <OrderDetailsItems order={order} />
           <OrderDetailsTotals order={order} />

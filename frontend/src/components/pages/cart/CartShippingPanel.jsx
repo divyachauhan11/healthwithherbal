@@ -8,19 +8,15 @@ import { CartSubmodal } from "./CartSubmodal";
 /**
  * "Estimate shipping" panel, portalled to `document.body`: saved addresses
  * (signed-in customers), destination fields, the live estimate and the
- * delivery options it returns.
+ * delivery charge it returns.
  * @param {object} props
  * @param {boolean} props.showSavedAddresses Whether to show the saved-address picker.
  * @param {ReturnType<import("./useCartShippingEstimate").useCartShippingEstimate>} props.estimate Shipping estimator state.
- * @param {string} props.selectedMethod Currently selected shipping method.
- * @param {(option: object) => void} props.onSelectShipping Selects a shipping option.
  * @param {() => void} props.onClose Closes the panel.
  */
 export function CartShippingPanel({
   showSavedAddresses,
   estimate,
-  selectedMethod,
-  onSelectShipping,
   onClose,
 }) {
   if (typeof document === "undefined") return null;
@@ -84,12 +80,7 @@ export function CartShippingPanel({
         </div>
       )}
       {estimate.rates.length > 0 && (
-        <CartShippingRates
-          rates={estimate.rates}
-          country={estimate.country}
-          selectedMethod={selectedMethod}
-          onSelect={onSelectShipping}
-        />
+        <CartShippingRates rates={estimate.rates} />
       )}
     </CartSubmodal>,
     document.body,

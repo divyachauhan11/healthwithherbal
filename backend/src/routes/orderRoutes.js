@@ -448,6 +448,8 @@ router.post(
     }
     for (const [productId, quantity] of requestedByProduct) {
       const product = byId.get(productId);
+      // Products whose stock is not tracked can always be ordered.
+      if (!inventoryService.isStockTracked(product)) continue;
       const available = Number(product.stockQty ?? 0);
       if (quantity > available) {
         return res.status(409).json({
@@ -474,19 +476,17 @@ router.post(
     );
     const country = data.customer.country.trim().toLowerCase();
     const isDomestic = country === "india";
-    const shippingMethod =
-      data.shippingMethod ||
-      (isDomestic ? "standard" : "international_express");
-    if (
-      (isDomestic && shippingMethod === "international_express") ||
-      (!isDomestic && shippingMethod !== "international_express")
-    ) {
+    const shippingMethod = pricingService.resolveShippingMethod({
+      requestedMethod: data.shippingMethod,
+      isDomestic,
+    });
+    if (!shippingMethod) {
       return res.status(400).json({
         error:
           "Choose a delivery option that matches the shipping destination.",
       });
     }
-    let shipping = isDomestic ? (shippingMethod === "express" ? 99 : 0) : 450;
+    let shipping = pricingService.deliveryChargeFor({ isDomestic });
     let discount = 0;
     let couponCode = undefined;
     let reservedCouponId = null;
@@ -985,7 +985,9 @@ router.get(
         paymentMethod: order.paymentMethod,
         paymentMode: order.paymentMode || payment?.paymentMode || "",
         paymentStatus: payment?.status || PAYMENT_STATUSES[0],
-        trackingId: order.trackingId,
+        // Always present, so removed shipment details also clear on an open order page.
+        courierName: order.courierName || "",
+        trackingId: order.trackingId || "",
         createdAt: order.createdAt,
         updatedAt: order.updatedAt,
       },

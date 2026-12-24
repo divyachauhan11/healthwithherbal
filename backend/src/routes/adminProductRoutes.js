@@ -220,6 +220,8 @@ function registerAdminProductRoutes({
         brandId: brand?._id,
       };
       if (updateData.badge === undefined) delete updateData.badge;
+      // An untracked product may be saved without a quantity: keep the stored one.
+      if (updateData.stockQty === undefined) delete updateData.stockQty;
       if (primaryImage) updateData.image = primaryImage;
       if (images.length) updateData.images = images;
       const product = await Product.findByIdAndUpdate(req.params.id, updateData, {

@@ -92,7 +92,7 @@ export function ProductPreview({ product, form, onClose }) {
                 reviewsCount={product.reviews}
                 quantity={quantity}
                 setQuantity={setQuantity}
-                maxAddQuantity={Math.max(0, product.stockQty)}
+                maxAddQuantity={product.trackStock ? Math.max(0, product.stockQty) : Number.MAX_SAFE_INTEGER}
                 added={false}
                 onAdd={noop}
                 wished={[]}

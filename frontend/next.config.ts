@@ -32,6 +32,19 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  async redirects() {
+    return [
+      // One address for the store: a browser keeps a separate sign-in for
+      // `www.` and the bare domain, and the payment return always lands on
+      // the bare domain.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.healthwithherbal.in" }],
+        destination: "https://healthwithherbal.in/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     return [
       {

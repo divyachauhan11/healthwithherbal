@@ -4,7 +4,7 @@
  * @returns {Array<Object>}
  */
 export const filterLowStockProducts = (products) =>
-  products.filter((product) => Number(product.stockQty ?? 0) <= Number(product.lowStockThreshold ?? 10));
+  products.filter((product) => product.trackStock !== false && Number(product.stockQty ?? 0) <= Number(product.lowStockThreshold ?? 10));
 
 /**
  * Panel description for the inventory alert.

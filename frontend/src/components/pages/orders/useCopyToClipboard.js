@@ -11,11 +11,15 @@ export function useCopyToClipboard(resetAfterMs = 2500) {
   const [copied, setCopied] = useState(false);
 
   const copy = (text) => {
-    if (text) {
-      navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), resetAfterMs);
-    }
+    // The clipboard is unavailable on insecure pages and can be refused by the browser.
+    if (!text || typeof navigator === "undefined" || !navigator.clipboard?.writeText) return;
+    navigator.clipboard.writeText(text).then(
+      () => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), resetAfterMs);
+      },
+      () => {},
+    );
   };
 
   return { copied, copy };

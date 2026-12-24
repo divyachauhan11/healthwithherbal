@@ -12,6 +12,7 @@ const { attachBlogMetrics } = require("../utils/blogMetrics");
 const { createCachedLoader } = require("../utils/cachedLoader");
 const { serializeProduct, PRODUCT_SUMMARY_SELECT } = require("../utils/productQuery");
 const { BLOG_POST_STATUSES } = require("../constants/statuses");
+const { DOMESTIC_DELIVERY_CHARGE } = require("./pricingService");
 
 /** Active leaf categories (those that are not a parent of another category). */
 async function getStoreCategories() {
@@ -106,9 +107,8 @@ async function buildStoreInit() {
     announcements: Array.isArray(announcementSetting?.value) ? announcementSetting.value : [],
     returnExchangeEnabled: returnExchangeSetting?.value !== false,
     shippingConfig: {
-      freeShippingThreshold: 0,
-      defaultStandardRate: 0,
-      defaultExpressRate: 99,
+      freeShippingThreshold: null,
+      defaultStandardRate: DOMESTIC_DELIVERY_CHARGE,
       currency: "INR",
     },
     blogs: blogsWithMetrics.map((b) => ({

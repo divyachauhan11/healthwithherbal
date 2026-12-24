@@ -1,8 +1,9 @@
 import { dateLabel } from "@/components/admin/global/admin-utils";
+import { formatShipment } from "@/components/admin/tables/orders/order-shipment";
 import { getOrderCouponLabel, getOrderCustomerName, getOrderPaymentStatusLabel } from "./returns-utils";
 
 /**
- * Key facts of the order linked to a request (number, dates, contact, payment, coupon, tracking).
+ * Key facts of the order linked to a request (number, dates, contact, payment, coupon, shipment).
  * @param {{request: object, order: object}} props
  */
 export function ReturnReviewOrderFacts({ request, order }) {
@@ -17,7 +18,7 @@ export function ReturnReviewOrderFacts({ request, order }) {
       <article><span>Payment method</span><strong>{order.paymentMethod === "payu" ? "PayU" : "—"}</strong></article>
       <article><span>Payment status</span><strong>{getOrderPaymentStatusLabel(order, request.payments)}</strong></article>
       <article><span>Coupon applied</span><strong className="is-verbatim">{getOrderCouponLabel(order)}</strong></article>
-      <article><span>Tracking ID</span><strong className="is-verbatim">{order.trackingId || "Not added yet"}</strong></article>
+      <article><span>Shipment</span><strong className="is-verbatim">{formatShipment(order, "Not added yet")}</strong></article>
     </div>
   );
 }

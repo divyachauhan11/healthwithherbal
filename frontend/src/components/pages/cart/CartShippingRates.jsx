@@ -1,31 +1,18 @@
-import { shippingMethodForRate, shippingOptionFromRate } from "./cart-utils";
 import { CartShippingRateOption } from "./CartShippingRateOption";
 
 /**
- * Delivery options returned by the shipping estimate.
+ * Delivery charge returned by the shipping estimate. There is one delivery
+ * option per destination, so this is shown for information, not as a choice.
  * @param {object} props
  * @param {object[]} props.rates Estimated rates.
- * @param {string} props.country Destination country (decides the method keys).
- * @param {string} props.selectedMethod Currently selected shipping method.
- * @param {(option: object) => void} props.onSelect Selects a shipping option.
  */
-export function CartShippingRates({ rates, country, selectedMethod, onSelect }) {
+export function CartShippingRates({ rates }) {
   return (
-    <fieldset className="cart-shipping-options" role="radiogroup">
-      <legend>Choose delivery option</legend>
-      {rates.map((rate) => {
-        const method = shippingMethodForRate(rate, country);
-        return (
-          <CartShippingRateOption
-            key={method}
-            rate={rate}
-            selected={selectedMethod === method}
-            onSelect={() => {
-              onSelect(shippingOptionFromRate(rate, method));
-            }}
-          />
-        );
-      })}
-    </fieldset>
+    <div className="cart-shipping-options">
+      <p className="cart-shipping-options-title">Delivery charge</p>
+      {rates.map((rate) => (
+        <CartShippingRateOption key={rate.name} rate={rate} />
+      ))}
+    </div>
   );
 }
