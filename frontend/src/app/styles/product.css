@@ -36,9 +36,19 @@
   align-items: start;
 }
 
+/* The photo stays in place while the details beside it scroll past; once
+   they end, the page moves on as usual. The shell's `overflow: hidden` would
+   stop that, so on this page it clips without becoming a scroll box. */
+.app-shell:has(.product-page) {
+  display: flow-root;
+  overflow: clip;
+}
+
 .detail-gallery {
   display: grid;
   grid-template-columns: 1fr;
+  position: sticky;
+  top: 24px;
 }
 
 .detail-main-image {
@@ -58,6 +68,20 @@
   display: block;
   width: 100%;
   max-width: 100%;
+}
+
+/* Switching photos: the new one eases in instead of snapping. */
+.detail-main-image .fade-image.is-shown {
+  animation: galleryPhotoIn .32s ease;
+}
+
+@keyframes galleryPhotoIn {
+  from { opacity: 0; transform: scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-main-image .fade-image.is-shown { animation: none; }
 }
 
 .gallery-arrow {
@@ -100,19 +124,6 @@
   outline-offset: 2px;
 }
 
-.gallery-counter {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  z-index: 3;
-  padding: 3px 10px;
-  border-radius: 99px;
-  background: rgba(33, 18, 9, 0.62);
-  color: var(--white);
-  font-size: 12px !important;
-  font-variant-numeric: tabular-nums;
-}
-
 .thumbnail-row {
   display: grid;
   gap: 8px;
@@ -131,10 +142,16 @@
   aspect-ratio: 1;
   min-width: 0;
   overflow: hidden;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.thumbnail-row button:hover {
+  border-color: var(--gold);
 }
 
 .thumbnail-row button.active {
   border-color: var(--forest);
+  box-shadow: 0 0 0 1px var(--forest);
 }
 
 .thumbnail-row img {
@@ -238,6 +255,55 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
+}
+
+/* Opened, a long description scrolls inside its own box, sized so the buy
+   button stays in the window; at its end the page carries on scrolling. A soft
+   shadow at the top or bottom edge shows there is more to read that way. */
+.detail-description.is-expanded {
+  max-height: clamp(180px, 100vh - 660px, 300px);
+  overflow-y: auto;
+  padding-right: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) var(--sage-light);
+  background:
+    linear-gradient(var(--paper) 40%, transparent) top / 100% 26px no-repeat local,
+    linear-gradient(transparent, var(--paper) 60%) bottom / 100% 26px no-repeat local,
+    linear-gradient(rgba(74, 36, 19, .13), transparent) top / 100% 9px no-repeat scroll,
+    linear-gradient(transparent, rgba(74, 36, 19, .13)) bottom / 100% 9px no-repeat scroll;
+  animation: descriptionOpen .32s cubic-bezier(.22, .61, .36, 1);
+}
+
+.detail-description.is-expanded::-webkit-scrollbar {
+  width: 6px;
+}
+
+.detail-description.is-expanded::-webkit-scrollbar-track {
+  border-radius: 99px;
+  background: var(--sage-light);
+}
+
+.detail-description.is-expanded::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: var(--gold);
+}
+
+.detail-description.is-expanded::-webkit-scrollbar-thumb:hover {
+  background: var(--forest-soft);
+}
+
+.detail-description.is-expanded:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--forest) 35%, transparent);
+  outline-offset: 4px;
+}
+
+/* From the height of the four collapsed lines. */
+@keyframes descriptionOpen {
+  from { max-height: 7.2em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-description.is-expanded { animation: none; }
 }
 
 .detail-description-toggle {
@@ -484,7 +550,7 @@
   width: 100%;
   height: 100%;
   min-height: 320px;
-  background: var(--sage-light);
+  background: var(--white);
 }
 
 .review-bars {
@@ -813,11 +879,16 @@
     margin-bottom: 1.25rem;
     gap: 35px;
   }
-  /* One column: the photo stays a centred square instead of a wide strip. */
+  /* One column: the photo stays a centred square instead of a wide strip,
+     and scrolls away with the page. */
   .detail-gallery {
+    position: static;
     width: 100%;
     max-width: 520px;
     margin-inline: auto;
+  }
+  .detail-description.is-expanded {
+    max-height: 46vh;
   }
   .detail-copy {
     padding-top: 0;

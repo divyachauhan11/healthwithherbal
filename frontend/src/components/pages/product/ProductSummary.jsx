@@ -57,6 +57,8 @@ export function ProductSummary({
       <div className="detail-description-wrap">
         <div
           className={`detail-description ${descriptionOpen ? "is-expanded" : "is-collapsed"}`}
+          // Expanded, a long description scrolls inside its own box; focusable so the keyboard can scroll it.
+          tabIndex={descriptionOpen ? 0 : undefined}
           dangerouslySetInnerHTML={{ __html: sanitizedDescription }}
         />
         <button

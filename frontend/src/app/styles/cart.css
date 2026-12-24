@@ -168,8 +168,8 @@
   width: 82px;
   height: 82px;
   border-radius: 10px;
-  object-fit: cover;
-  background: #fdfaf6;
+  object-fit: contain;
+  background: var(--white);
   border: 1px solid #ebe4d8;
   flex-shrink: 0;
 }
@@ -513,8 +513,8 @@
   width: 54px;
   height: 54px;
   border-radius: 8px;
-  object-fit: cover;
-  background: var(--paper);
+  object-fit: contain;
+  background: var(--white);
   border: 1px solid #e8ded0;
   flex-shrink: 0;
 }

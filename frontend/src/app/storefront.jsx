@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Header, Footer } from "../components/pages/layout";
 import { ErrorNotice } from "../components/shared/ErrorNotice";
+import { ScrollReveal } from "../components/shared/ScrollReveal";
 import { AuthModal, CartDrawer } from "../components/pages/modals";
 import {
   FloatingHomeButton,
@@ -84,12 +85,14 @@ export default function App({ initialRoute, initialStoreData = null }) {
 
   return (
     <div className="app-shell">
+      <ScrollReveal />
       {page !== "checkout" && <Header
         cartCount={cart.length}
         wishlistCount={wishlist.length}
         navigate={navigate}
         openCatalog={openCatalog}
         currentPage={page}
+        catalogView={navigation.catalogView}
         openCart={dialogs.openCart}
         openAuthModal={dialogs.openAuthModal}
         currentUser={currentUser}

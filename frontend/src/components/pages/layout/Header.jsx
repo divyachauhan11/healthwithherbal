@@ -24,6 +24,7 @@ import {
  * @param {(page: string) => void} props.navigate
  * @param {(view: string, searchTerm?: string) => void} props.openCatalog
  * @param {string} props.currentPage Active storefront page.
+ * @param {string} [props.catalogView] Catalogue view the shop is showing.
  * @param {() => void} props.openCart
  * @param {() => void} props.openAuthModal
  * @param {object|null} props.currentUser
@@ -40,6 +41,7 @@ export function Header({
   navigate,
   openCatalog,
   currentPage,
+  catalogView = "",
   openCart,
   openAuthModal,
   currentUser,
@@ -119,6 +121,7 @@ export function Header({
 
         <MainNav
           currentPage={currentPage}
+          catalogView={catalogView}
           activeMegaMenu={menus.activeMegaMenu}
           setActiveMegaMenu={menus.setActiveMegaMenu}
           navigate={navigate}

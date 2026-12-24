@@ -212,6 +212,10 @@ body {
   transform: translateY(-1px);
 }
 
+.app-button:active {
+  transform: scale(.985);
+}
+
 .app-button.primary { background: var(--forest); color: var(--white); }
 .app-button.primary:hover { background: var(--forest-deep); color: var(--white); }
 .app-button.outline { background: transparent; border-color: #b9aba0; color: var(--forest); }
@@ -496,6 +500,19 @@ body {
   background: linear-gradient(90deg, #f1e7d3 25%, #f8f0df 50%, #f1e7d3 75%);
   background-size: 200% 100%;
   animation: skeletonShimmer 1.4s ease-in-out infinite;
+}
+
+/* Blocks below the fold rise into place when scrolled to (ScrollReveal.jsx
+   adds and removes these classes). */
+.app-shell .reveal {
+  transition:
+    opacity .6s cubic-bezier(.22, .61, .36, 1),
+    transform .6s cubic-bezier(.22, .61, .36, 1);
+}
+
+.app-shell .reveal:not(.is-revealed) {
+  opacity: 0;
+  transform: translateY(14px);
 }
 
 /* Content that replaces a placeholder, and each page when it opens */

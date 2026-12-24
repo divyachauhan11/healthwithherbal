@@ -281,7 +281,38 @@
 
 .main-nav button.active {
   color: var(--forest);
-  box-shadow: inset 0 -2px var(--gold);
+}
+
+/* Gold underline under Home, Category, Brand and Blog: it draws in from the
+   left on hover and while the item's menu is open, and stays under the page
+   being viewed. */
+.main-nav .page-width > button,
+.nav-dropdown-trigger {
+  position: relative;
+}
+
+.main-nav .page-width > button::after,
+.nav-dropdown-trigger::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .28s cubic-bezier(.22, .61, .36, 1);
+}
+
+.main-nav .page-width > button:hover::after,
+.main-nav .page-width > button:focus-visible::after,
+.main-nav .page-width > button.active::after,
+.nav-dropdown-trigger:hover::after,
+.nav-dropdown-trigger:focus-visible::after,
+.nav-dropdown-trigger.active::after,
+.nav-dropdown-item.open .nav-dropdown-trigger::after {
+  transform: scaleX(1);
 }
 
 .main-nav .sale-link {
@@ -328,7 +359,6 @@
 
 .nav-dropdown-trigger.active {
   color: var(--forest);
-  box-shadow: inset 0 -2px var(--gold);
 }
 
 .dropdown-chevron {
@@ -371,6 +401,17 @@
   border-radius: 0 0 8px 8px;
   box-shadow: 0 18px 38px rgba(25,12,6,0.13);
   z-index: 120;
+  animation: megaMenuIn .2s cubic-bezier(.22, .61, .36, 1);
+}
+
+@keyframes megaMenuIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+  to { opacity: 1; transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-mega-menu { animation: none; }
+  .main-nav .page-width > button::after, .nav-dropdown-trigger::after { transition: none; }
 }
 
 .header-mega-menu-heading {

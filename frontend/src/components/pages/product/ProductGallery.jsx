@@ -7,7 +7,7 @@ import { ProductThumbnails } from "./ProductThumbnails";
 
 /**
  * Product image gallery: main image with badges and, when there is more than
- * one image, previous / next arrows, a position counter and thumbnails. The
+ * one image, previous / next arrows and thumbnails. The
  * arrows wrap around; the left / right keys (while the image has focus) and a
  * swipe on touch screens do the same.
  * @param {object} props
@@ -60,7 +60,12 @@ export function ProductGallery({ product, badges, galleryImages, displayedImage,
       >
         <ProductImageBadges badges={badges} />
         {displayedImage || product?.image ? (
-          <FadeImage src={displayedImage || product.image} alt={product?.title || "Product image"} />
+          // Keyed by photo, so each one eases in when it is switched to.
+          <FadeImage
+            key={displayedImage || product.image}
+            src={displayedImage || product.image}
+            alt={product?.title || "Product image"}
+          />
         ) : (
           // A product without photos shows an empty frame, not a broken image.
           <span className="detail-image-empty" aria-hidden="true" />
@@ -83,9 +88,6 @@ export function ProductGallery({ product, badges, galleryImages, displayedImage,
             >
               <ChevronRight size={22} />
             </button>
-            <span className="gallery-counter" aria-live="polite">
-              {index + 1} / {count}
-            </span>
           </>
         )}
       </div>

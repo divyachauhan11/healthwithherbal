@@ -853,7 +853,7 @@
   height: 100px;
   border-radius: 8px;
   object-fit: contain;
-  background: var(--paper);
+  background: var(--white);
   border: 1px solid var(--line);
   flex-shrink: 0;
 }
