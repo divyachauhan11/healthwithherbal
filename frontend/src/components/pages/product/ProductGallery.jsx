@@ -3,11 +3,13 @@ import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { FadeImage } from "@/components/shared/FadeImage";
 import { ProductImageBadges } from "./ProductImageBadges";
+import { ProductShareButton } from "./ProductShareButton";
 import { ProductThumbnails } from "./ProductThumbnails";
 
 /**
- * Product image gallery: main image with badges and, when there is more than
- * one image, previous / next arrows and thumbnails. The
+ * Product image gallery: main image with badges and a share button and, when
+ * there is more than one image, previous / next arrows and thumbnails (a
+ * column beside the photo on wide screens, a row under it on narrow ones). The
  * arrows wrap around; the left / right keys (while the image has focus) and a
  * swipe on touch screens do the same.
  * @param {object} props
@@ -47,7 +49,7 @@ export function ProductGallery({ product, badges, galleryImages, displayedImage,
   };
 
   return (
-    <div className="detail-gallery">
+    <div className={`detail-gallery${hasSeveral ? " has-thumbs" : ""}`}>
       <div
         className="detail-main-image"
         tabIndex={hasSeveral ? 0 : undefined}
@@ -59,6 +61,7 @@ export function ProductGallery({ product, badges, galleryImages, displayedImage,
         aria-label={hasSeveral ? `${product?.title || "Product"} photos` : undefined}
       >
         <ProductImageBadges badges={badges} />
+        <ProductShareButton title={product?.title} />
         {displayedImage || product?.image ? (
           // Keyed by photo, so each one eases in when it is switched to.
           <FadeImage

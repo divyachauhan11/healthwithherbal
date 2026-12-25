@@ -7,6 +7,7 @@ export { ProductNotFound } from "./ProductNotFound";
 export { ProductPageSkeleton } from "./ProductPageSkeleton";
 export { ProductPrice } from "./ProductPrice";
 export { ProductPurchaseRow } from "./ProductPurchaseRow";
+export { ProductShareButton } from "./ProductShareButton";
 export { ProductReviewCard } from "./ProductReviewCard";
 export { ProductReviewsSection } from "./ProductReviewsSection";
 export { ProductSummary } from "./ProductSummary";

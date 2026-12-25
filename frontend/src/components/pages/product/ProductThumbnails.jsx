@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * Thumbnail strip that switches the main product image.
+ * Thumbnail strip that switches the main product image, on click and on
+ * pointing at a thumbnail.
  * @param {object} props
  * @param {string[]} props.images
  * @param {string} props.activeImage Currently displayed image.
@@ -19,6 +20,7 @@ export function ProductThumbnails({ images, activeImage, productTitle, onSelect 
           aria-label={`Show photo ${idx + 1}`}
           aria-current={activeImage === imgUrl ? "true" : undefined}
           onClick={() => onSelect(imgUrl)}
+          onMouseEnter={() => onSelect(imgUrl)}
         >
           <img
             src={imgUrl}
