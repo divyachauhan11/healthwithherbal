@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ADMIN_PAGE_IDS } from "../../../constants/admin-pages";
-import { getStoredAdminPage, getStoredAdminQuery } from "../../../lib/session";
+import { getStoredAdminPage } from "../../../lib/session";
 import { getValidPageName } from "./admin-portal-utils";
 
 /** Page from `?page=`/`?tab=`, else the remembered page, else Dashboard. */
@@ -23,17 +23,14 @@ function readInitialPage() {
   return "Dashboard";
 }
 
-/** Search query from `?q=`/`?query=`, else the remembered query. */
+/** Search query from `?q=`/`?query=`. */
 function readInitialQuery() {
   if (typeof window === "undefined") return "";
   try {
     const params = new URLSearchParams(window.location.search);
-    return (
-      params.get("q") ||
-      params.get("query") ||
-      getStoredAdminQuery() ||
-      ""
-    );
+    // Only the URL carries a search across a reload. A search remembered
+    // from an earlier visit would silently hide rows on a fresh page.
+    return params.get("q") || params.get("query") || "";
   } catch {
     return "";
   }

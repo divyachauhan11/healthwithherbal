@@ -1,4 +1,7 @@
 const crypto = require("node:crypto");
+const { promisify } = require("node:util");
+
+const scrypt = promisify(crypto.scrypt);
 
 /**
  * Hashes a password using the backend's existing scrypt storage format.
@@ -12,18 +15,19 @@ function hashPassword(password) {
 }
 
 /**
- * Checks a password against the existing scrypt storage format.
+ * Checks a password against the existing scrypt storage format. Hashing runs
+ * off the event loop, so sign-in attempts do not stall other requests.
  * @param {string} password Plain-text password to check.
  * @param {string} storedHash Stored `scrypt$<salt>$<hash>` value.
- * @returns {boolean} Whether the password matches.
+ * @returns {Promise<boolean>} Whether the password matches.
  */
-function verifyPassword(password, storedHash) {
+async function verifyPassword(password, storedHash) {
   const [scheme, salt, expectedHash] = String(storedHash || "").split("$");
   if (scheme !== "scrypt" || !salt || !/^[a-f0-9]{128}$/i.test(expectedHash || "")) {
     return false;
   }
 
-  const actualHash = crypto.scryptSync(password, salt, 64);
+  const actualHash = await scrypt(password, salt, 64);
   const expected = Buffer.from(expectedHash, "hex");
   return (
     expected.length === actualHash.length &&

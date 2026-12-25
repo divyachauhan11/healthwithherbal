@@ -1,6 +1,9 @@
 "use client";
 
+import { useState } from "react";
+import { Eye } from "lucide-react";
 import { Modal } from "./Modal";
+import { ProductPreview, buildPreviewProduct } from "../product-preview";
 import { FormModalField, useFormModal } from "./form-modal";
 
 /**
@@ -69,8 +72,12 @@ export function FormModal({
     onSave,
   });
 
+  const [previewing, setPreviewing] = useState(false);
+
   if (!isOpen) return null;
 
+  // Products can be previewed as customers will see them, before saving.
+  const canPreview = entity === "product";
   const defaultSubmitLabel = initial?._id ? "Save changes" : "Create";
 
   return (
@@ -84,6 +91,14 @@ export function FormModal({
       onSubmit={handleSubmit}
       busy={busy}
       submitLabel={submitLabel || defaultSubmitLabel}
+      dismissible={!previewing}
+      footerExtra={
+        canPreview ? (
+          <button type="button" className="outline modal-preview-button" onClick={() => setPreviewing(true)} disabled={busy}>
+            <Eye size={15} aria-hidden="true" /> Preview
+          </button>
+        ) : null
+      }
     >
       <div className="form-grid">
         {fields.map((field) => (
@@ -100,6 +115,13 @@ export function FormModal({
 
         {children}
       </div>
+      {canPreview && previewing && (
+        <ProductPreview
+          product={buildPreviewProduct(form, images, initial)}
+          form={form}
+          onClose={() => setPreviewing(false)}
+        />
+      )}
     </Modal>
   );
 }

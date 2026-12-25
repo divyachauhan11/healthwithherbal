@@ -41,6 +41,7 @@ const {
   brandSchema,
   couponSchema,
   orderStatusSchema,
+  orderShipmentSchema,
   blogSchema,
   staffUserSchema,
   staffUserUpdateSchema,
@@ -96,6 +97,7 @@ registerAdminOrderRoutes({
   Product,
   InventoryLog,
   orderStatusSchema,
+  orderShipmentSchema,
   validId,
   invalid,
 });

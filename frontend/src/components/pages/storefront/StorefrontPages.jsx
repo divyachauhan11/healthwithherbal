@@ -18,7 +18,7 @@ import { OrderInvoicePage } from "@/components/pages/orders";
  * @param {object} props.storeData Result of `useStoreData`.
  * @param {Array<string|number>} props.cart Product IDs in the bag (one per unit).
  * @param {number} props.total Bag total.
- * @param {object} props.shippingOption Selected shipping option.
+ * @param {object} props.shippingOption Delivery option charged at checkout.
  * @param {(id: string|number, quantity?: number) => void} props.onAdd Add to bag.
  * @param {Array<string|number>} props.wishlist Saved product IDs.
  * @param {(id: string|number) => void} props.onWish Toggle a wishlist item.
@@ -54,6 +54,7 @@ export function StorefrontPages({
     openProduct,
     catalogView,
     catalogSearch,
+    catalogVisit,
     selectedProduct,
     contentPage,
     contentContext,
@@ -62,7 +63,8 @@ export function StorefrontPages({
   const { products, categories, navigationCategories, brands, coupons, blogs, reviews } = storeData;
 
   return (
-    <>
+    // Keyed by page so each page fades in when it opens.
+    <div key={page} className="page-view fade-in">
       {page === "home" && (
         <StoreHomePage
           navigate={navigate}
@@ -74,6 +76,7 @@ export function StorefrontPages({
           onWish={onWish}
           openProduct={openProduct}
           products={products}
+          loading={storeData.status === "loading" && products.length === 0}
           homeProducts={storeData.homeProducts}
           categories={categories}
           navigationCategories={navigationCategories}
@@ -86,7 +89,7 @@ export function StorefrontPages({
       )}
       {page === "shop" && (
         <ShopPage
-          key={`${catalogView}-${catalogSearch}`}
+          key={`${catalogView}-${catalogSearch}-${catalogVisit}`}
           registerProducts={storeData.registerProducts}
           view={catalogView}
           initialTerm={catalogSearch}
@@ -107,6 +110,8 @@ export function StorefrontPages({
           registerProducts={storeData.registerProducts}
           loading={navigation.productLoading}
           error={navigation.productError}
+          onRetry={navigation.retryProduct}
+          navigate={navigate}
           product={selectedProduct}
           products={products}
           reviews={reviews}
@@ -182,8 +187,9 @@ export function StorefrontPages({
           openAuthModal={openAuthModal}
           notify={notify}
           onViewOrder={orders.viewOrder}
+          openProduct={openProduct}
         />
       )}
-    </>
+    </div>
   );
 }

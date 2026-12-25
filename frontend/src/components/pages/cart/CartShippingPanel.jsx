@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { ALL_INDIAN_STATES, COUNTRIES } from "./cart-utils";
+import { INDIAN_STATES } from "@/constants/indian-states";
 import { CartSavedAddressPicker } from "./CartSavedAddressPicker";
 import { CartSelectField } from "./CartSelectField";
 import { CartShippingRates } from "./CartShippingRates";
@@ -8,19 +8,15 @@ import { CartSubmodal } from "./CartSubmodal";
 /**
  * "Estimate shipping" panel, portalled to `document.body`: saved addresses
  * (signed-in customers), destination fields, the live estimate and the
- * delivery options it returns.
+ * delivery charge it returns.
  * @param {object} props
  * @param {boolean} props.showSavedAddresses Whether to show the saved-address picker.
  * @param {ReturnType<import("./useCartShippingEstimate").useCartShippingEstimate>} props.estimate Shipping estimator state.
- * @param {string} props.selectedMethod Currently selected shipping method.
- * @param {(option: object) => void} props.onSelectShipping Selects a shipping option.
  * @param {() => void} props.onClose Closes the panel.
  */
 export function CartShippingPanel({
   showSavedAddresses,
   estimate,
-  selectedMethod,
-  onSelectShipping,
   onClose,
 }) {
   if (typeof document === "undefined") return null;
@@ -48,29 +44,22 @@ export function CartShippingPanel({
       )}
 
       <CartSelectField
-        label="Country"
-        value={estimate.country}
-        options={COUNTRIES}
-        onChange={estimate.changeCountry}
+        label="State"
+        value={estimate.province}
+        options={INDIAN_STATES}
+        onChange={estimate.changeProvince}
       />
 
-      {estimate.country === "India" && (
-        <CartSelectField
-          label="Province"
-          value={estimate.province}
-          options={ALL_INDIAN_STATES}
-          onChange={estimate.changeProvince}
-        />
-      )}
-
       <div className="cart-form-group">
-        <label className="cart-submodal-label">Zip/Postal Code</label>
+        <label className="cart-submodal-label">PIN code</label>
         <input
           type="text"
           className="cart-submodal-input"
           value={estimate.zip}
           onChange={(e) => estimate.changeZip(e.target.value)}
-          placeholder="345677"
+          inputMode="numeric"
+          maxLength={6}
+          placeholder="e.g. 110001"
         />
       </div>
 
@@ -91,12 +80,7 @@ export function CartShippingPanel({
         </div>
       )}
       {estimate.rates.length > 0 && (
-        <CartShippingRates
-          rates={estimate.rates}
-          country={estimate.country}
-          selectedMethod={selectedMethod}
-          onSelect={onSelectShipping}
-        />
+        <CartShippingRates rates={estimate.rates} />
       )}
     </CartSubmodal>,
     document.body,

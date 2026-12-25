@@ -11,12 +11,16 @@ export const STORAGE_KEYS = Object.freeze({
   CART_SESSION: "hwh_cart_session",
   /** Cart contents: JSON array of product IDs (one entry per unit). */
   CART: "hwh_cart",
+  /** Account ID whose saved bag the local cart mirrors (absent for a guest's cart). */
+  CART_OWNER: "hwh_cart_owner",
   /** Legacy local wishlist; removed on startup now that wishlists live on the server. */
   LEGACY_WISHLIST: "hwh_wishlist",
   /** Last successful `/store/init` payload, shown while the API reloads. */
   STORE_INIT_CACHE: "hwh_store_init",
   /** Most recently placed order, used by the order-confirmation page. */
   LAST_ORDER: "hwh_last_order",
+  /** Receipts (order number -> token) that let this browser view orders it just paid for. */
+  ORDER_RECEIPTS: "hwh_order_receipts",
   /** Anonymous visitor ID used for blog views and likes. */
   BLOG_VISITOR_ID: "hwh_blog_visitor_id",
   /** Cross-tab order status broadcast (written by admin, read by customer tabs). */

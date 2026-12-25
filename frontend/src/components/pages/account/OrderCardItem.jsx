@@ -1,11 +1,12 @@
 import { OrderCardItemActions } from "./OrderCardItemActions";
 import { OrderItemReturnBadge } from "./OrderItemReturnBadge";
 import { OrderItemThumbnail } from "./OrderItemThumbnail";
-import { returnRequestMatchesItem } from "./account-utils";
+import { productLinkProps, returnRequestMatchesItem } from "./account-utils";
 
 /**
  * One line of an account order card: thumbnail, title, brand, quantity,
- * return/exchange status and the price/actions column.
+ * return/exchange status and the price/actions column. Clicking the line
+ * (outside its buttons) opens the product page.
  * @param {object} props
  * @param {object} props.item Order line.
  * @param {number} props.index Line position in the order.
@@ -15,6 +16,7 @@ import { returnRequestMatchesItem } from "./account-utils";
  * @param {(item: object, order: object, itemIndex: number) => void} [props.onRequestReturnExchange] Opens the return/exchange form.
  * @param {string[]} props.returnExchangeStatuses Return/exchange status values.
  * @param {string[]} props.returnExchangeTypes Return/exchange type values.
+ * @param {(id: string|number) => void} [props.onOpenProduct] Opens the line's product page.
  */
 export function OrderCardItem({
   item,
@@ -25,12 +27,14 @@ export function OrderCardItem({
   onRequestReturnExchange,
   returnExchangeStatuses,
   returnExchangeTypes,
+  onOpenProduct,
 }) {
+  const link = productLinkProps(item, onOpenProduct);
   const requests = (order.returnExchangeRequests || [])
     .filter((request) => returnRequestMatchesItem(request, item, index));
 
   return (
-    <div className="order-item-detailed">
+    <div className={link.role ? "order-item-detailed order-product-link" : "order-item-detailed"} {...link}>
       <OrderItemThumbnail item={item} />
       <div className="order-item-info">
         <div className="item-title">{item.title}</div>

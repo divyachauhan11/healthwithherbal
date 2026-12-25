@@ -28,8 +28,8 @@ export const CONTENT_PAGES = {
       {
         title: "Shipping charges and tracking",
         summary:
-          "Standard Airmail is free; Priority Shipping is $12.99 per order.",
-        copy: "Standard Airmail shipping is free for all orders. You can track the shipment with the tracking information provided to you. Priority Shipping is available if required; the charge is $12.99 per order, and you can track the shipment with the tracking information provided to you.",
+          "A flat delivery charge of ₹100 applies to every order.",
+        copy: "A flat delivery charge of ₹100 is added to every order, whatever the order value. Once your order is shipped, the courier name and tracking number are shown on your order page so that you can track the shipment.",
       },
       {
         title: "Standard shipping method",
@@ -292,7 +292,7 @@ export const CONTENT_HERO_IMAGES = {
   Disclaimer: "/images/disclaimer-hero-bg.jpg",
   "Privacy Policy": "/images/privacy-hero-bg.jpg",
   "Shipping Policy": "/images/shipping-hero-bg.webp",
-  "Returns & Refunds": "/images/returns-hero-bg.webp",
+  "Returns & Refunds": "/images/returns-hero-bg-v2.webp",
   "Contact Us": "/images/contact-hero-bg.jpg",
   "Our Story": "/images/about-story-bg.jpg",
 };
@@ -321,7 +321,7 @@ export const POLICY_REMINDERS = {
   ],
   "Shipping Policy": [
     ["Worldwide shipping", "Ships through India Post"],
-    ["Free Standard Airmail", "Tracking details are provided"],
+    ["Flat ₹100 delivery charge", "Tracking details are provided"],
     ["Mobile number required", "Needed for standard shipping"],
   ],
   "Returns & Refunds": [

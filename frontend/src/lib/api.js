@@ -19,9 +19,8 @@ import {
   apiPath,
   apiPost,
   apiPut,
-  buildApiUrl,
 } from "@/lib/api-client";
-import { getCustomerSessionToken } from "@/lib/session";
+import { getCustomerSessionToken, getOrderReceipt } from "@/lib/session";
 
 export { getBlogVisitorId } from "@/lib/session";
 
@@ -63,6 +62,15 @@ export const fetchStoreInit = () => apiGet("/store/init", noStore);
 /** A bounded page of catalog summaries, with totals from the server. */
 export const fetchProductsPage = (query, options = {}) =>
   apiGet("/products", { ...noStore, ...options, query });
+
+/**
+ * Product counts per category and brand for a catalogue view.
+ * @param {URLSearchParams|string} query `view`, `viewCategory` and `facet` of the view.
+ * @returns {Promise<{categories: Record<string, number>, brands: Record<string, number>, total: number}>}
+ *   Counts keyed by lower-cased name.
+ */
+export const fetchProductFacets = (query, options = {}) =>
+  apiGet("/products/facets", { ...noStore, ...options, query });
 
 export const fetchProductDetails = (id, options = {}) =>
   apiGet(apiPath`/products/${id}`, { ...noStore, ...options });
@@ -121,7 +129,7 @@ export const listReviews = (productId) =>
   );
 
 /** Submit a product review for moderation. */
-export const submitProductReview = (payload) => apiPost("/reviews", payload);
+export const submitProductReview = (payload) => apiPost("/reviews", payload, { auth: "customer" });
 
 /* ------------------------------------------------------------------ */
 /* Cart and shipping                                                   */
@@ -147,30 +155,47 @@ export async function fetchCartFromBackend(sessionId) {
   );
 }
 
+/**
+ * The bag saved on the signed-in customer's account.
+ * @returns {Promise<Array<{id: number, quantity: number}>>}
+ */
+export async function fetchAccountCart() {
+  const data = await apiGet("/user/cart", { ...noStore, auth: "customer" });
+  return Array.isArray(data?.items) ? data.items : [];
+}
+
+/**
+ * Replace the bag saved on the signed-in customer's account.
+ * @param {Array<{id: string|number, quantity: number}>} items
+ */
+export const saveAccountCart = (items) =>
+  apiPut("/user/cart", { items }, { auth: "customer" });
+
 /* ------------------------------------------------------------------ */
 /* Orders, payments, returns                                           */
 /* ------------------------------------------------------------------ */
 
 /** Start a PayU hosted checkout. @returns {Promise<object>} Order and PayU form fields. */
 export const createPayuCheckout = (payload) =>
-  apiPost("/orders", { ...payload, paymentMethod: "payu" });
+  apiPost("/orders", { ...payload, paymentMethod: "payu" }, { auth: "customer" });
 
 /** @returns {Promise<object>} Whether online payment is configured. */
 export const fetchPayuStatus = () => apiGet("/orders/payu/status", noStore);
 
 /**
+ * The API only returns an order to the customer who placed it or to the
+ * holder of the receipt issued when it was paid; anyone else gets a 404.
  * @param {string} identifier Order number or ID.
  * @returns {Promise<object|null>} The order, or null without an identifier.
  */
 export async function fetchOrderDetails(identifier) {
   if (!identifier) return null;
-  const result = await apiGet(apiPath`/orders/${identifier}`, noStore);
+  const result = await apiGet(apiPath`/orders/${identifier}`, {
+    ...noStore,
+    auth: "customer",
+    query: { receipt: getOrderReceipt(identifier) },
+  });
   return result.order;
-}
-
-/** @returns {string} Server-sent events URL for live order status, or "". */
-export function getOrderLiveStreamUrl(identifier) {
-  return identifier ? buildApiUrl(apiPath`/orders/${identifier}/live`) : "";
 }
 
 /** Request a return or exchange for a delivered item. */

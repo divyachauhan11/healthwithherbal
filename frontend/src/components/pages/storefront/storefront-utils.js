@@ -67,6 +67,16 @@ export function pageFromLocation() {
 }
 
 /**
+ * Product search carried by the current URL (`/shop?q=...`), or "".
+ * @returns {string}
+ */
+export function searchFromLocation() {
+  const path = window.location.pathname.replace(/\/+$/, "");
+  if (path !== "/shop") return "";
+  return (new URLSearchParams(window.location.search).get("q") || "").trim().slice(0, 100);
+}
+
+/**
  * URL path that `navigate(next, options)` pushes for a page.
  * @param {string} next Page id.
  * @param {{orderId?: string}} options Navigation options (order pages use `orderId`).

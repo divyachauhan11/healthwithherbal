@@ -24,10 +24,12 @@ import {
  * @param {(page: string) => void} props.navigate
  * @param {(view: string, searchTerm?: string) => void} props.openCatalog
  * @param {string} props.currentPage Active storefront page.
+ * @param {string} [props.catalogView] Catalogue view the shop is showing.
  * @param {() => void} props.openCart
  * @param {() => void} props.openAuthModal
  * @param {object|null} props.currentUser
  * @param {(query: string) => void} props.onSearch
+ * @param {string} [props.searchTerm] Search the shop is showing ("" elsewhere).
  * @param {Array<object|string>} [props.categories]
  * @param {Array<object|string>} [props.navigationCategories]
  * @param {Array<object|string>} [props.brands]
@@ -39,16 +41,18 @@ export function Header({
   navigate,
   openCatalog,
   currentPage,
+  catalogView = "",
   openCart,
   openAuthModal,
   currentUser,
   onSearch,
+  searchTerm = "",
   categories = [],
   navigationCategories: navigationCategoriesProp = [],
   brands: brandsProp = [],
   announcements = [],
 }) {
-  const menus = useHeaderMenus({ openCatalog, onSearch, navigate });
+  const menus = useHeaderMenus({ openCatalog, onSearch, navigate, searchTerm });
   const activeBrands = getBrandNames(brandsProp);
   const categoryGroups = groupCategoriesByParent(
     getMenuCategories(navigationCategoriesProp, categories),
@@ -117,6 +121,7 @@ export function Header({
 
         <MainNav
           currentPage={currentPage}
+          catalogView={catalogView}
           activeMegaMenu={menus.activeMegaMenu}
           setActiveMegaMenu={menus.setActiveMegaMenu}
           navigate={navigate}

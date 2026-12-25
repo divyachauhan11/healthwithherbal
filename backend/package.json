@@ -9,17 +9,17 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
+    "test": "node --test \"test/**/*.test.js\"",
     "db:init": "node scripts/init-database.js",
-    "seed": "node scripts/seed-products.js",
-    "db:setup": "npm run db:init && npm run seed",
+    "db:setup": "npm run db:init",
+    "admin:create": "node scripts/create-admin.js",
     "test:auth": "node scripts/test-auth-brevo.js",
     "test:cloudinary": "node scripts/test-cloudinary.js",
-    "migrate:cloudinary": "node scripts/migrate-to-cloudinary.js",
-    "test:catalog": "node --test test/catalog-query.test.js",
-    "test:catalog:integration": "node scripts/test-catalog-pagination.js"
+    "migrate:cloudinary": "node scripts/migrate-to-cloudinary.js"
   },
   "dependencies": {
     "cloudinary": "^2.11.0",
+    "compression": "^1.8.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",

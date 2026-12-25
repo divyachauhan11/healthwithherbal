@@ -37,6 +37,7 @@ export const getValidPageName = (candidate) => {
  * @returns {string}
  */
 export const getLoginErrorMessage = (error) => {
+  if (error?.status === 404) return error.message || "No admin or employee account is registered with this email address.";
   if (error?.status === 401) return error.message || "Email or password is incorrect, or this account is disabled.";
   if (error?.status === 429) return "Too many sign-in attempts. Wait a few minutes, then try again.";
   if (error?.status === 503) return error.message || "Admin sign-in is temporarily unavailable. Check the server configuration.";
@@ -123,9 +124,39 @@ export const hasPageStats = (page) =>
  */
 export const getPageRows = (data, page) => (Array.isArray(data[page]) ? data[page] : []);
 
+const SEARCH_SKIPPED_KEYS = /^(password|passwordHash|token|image|images|photos|logoUrl|coverImage|checkoutData|content|description)$/;
+const searchTextCache = new WeakMap();
+
+/**
+ * Lower-cased text of a row's values (not its field names), so a search for
+ * "total" or "status" does not match every row, and "asha rao" finds a
+ * customer whose first and last name are stored separately.
+ * @param {object} row
+ * @returns {string}
+ */
+export function rowSearchText(row) {
+  if (!row || typeof row !== "object") return String(row ?? "").toLowerCase();
+  const cached = searchTextCache.get(row);
+  if (cached !== undefined) return cached;
+  const parts = [];
+  const collect = (value, depth) => {
+    if (value === null || value === undefined || depth > 5) return;
+    if (Array.isArray(value)) value.forEach((entry) => collect(entry, depth + 1));
+    else if (typeof value === "object") {
+      Object.entries(value).forEach(([key, entry]) => {
+        if (!SEARCH_SKIPPED_KEYS.test(key)) collect(entry, depth + 1);
+      });
+    } else if (typeof value !== "boolean") parts.push(String(value));
+  };
+  collect(row, 0);
+  const text = parts.join(" ").toLowerCase();
+  searchTextCache.set(row, text);
+  return text;
+}
+
 /**
  * Rows of the current page matching the search query ("hidden"/"active" filter
- * categories by visibility; otherwise any field may match).
+ * categories by visibility; otherwise every word must appear in the row).
  * @param {object} data Loaded admin data keyed by page name.
  * @param {string} page
  * @param {string} query
@@ -141,9 +172,11 @@ export function filterAdminRows(data, page, query) {
   if (page === ADMIN_PAGE_IDS.CATEGORIES && needle === "active") {
     return rows.filter((row) => row.isActive !== false);
   }
-  return rows.filter((row) =>
-    JSON.stringify(row).toLowerCase().includes(needle),
-  );
+  const terms = needle.split(/\s+/);
+  return rows.filter((row) => {
+    const text = rowSearchText(row);
+    return terms.every((term) => text.includes(term));
+  });
 }
 
 /**

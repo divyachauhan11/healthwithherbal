@@ -1,8 +1,9 @@
 import { Tag } from "lucide-react";
-import { couponOffLabel } from "./cart-utils";
+import { couponOffLabel, couponTerms } from "./cart-utils";
 
 /**
- * "Available Offers" chips; clicking one applies that coupon.
+ * "Available Offers": each coupon with its description and conditions;
+ * clicking one applies it.
  * @param {object} props
  * @param {object[]} props.offers Offers from `toCouponOffers`.
  * @param {string|undefined} props.appliedCode Code of the applied coupon.
@@ -17,21 +18,29 @@ export function CartCouponOffers({ offers, appliedCode, onApply }) {
       <div className="cart-offers-chips-list">
         {offers.map((c) => {
           const isCurr = appliedCode === c.code;
+          const terms = couponTerms(c);
           return (
             <button
               key={c.code}
               type="button"
               className={`cart-offer-chip ${isCurr ? "active" : ""}`}
               onClick={() => onApply(c.code)}
-              title={c.description}
             >
-              <Tag size={12} />
-              <strong>{c.code}</strong>
-              <small>
-                (
-                {couponOffLabel(c, "FREE SHIP")}
-                )
-              </small>
+              <span className="cart-offer-chip-head">
+                <Tag size={12} />
+                <strong>{c.code}</strong>
+                <small>
+                  (
+                  {couponOffLabel(c, "FREE SHIP")}
+                  )
+                </small>
+              </span>
+              {c.description && (
+                <span className="cart-offer-chip-desc">{c.description}</span>
+              )}
+              {terms.length > 0 && (
+                <span className="cart-offer-chip-terms">{terms.join(" · ")}</span>
+              )}
             </button>
           );
         })}

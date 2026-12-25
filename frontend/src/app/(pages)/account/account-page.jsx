@@ -31,6 +31,7 @@ export function AccountPage({
   openAuthModal,
   notify,
   returnExchangeEnabled = true,
+  openProduct,
 }) {
   const [activeTab, setActiveTab] = useState("overview");
   const [expandedOrders, setExpandedOrders] = useState({});
@@ -64,6 +65,7 @@ export function AccountPage({
     onViewOrder,
     onReviewProduct: (item, order) => setReviewModalData({ item, order }),
     onRequestReturnExchange: returnRequest.open,
+    onOpenProduct: openProduct,
   };
 
   return (

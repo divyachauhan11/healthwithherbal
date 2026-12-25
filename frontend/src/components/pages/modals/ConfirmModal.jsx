@@ -17,6 +17,7 @@ import { AlertTriangle, Trash2, LogOut, X, Loader2 } from "lucide-react";
  * @param {"danger"|"warning"|"default"} [props.variant="danger"] Colours and default icon.
  * @param {import("react").ComponentType<{size?: number}>} [props.icon] Custom icon component.
  * @param {boolean} [props.loading=false] Shows a spinner and disables every action.
+ * @param {boolean} [props.showCancel=true] False for a notice with a single button.
  */
 export function ConfirmModal({
   isOpen,
@@ -29,6 +30,7 @@ export function ConfirmModal({
   variant = "danger", // "danger" | "warning" | "default"
   icon: CustomIcon,
   loading = false,
+  showCancel = true,
 }) {
   const confirmBtnRef = useRef(null);
 
@@ -101,14 +103,16 @@ export function ConfirmModal({
         </div>
 
         <div className="hwh-confirm-modal-actions">
-          <button
-            type="button"
-            className="hwh-confirm-btn secondary"
-            onClick={onClose}
-            disabled={loading}
-          >
-            {cancelLabel}
-          </button>
+          {showCancel && (
+            <button
+              type="button"
+              className="hwh-confirm-btn secondary"
+              onClick={onClose}
+              disabled={loading}
+            >
+              {cancelLabel}
+            </button>
+          )}
           <button
             ref={confirmBtnRef}
             type="button"

@@ -5,19 +5,14 @@
  * @param {{badges: string[]}} props
  */
 export function ProductImageBadges({ badges }) {
+  const labels = badges.length > 0 ? badges : ["Natural care"];
   return (
-    <div style={{ position: "absolute", top: "12px", left: "12px", display: "flex", gap: "6px", flexWrap: "wrap", zIndex: 2 }}>
-      {badges.length > 0 ? (
-        badges.map((b, idx) => (
-          <span key={idx} className="product-badge" style={{ position: "static" }}>
-            {b}
-          </span>
-        ))
-      ) : (
-        <span className="product-badge" style={{ position: "static" }}>
-          Natural care
+    <div className="product-badge-group product-image-badges">
+      {labels.map((label, idx) => (
+        <span key={idx} className="product-badge">
+          {label}
         </span>
-      )}
+      ))}
     </div>
   );
 }

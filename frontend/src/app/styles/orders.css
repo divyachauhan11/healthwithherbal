@@ -41,6 +41,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-bottom: 12px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--neutral-100);
@@ -89,6 +90,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
 }
 
 .order-collapsed-product {
@@ -143,6 +145,11 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  white-space: nowrap;
+}
+
+.order-date-tag svg {
+  flex-shrink: 0;
 }
 
 .order-status-pill {
@@ -238,11 +245,20 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: var(--white);
 }
 
 .order-item-info {
   flex: 1;
+  min-width: 0;
+}
+
+.order-item-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
 }
 
 .item-title {
@@ -310,6 +326,45 @@
   gap: 6px;
   font-size: 12px;
   color: var(--forest-deep);
+}
+
+/* Courier and tracking number added by the store, on its own line of the card. */
+.order-shipment-note {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--success-soft);
+  border-radius: 6px;
+  background: var(--surface-cream-warm);
+  color: var(--forest-deep);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.order-shipment-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--forest);
+}
+
+.order-tracking-number {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.order-tracking-number strong {
+  overflow-wrap: anywhere;
+}
+
+.order-tracking-hint {
+  margin: 8px 0 0;
+  color: var(--neutral-500);
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 .order-payment-badge {
@@ -619,6 +674,17 @@
   background: var(--danger);
 }
 
+.tracker-live-indicator.status-returned, .tracker-live-indicator.status-refunded {
+  background: var(--warning-soft);
+  border-color: var(--warning-soft);
+  color: var(--warning);
+}
+
+.status-returned .live-pulse-dot, .status-refunded .live-pulse-dot {
+  background: var(--warning);
+  animation: none;
+}
+
 .order-cancelled-box {
   display: flex;
   align-items: center;
@@ -638,6 +704,22 @@
   color: var(--danger-strong);
 }
 
+.order-cancelled-box > svg {
+  flex-shrink: 0;
+  color: var(--danger);
+}
+
+.order-cancelled-box.is-returned, .order-cancelled-box.is-refunded {
+  background: var(--warning-soft);
+  border-color: var(--warning-soft);
+  color: var(--warning);
+}
+
+.order-cancelled-box.is-returned p, .order-cancelled-box.is-refunded p,
+.order-cancelled-box.is-returned > svg, .order-cancelled-box.is-refunded > svg {
+  color: var(--warning);
+}
+
 .order-status-pill.status-placed {
   background: var(--info-soft);
   color: var(--info);
@@ -651,6 +733,11 @@
 .order-status-pill.status-cancelled {
   background: var(--danger-soft);
   color: var(--danger-strong);
+}
+
+.order-status-pill.status-returned, .order-status-pill.status-refunded {
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .item-review-btn {
@@ -1530,14 +1617,35 @@
   color: #402514 !important;
 }
 
-.return-request-photo-field input {
+.return-request-photo-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
   width: 100%;
-  padding: 10px;
+  padding: 11px 12px;
   border: 1px dashed #cbb89f;
   border-radius: 8px;
   background: var(--paper);
   color: #594533;
   font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.return-request-photo-picker:focus-within {
+  outline: 2px solid var(--rust-accent);
+  outline-offset: 2px;
+}
+
+/* The real file control covers the picker but is not drawn. */
+.return-request-photo-picker input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
 }
 
 .return-request-photo-field small {
@@ -2122,6 +2230,61 @@
 }
 
 @media (max-width: 600px) {
+  /* Order card heading on phones: product and date stacked on the left, the
+     open/close arrow on the right, the status pill on its own line below. */
+  .order-card-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 10px 12px;
+  }
+  .order-meta-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .order-collapsed-product {
+    max-width: 100%;
+  }
+  .order-card-header-actions {
+    display: contents;
+  }
+  .order-card-header-actions .order-status-pill {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+  }
+  .order-card-header-actions .order-card-toggle {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .account-order-card.full-order-card.is-collapsed .order-card-header {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  /* Order line on phones: picture, name and price on the first line, the
+     review and return buttons underneath at full width. */
+  .order-item-detailed {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px 12px;
+  }
+  .order-item-actions {
+    display: contents;
+  }
+  .order-item-price {
+    margin-left: auto;
+  }
+  .order-item-detailed .item-review-btn {
+    flex: 1 1 100%;
+    max-width: 100%;
+    justify-content: center;
+    margin-top: 0;
+    min-height: 38px;
+    white-space: normal;
+    text-align: center;
+  }
   .return-exchange-dialog.return-exchange-request-modal {
     padding: 26px 18px;
   }

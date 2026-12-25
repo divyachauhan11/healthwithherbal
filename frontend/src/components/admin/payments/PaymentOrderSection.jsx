@@ -1,4 +1,5 @@
 import { dateTimeLabel } from "@/components/admin/global/admin-utils";
+import { formatShipment } from "@/components/admin/tables/orders/order-shipment";
 import { PaymentDetailSectionTitle } from "./PaymentDetailSectionTitle";
 import { PaymentOrderItems } from "./PaymentOrderItems";
 import { PaymentOrderTotals } from "./PaymentOrderTotals";
@@ -15,7 +16,7 @@ export function PaymentOrderSection({ payment, order }) {
         <article><span>Order number</span><strong>#{order.orderNumber || payment.orderNumber || "—"}</strong></article>
         <article><span>Order status</span><strong className="capitalize">{order.status || payment.orderStatus || "—"}</strong></article>
         <article><span>Placed</span><strong>{dateTimeLabel(order.createdAt)}</strong></article>
-        <article><span>Tracking</span><strong>{order.trackingId || "Not assigned"}</strong></article>
+        <article><span>Shipment</span><strong>{formatShipment(order, "Not added yet")}</strong></article>
       </div>
       <PaymentOrderItems order={order} />
       <PaymentOrderTotals payment={payment} order={order} />

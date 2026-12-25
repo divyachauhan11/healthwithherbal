@@ -6,10 +6,11 @@ import { CheckoutCouponOffers } from "./CheckoutCouponOffers";
  * "Have a Coupon Code?" card: code entry with offer chips, or the applied
  * coupon banner, plus the validation message.
  * @param {object} props
- * @param {object[]} [props.coupons] Store coupons offered as chips.
+ * @param {object[]} [props.coupons] Store coupons listed as offers.
+ * @param {number} [props.subtotal] Order subtotal, to tell which offers apply.
  * @param {ReturnType<import("./useCheckoutCoupon").useCheckoutCoupon>} props.coupon Coupon state.
  */
-export function CheckoutCouponCard({ coupons, coupon }) {
+export function CheckoutCouponCard({ coupons, subtotal = 0, coupon }) {
   const {
     appliedCoupon,
     codeInput,
@@ -57,7 +58,7 @@ export function CheckoutCouponCard({ coupons, coupon }) {
           </div>
 
           {coupons && coupons.length > 0 && (
-            <CheckoutCouponOffers coupons={coupons} onApply={applyCoupon} />
+            <CheckoutCouponOffers coupons={coupons} subtotal={subtotal} onApply={applyCoupon} />
           )}
         </div>
       )}

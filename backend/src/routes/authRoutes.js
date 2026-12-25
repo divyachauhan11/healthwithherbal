@@ -8,8 +8,121 @@ const brevoService = require("../services/brevoService");
 const { createUserToken } = require("../middleware/userSession");
 const { USER_ROLES } = require("../constants/roles");
 const { normalizePhone } = require("../utils/string");
+const { safeEqual } = require("../utils/crypto");
+const { AppError } = require("../utils/appError");
+const { rateLimit } = require("express-rate-limit");
 
 const router = express.Router();
+
+/** Issuer values Google uses in ID tokens. */
+const GOOGLE_ISSUERS = ["https://accounts.google.com", "accounts.google.com"];
+
+/** One-time codes: lifetime, wrong guesses allowed, and pause between sends. */
+const OTP_TTL_MINUTES = 10;
+const OTP_MAX_ATTEMPTS = 5;
+const OTP_RESEND_COOLDOWN_MS = 30 * 1000;
+
+const limiter = (limit, message) =>
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+    message: { error: message },
+  });
+/** Per-IP limits; the per-email limits are enforced on the OTP records. */
+const otpRequestLimit = limiter(10, "Too many verification codes were requested. Please try again in a few minutes.");
+const otpVerifyLimit = limiter(30, "Too many verification attempts. Please try again in a few minutes.");
+const socialLoginLimit = limiter(30, "Too many sign-in attempts. Please try again in a few minutes.");
+
+/** A trimmed string from untrusted input; anything that is not a string becomes "". */
+const textInput = (value, maxLength = 254) =>
+  typeof value === "string" ? value.trim().slice(0, maxLength) : "";
+
+/** Filter matching a customer by the stored forms of a 10-digit phone number. */
+const customerPhoneFilter = (cleanPhone) => ({
+  role: USER_ROLES.CUSTOMER,
+  $or: [
+    { phone: cleanPhone },
+    { phone: `+91${cleanPhone}` },
+    { phone: new RegExp(`${cleanPhone}$`) },
+  ],
+});
+
+/**
+ * Create and email a one-time code, replacing any earlier code for the same
+ * email and purpose.
+ * @param {{email: string, phone?: string, name?: string, purpose: "login"|"signup"}} options
+ * @returns {Promise<string>} The code (only ever returned to clients outside production).
+ * @throws {AppError} 429 while the previous code is still within the resend
+ *   cooldown, 503 when no email service is configured in production.
+ */
+async function issueOtp({ email, phone = "", name, purpose }) {
+  if (config.isProduction && !brevoService.isBrevoConfigured()) {
+    throw new AppError("Verification codes cannot be sent right now. Please try again later.", 503);
+  }
+  const recentlySent = await Otp.exists({
+    email,
+    purpose,
+    createdAt: { $gt: new Date(Date.now() - OTP_RESEND_COOLDOWN_MS) },
+  });
+  if (recentlySent) {
+    throw new AppError("A verification code was just sent. Please wait a moment before requesting another.", 429);
+  }
+
+  const otp = generateOtp();
+  await Otp.deleteMany({ email, purpose });
+  await Otp.create({
+    email,
+    phone,
+    otp,
+    purpose,
+    expiresAt: new Date(Date.now() + OTP_TTL_MINUTES * 60 * 1000),
+  });
+  await brevoService.sendOtpEmail({ email, name, otp, purpose });
+  return otp;
+}
+
+/**
+ * Check a submitted one-time code. Each call uses up one attempt before the
+ * code is compared, in a single atomic update, so parallel guesses cannot
+ * exceed {@link OTP_MAX_ATTEMPTS}.
+ * @param {{email: string, purpose: "login"|"signup", otp: string}} options
+ * @returns {Promise<{record: object}|{error: string}>} The matching record
+ *   (delete it once the sign-in or signup has gone through) or the message to show.
+ */
+async function checkOtp({ email, purpose, otp }) {
+  const active = { email, purpose, expiresAt: { $gt: new Date() } };
+  const record = await Otp.findOneAndUpdate(
+    { ...active, attempts: { $lt: OTP_MAX_ATTEMPTS } },
+    { $inc: { attempts: 1 } },
+    { returnDocument: "after" },
+  );
+  if (!record) {
+    const exhausted = await Otp.findOneAndDelete(active);
+    return {
+      error: exhausted
+        ? "Too many incorrect attempts. Please request a new code."
+        : "Verification code has expired or was not requested. Please request a new code.",
+    };
+  }
+  if (!safeEqual(record.otp, otp)) {
+    const remaining = OTP_MAX_ATTEMPTS - record.attempts;
+    return {
+      error: `Incorrect verification code.${remaining > 0 ? ` (${remaining} attempts remaining)` : " Please request a new code."}`,
+    };
+  }
+  return { record };
+}
+
+/** Send an error raised while handling an auth request, without leaking internals. */
+function sendAuthError(res, error, context, fallbackMessage) {
+  if (error instanceof AppError) {
+    return res.status(error.statusCode).json({ error: error.message });
+  }
+  console.error(`Error in ${context}:`, error);
+  return res.status(500).json({ error: fallbackMessage });
+}
 
 function maskEmail(email) {
   if (!email || !email.includes("@")) return email || "";
@@ -28,10 +141,10 @@ function generateOtp() {
 // 1. LOGIN: Request OTP (Sends OTP to user's verified email via Brevo)
 // STRICT RULE: Do not allow login / OTP if user is not in database!
 // -----------------------------------------------------------------------------
-router.post("/login/request-otp", async (req, res) => {
+router.post("/login/request-otp", otpRequestLimit, async (req, res) => {
   try {
-    const { identifier, phone, email } = req.body;
-    const rawInput = (identifier || email || phone || "").trim();
+    const { identifier, phone, email } = req.body || {};
+    const rawInput = textInput(identifier) || textInput(email) || textInput(phone);
 
     if (!rawInput) {
       return res.status(400).json({
@@ -60,13 +173,7 @@ router.post("/login/request-otp", async (req, res) => {
         });
       }
 
-      user = await User.findOne({
-        $or: [
-          { phone: cleanPhone },
-          { phone: `+91${cleanPhone}` },
-          { phone: new RegExp(`${cleanPhone}$`) },
-        ],
-      });
+      user = await User.findOne(customerPhoneFilter(cleanPhone));
 
       if (!user) {
         return res.status(404).json({
@@ -89,59 +196,36 @@ router.post("/login/request-otp", async (req, res) => {
       });
     }
 
-    // Generate cryptographically secure 6-digit OTP
-    const otpCode = generateOtp();
-    const expiryMinutes = 10;
-    const expiresAt = new Date(Date.now() + expiryMinutes * 60 * 1000);
-
-    // Delete any pending login OTPs for this email to avoid duplicates
-    await Otp.deleteMany({ email: user.email.toLowerCase(), purpose: "login" });
-
-    // Store in MongoDB Otp collection with TTL auto-expiration
-    await Otp.create({
+    const otpCode = await issueOtp({
       email: user.email.toLowerCase(),
       phone: user.phone || "",
-      otp: otpCode,
-      purpose: "login",
-      expiresAt,
-    });
-
-    // Send OTP verification email via Brevo
-    await brevoService.sendOtpEmail({
-      email: user.email,
       name: user.name,
-      otp: otpCode,
       purpose: "login",
     });
 
     const masked = maskEmail(user.email);
-    const isSimulated = !config.brevoApiKey || config.brevoApiKey === "your_brevo_api_key_here";
-
     return res.json({
       success: true,
       message: `OTP sent successfully to registered email (${masked}).`,
-      email: user.email,
+      // Looking an account up by phone must not reveal its full email.
       maskedEmail: masked,
-      phone: user.phone || "",
-      devOtp: isSimulated ? otpCode : undefined,
+      // Without an email service (development only) the code is returned so
+      // sign-in can still be tested.
+      devOtp: !config.isProduction && !brevoService.isBrevoConfigured() ? otpCode : undefined,
     });
   } catch (error) {
-    console.error("Error in login request-otp:", error);
-    return res.status(500).json({
-      error:
-        error.message || "Internal server error while processing login request.",
-    });
+    return sendAuthError(res, error, "login request-otp", "Could not send a verification code. Please try again.");
   }
 });
 
 // -----------------------------------------------------------------------------
 // 2. LOGIN: Verify OTP
 // -----------------------------------------------------------------------------
-router.post("/login/verify-otp", async (req, res) => {
+router.post("/login/verify-otp", otpVerifyLimit, async (req, res) => {
   try {
-    const { identifier, phone, email, otp } = req.body;
-    const rawInput = (identifier || email || phone || "").trim();
-    const otpStr = String(otp || "").trim();
+    const { identifier, phone, email, otp } = req.body || {};
+    const rawInput = textInput(identifier) || textInput(email) || textInput(phone);
+    const otpStr = textInput(typeof otp === "number" ? String(otp) : otp, 6);
 
     if (!rawInput) {
       return res.status(400).json({
@@ -149,7 +233,7 @@ router.post("/login/verify-otp", async (req, res) => {
       });
     }
 
-    if (!otpStr || (otpStr.length !== 6 && otpStr.length !== 4)) {
+    if (!/^\d{6}$/.test(otpStr)) {
       return res.status(400).json({
         error: "Please enter a valid 6-digit verification code.",
       });
@@ -160,13 +244,7 @@ router.post("/login/verify-otp", async (req, res) => {
       user = await User.findOne({ email: rawInput.toLowerCase(), role: USER_ROLES.CUSTOMER });
     } else {
       const cleanPhone = normalizePhone(rawInput);
-      user = await User.findOne({
-        $or: [
-          { phone: cleanPhone },
-          { phone: `+91${cleanPhone}` },
-          { phone: new RegExp(`${cleanPhone}$`) },
-        ],
-      });
+      user = cleanPhone.length === 10 ? await User.findOne(customerPhoneFilter(cleanPhone)) : null;
     }
 
     if (!user) {
@@ -176,37 +254,15 @@ router.post("/login/verify-otp", async (req, res) => {
       });
     }
 
-    // Look for active OTP in MongoDB
-    const otpRecord = await Otp.findOne({
-      email: user.email.toLowerCase(),
-      purpose: "login",
-      expiresAt: { $gt: new Date() },
-    });
-
-    if (!otpRecord) {
-      return res.status(400).json({
-        error:
-          "Verification code has expired or was not requested. Please request a new OTP.",
+    if (!user.isActive) {
+      return res.status(403).json({
+        error: "Your account has been deactivated. Please contact customer support.",
       });
     }
 
-    if (otpRecord.attempts >= 5) {
-      await Otp.deleteOne({ _id: otpRecord._id });
-      return res.status(400).json({
-        error: "Too many incorrect attempts. Please request a new code.",
-      });
-    }
-
-    if (otpRecord.otp !== otpStr) {
-      await Otp.updateOne({ _id: otpRecord._id }, { $inc: { attempts: 1 } });
-      const remainingAttempts = 5 - (otpRecord.attempts + 1);
-      return res.status(400).json({
-        error: `Incorrect verification code.${remainingAttempts > 0 ? ` (${remainingAttempts} attempts remaining)` : " Please request a new code."}`,
-      });
-    }
-
-    // OTP verified successfully -> Delete OTP from DB
-    await Otp.deleteOne({ _id: otpRecord._id });
+    const check = await checkOtp({ email: user.email.toLowerCase(), purpose: "login", otp: otpStr });
+    if (check.error) return res.status(400).json({ error: check.error });
+    await Otp.deleteOne({ _id: check.record._id });
 
     return res.json({
       success: true,
@@ -231,12 +287,12 @@ router.post("/login/verify-otp", async (req, res) => {
 // -----------------------------------------------------------------------------
 // 3. SIGNUP: Request OTP (Checks uniqueness, creates OTP & sends via Brevo)
 // -----------------------------------------------------------------------------
-router.post("/signup/request-otp", async (req, res) => {
+router.post("/signup/request-otp", otpRequestLimit, async (req, res) => {
   try {
-    const { name, email, phone: rawPhone } = req.body;
-    const cleanPhone = normalizePhone(rawPhone);
-    const cleanEmail = (email || "").trim().toLowerCase();
-    const cleanName = (name || "").trim();
+    const { name, email, phone: rawPhone } = req.body || {};
+    const cleanPhone = normalizePhone(textInput(rawPhone, 20));
+    const cleanEmail = textInput(email).toLowerCase();
+    const cleanName = textInput(name, 100);
 
     if (!cleanName) {
       return res.status(400).json({ error: "Please enter your full name." });
@@ -273,99 +329,56 @@ router.post("/signup/request-otp", async (req, res) => {
       });
     }
 
-    // Generate 6-digit OTP
-    const otpCode = generateOtp();
-    const expiryMinutes = 10;
-    const expiresAt = new Date(Date.now() + expiryMinutes * 60 * 1000);
-
-    // Remove any previous signup OTPs for this email
-    await Otp.deleteMany({ email: cleanEmail, purpose: "signup" });
-
-    // Store in Otp collection
-    await Otp.create({
+    const otpCode = await issueOtp({
       email: cleanEmail,
       phone: cleanPhone,
-      otp: otpCode,
-      purpose: "signup",
-      expiresAt,
-    });
-
-    // Send via Brevo
-    await brevoService.sendOtpEmail({
-      email: cleanEmail,
       name: cleanName,
-      otp: otpCode,
       purpose: "signup",
     });
 
     const masked = maskEmail(cleanEmail);
-    const isSimulated = !config.brevoApiKey || config.brevoApiKey === "your_brevo_api_key_here";
-
     return res.json({
       success: true,
       message: `Verification code sent to ${masked}. Please check your inbox.`,
       email: cleanEmail,
       maskedEmail: masked,
-      devOtp: isSimulated ? otpCode : undefined,
+      devOtp: !config.isProduction && !brevoService.isBrevoConfigured() ? otpCode : undefined,
     });
   } catch (error) {
-    console.error("Error in signup request-otp:", error);
-    return res.status(500).json({
-      error:
-        error.message || "Internal server error while preparing registration.",
-    });
+    return sendAuthError(res, error, "signup request-otp", "Could not send a verification code. Please try again.");
   }
 });
 
 // -----------------------------------------------------------------------------
 // 4. SIGNUP: Verify OTP and CREATE USER IN MONGODB DATABASE
 // -----------------------------------------------------------------------------
-router.post("/signup/verify-otp", async (req, res) => {
+router.post("/signup/verify-otp", otpVerifyLimit, async (req, res) => {
   try {
-    const { name, email, phone: rawPhone, otp } = req.body;
-    const cleanPhone = normalizePhone(rawPhone);
-    const cleanEmail = (email || "").trim().toLowerCase();
-    const cleanName = (name || "").trim();
-    const otpStr = String(otp || "").trim();
+    const { name, email, phone: rawPhone, otp } = req.body || {};
+    const cleanPhone = normalizePhone(textInput(rawPhone, 20));
+    const cleanEmail = textInput(email).toLowerCase();
+    const cleanName = textInput(name, 100);
+    const otpStr = textInput(typeof otp === "number" ? String(otp) : otp, 6);
 
-    if (!cleanName || !cleanEmail || !cleanPhone) {
+    if (!cleanName || !cleanEmail || cleanPhone.length !== 10) {
       return res.status(400).json({
         error: "Name, email, and 10-digit phone number are required.",
       });
     }
 
-    if (!otpStr || (otpStr.length !== 6 && otpStr.length !== 4)) {
+    if (!/^\d{6}$/.test(otpStr)) {
       return res.status(400).json({
         error: "Please enter a valid 6-digit verification code.",
       });
     }
 
-    // Find active OTP record
-    const otpRecord = await Otp.findOne({
-      email: cleanEmail,
-      purpose: "signup",
-      expiresAt: { $gt: new Date() },
-    });
-
-    if (!otpRecord) {
+    const check = await checkOtp({ email: cleanEmail, purpose: "signup", otp: otpStr });
+    if (check.error) return res.status(400).json({ error: check.error });
+    const otpRecord = check.record;
+    // The code was issued for one phone number; it cannot register another.
+    if (otpRecord.phone && otpRecord.phone !== cleanPhone) {
       return res.status(400).json({
-        error:
-          "Verification code has expired or was not requested. Please request a new code.",
-      });
-    }
-
-    if (otpRecord.attempts >= 5) {
-      await Otp.deleteOne({ _id: otpRecord._id });
-      return res.status(400).json({
-        error: "Too many incorrect attempts. Please request a new code.",
-      });
-    }
-
-    if (otpRecord.otp !== otpStr) {
-      await Otp.updateOne({ _id: otpRecord._id }, { $inc: { attempts: 1 } });
-      const remainingAttempts = 5 - (otpRecord.attempts + 1);
-      return res.status(400).json({
-        error: `Invalid verification code.${remainingAttempts > 0 ? ` (${remainingAttempts} attempts remaining)` : " Please request a new code."}`,
+        error: "This code was sent for a different mobile number. Please request a new code.",
       });
     }
 
@@ -437,9 +450,10 @@ router.post("/signup/verify-otp", async (req, res) => {
 // -----------------------------------------------------------------------------
 // 5. SOCIAL AUTH (Google / Apple)
 // -----------------------------------------------------------------------------
-router.post("/social", async (req, res) => {
+router.post("/social", socialLoginLimit, async (req, res) => {
   try {
-    const { provider, idToken } = req.body;
+    const { provider } = req.body || {};
+    const idToken = textInput(req.body?.idToken, 4096);
     if (provider !== "google" || !idToken || !config.googleClientId) {
       return res.status(400).json({ error: "Google sign-in is not configured or the credential is missing." });
     }
@@ -451,7 +465,11 @@ router.post("/social", async (req, res) => {
     );
     if (!tokenResponse.ok) return res.status(401).json({ error: "Google credential is invalid or expired. Please try again." });
     const claims = await readJsonResponse(tokenResponse, "Google token verification");
-    if (claims.aud !== config.googleClientId || claims.iss !== "https://accounts.google.com" || claims.email_verified !== "true" || !claims.email) {
+    // Google issues ID tokens with either issuer form, and tokeninfo reports
+    // `email_verified` as the string "true".
+    const issuerIsGoogle = GOOGLE_ISSUERS.includes(claims.iss);
+    const emailVerified = claims.email_verified === true || claims.email_verified === "true";
+    if (claims.aud !== config.googleClientId || !issuerIsGoogle || !emailVerified || !claims.email) {
       return res.status(401).json({ error: "Google account could not be verified." });
     }
 
@@ -473,12 +491,10 @@ router.post("/social", async (req, res) => {
         passwordHash: crypto.randomBytes(32).toString("hex"),
       });
 
-      // Send welcome email to new social signups
-      if (email && email.includes("@")) {
-        brevoService
-          .sendWelcomeEmail({ email: cleanEmail, name: cleanName })
-          .catch((err) => console.error("Welcome email error:", err.message));
-      }
+      // Welcome new social signups; a failed email must not fail the sign-in.
+      brevoService
+        .sendWelcomeEmail({ email: cleanEmail, name: cleanName })
+        .catch((err) => console.error("Welcome email error:", err.message));
     }
 
     return res.json({

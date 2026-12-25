@@ -10,7 +10,8 @@
  */
 export function getGalleryImages(product) {
   if (Array.isArray(product?.images) && product.images.length > 0) {
-    return product.images.filter(Boolean);
+    // A repeated URL would make "next" land on the same photo twice.
+    return [...new Set(product.images.filter(Boolean))];
   }
   if (product?.image) {
     return [product.image];

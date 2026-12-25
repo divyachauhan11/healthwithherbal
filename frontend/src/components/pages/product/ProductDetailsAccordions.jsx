@@ -2,29 +2,35 @@
 import { ChevronDown } from "lucide-react";
 
 /**
- * "Why you'll love it" (open) and "Ingredients & directions" disclosures.
+ * "Why you'll love it" (open) and "Ingredients & directions" disclosures,
+ * with the text the admin entered for this product. A section without text
+ * is not shown.
+ * @param {object} props
+ * @param {{benefits?: string, ingredientsDirections?: string}} props.product
  */
-export function ProductDetailsAccordions() {
+export function ProductDetailsAccordions({ product }) {
+  const benefits = String(product?.benefits || "").trim();
+  const ingredientsDirections = String(product?.ingredientsDirections || "").trim();
+  if (!benefits && !ingredientsDirections) return null;
+
   return (
     <>
-      <details>
-        <summary>
-          Why you’ll love it <ChevronDown />
-        </summary>
-        <p>
-          A grounding addition to your routine, traditionally used to
-          support balance and whole-body wellbeing.
-        </p>
-      </details>
-      <details>
-        <summary>
-          Ingredients & directions <ChevronDown />
-        </summary>
-        <p>
-          Refer to package directions. Keep in a cool, dry place and consult
-          your healthcare provider when needed.
-        </p>
-      </details>
+      {benefits && (
+        <details open>
+          <summary>
+            Why you’ll love it <ChevronDown />
+          </summary>
+          <p className="detail-accordion-text">{benefits}</p>
+        </details>
+      )}
+      {ingredientsDirections && (
+        <details>
+          <summary>
+            Ingredients & directions <ChevronDown />
+          </summary>
+          <p className="detail-accordion-text">{ingredientsDirections}</p>
+        </details>
+      )}
     </>
   );
 }

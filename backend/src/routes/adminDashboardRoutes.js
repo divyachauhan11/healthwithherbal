@@ -39,7 +39,7 @@ function registerAdminDashboardRoutes({
         canSee(ADMIN_PAGE_BY_PATH["return-exchange"]) ? ReturnExchangeRequest.find({ $or: [{ createdAt: { $gte: since } }, { updatedAt: { $gte: since } }] }).sort({ updatedAt: -1 }).limit(12).lean() : [],
         canSee(ADMIN_PAGE_BY_PATH.reviews) ? ProductReview.find({ status: REVIEW_STATUSES[0] }).sort({ createdAt: -1 }).limit(8).lean() : [],
         canSee(ADMIN_PAGE_BY_PATH.blogs) ? BlogComment.find({ status: BLOG_COMMENT_STATUSES[0] }).sort({ createdAt: -1 }).limit(8).lean() : [],
-        canSee(ADMIN_PAGE_BY_PATH["low-stock"]) ? Product.find({ active: true, stockQty: { $lte: 10 }, updatedAt: { $gte: since } }).sort({ stockQty: 1, updatedAt: -1 }).limit(8).lean() : [],
+        canSee(ADMIN_PAGE_BY_PATH["low-stock"]) ? Product.find({ active: true, trackStock: { $ne: false }, stockQty: { $lte: 10 }, updatedAt: { $gte: since } }).sort({ stockQty: 1, updatedAt: -1 }).limit(8).lean() : [],
       ]);
       const [orders, payments, requests, reviews, comments, lowStock] = tasks;
       const notifications = [
@@ -115,12 +115,31 @@ function registerAdminDashboardRoutes({
     "/dashboard",
     asyncHandler(async (_req, res) => {
       const now = new Date();
-      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      // Month boundaries follow the store's calendar, not the server's clock.
+      const dayOfMonth = Number(dateKeyInTimeZone(now, config.storeTimeZone).slice(8, 10));
+      const startOfMonth = startOfDayInTimeZone(now, config.storeTimeZone, 1 - dayOfMonth);
       const dailyRevenueStart = startOfDayInTimeZone(now, config.storeTimeZone, -6);
       const dailyRevenueEnd = startOfDayInTimeZone(now, config.storeTimeZone, 1);
 
+      // Only orders whose payment was collected are sales. An order whose
+      // payment is still pending or failed is left out of every figure, the
+      // same way the Orders page leaves it out of its list.
+      const [paidOrderIds, refundedOrderIds] = await Promise.all([
+        Payment.distinct("orderId", { status: PAYMENT_STATUSES[2], orderId: { $ne: null } }),
+        Payment.distinct("orderId", { status: PAYMENT_STATUSES[4], orderId: { $ne: null } }),
+      ]);
+      const paidOrderIdSet = new Set(paidOrderIds.map(String));
+      const settledOrderIds = [
+        ...paidOrderIds,
+        ...refundedOrderIds.filter((id) => !paidOrderIdSet.has(String(id))),
+      ];
+      // Revenue: paid orders that were not cancelled or refunded afterwards.
+      const revenueOrders = {
+        _id: { $in: paidOrderIds },
+        status: { $nin: [ORDER_STATUSES[4], ORDER_STATUSES[6]] },
+      };
+
       let categoryIndexPromise;
-      let paidOrderIdsPromise;
       const getCategoryIndex = () => {
         if (!categoryIndexPromise) {
           categoryIndexPromise = Category.find({})
@@ -135,27 +154,12 @@ function registerAdminDashboardRoutes({
         }
         return categoryIndexPromise;
       };
-      const getPaidOrderIds = () => {
-        if (!paidOrderIdsPromise) {
-          // Cache the executed promise, not Mongoose's thenable Query. This is
-          // shared by the all-time and month-to-date category calculations,
-          // which run concurrently and must not execute the same Query twice.
-          paidOrderIdsPromise = Payment.distinct("orderId", {
-            status: { $in: [PAYMENT_STATUSES[2], PAYMENT_STATUSES[4]] },
-            orderId: { $ne: null },
-          }).exec();
-        }
-        return paidOrderIdsPromise;
-      };
       const getSalesByCategory = async (matchStage) => {
-        const [{ byId, byName, parentIds }, paidOrderIds] = await Promise.all([
-          getCategoryIndex(),
-          getPaidOrderIds(),
-        ]);
         if (!paidOrderIds.length) return [];
+        const { byId, byName, parentIds } = await getCategoryIndex();
 
         const categorySales = await Order.aggregate([
-          { $match: { _id: { $in: paidOrderIds }, status: { $ne: ORDER_STATUSES[4] }, ...matchStage } },
+          { $match: { ...revenueOrders, ...matchStage } },
           { $unwind: "$items" },
           {
             $lookup: {
@@ -190,13 +194,16 @@ function registerAdminDashboardRoutes({
         ]);
         const byParent = new Map();
         categorySales.forEach((sale) => {
+          // Group under the parent category. Sales of a category without a
+          // parent, or one that no longer exists, are kept (under their own
+          // name / "Other") so the chart adds up to what was sold.
           const category = byName.get(String(sale._id || "").trim().toLowerCase());
-          if (!category) return;
-          const parentId = String(category.parentId || category._id);
-          const parent = byId.get(parentId);
-          if (!parent || !(parent.isParent || parentIds.has(String(parent._id)))) return;
-          const key = String(parent._id);
-          const current = byParent.get(key) || { _id: parent.name, revenue: 0, units: 0 };
+          const parent = category ? byId.get(String(category.parentId || category._id)) : null;
+          const group = parent && (parent.isParent || parentIds.has(String(parent._id)))
+            ? parent
+            : category;
+          const key = group ? String(group._id) : "other";
+          const current = byParent.get(key) || { _id: group?.name || "Other", revenue: 0, units: 0 };
           current.revenue += sale.revenue;
           current.units += sale.units;
           byParent.set(key, current);
@@ -217,39 +224,53 @@ function registerAdminDashboardRoutes({
         customerRows,
         reviewCount,
         pendingReviews,
+        pendingReturns,
       ] = await Promise.all([
-        Product.aggregate([{ $group: { _id: null,
-          count: { $sum: 1 }, inventoryVal: { $sum: { $multiply: ["$price", "$stockQty"] } },
-          totalUnits: { $sum: "$stockQty" }, avgUnitPrice: { $avg: "$price" },
-          outCount: { $sum: { $cond: [{ $lte: ["$stockQty", 0] }, 1, 0] } },
-          criticalCount: { $sum: { $cond: [{ $and: [{ $gt: ["$stockQty", 0] }, { $lte: ["$stockQty", 4] }] }, 1, 0] } },
-          safeCount: { $sum: { $cond: [{ $gte: ["$stockQty", 5] }, 1, 0] } },
-        } }]),
+        // Products whose stock is not tracked hold no counted units and are never
+        // out of stock or critical: they count as healthy.
+        Product.aggregate([
+          { $addFields: {
+            tracked: { $ne: ["$trackStock", false] },
+            units: { $cond: [{ $ne: ["$trackStock", false] }, { $ifNull: ["$stockQty", 0] }, 0] },
+          } },
+          { $group: { _id: null,
+            count: { $sum: 1 }, inventoryVal: { $sum: { $multiply: ["$price", "$units"] } },
+            totalUnits: { $sum: "$units" }, avgUnitPrice: { $avg: "$price" },
+            outCount: { $sum: { $cond: [{ $and: ["$tracked", { $lte: ["$units", 0] }] }, 1, 0] } },
+            criticalCount: { $sum: { $cond: [{ $and: ["$tracked", { $gt: ["$units", 0] }, { $lte: ["$units", 4] }] }, 1, 0] } },
+            safeCount: { $sum: { $cond: [{ $or: [{ $not: ["$tracked"] }, { $gte: ["$units", 5] }] }, 1, 0] } },
+          } },
+        ]),
         Product.countDocuments({ active: true }),
         Product.countDocuments(lowStockFilter),
-        Order.countDocuments(),
-        Order.countDocuments({ status: { $in: [ORDER_STATUSES[0], ORDER_STATUSES[1]] } }),
+        Order.countDocuments({ _id: { $in: settledOrderIds } }),
+        Order.countDocuments({
+          _id: { $in: paidOrderIds },
+          status: { $in: [ORDER_STATUSES[0], ORDER_STATUSES[1]] },
+        }),
         Order.aggregate([
-          { $match: { status: { $ne: ORDER_STATUSES[4] } } },
+          { $match: revenueOrders },
           { $group: { _id: null, total: { $sum: "$total" } } },
         ]),
         Order.aggregate([
-          {
-            $match: {
-              status: { $ne: ORDER_STATUSES[4] },
-              createdAt: { $gte: startOfMonth },
-            },
-          },
+          { $match: { ...revenueOrders, createdAt: { $gte: startOfMonth } } },
           { $group: { _id: null, total: { $sum: "$total" } } },
         ]),
         Promise.all([
           User.distinct("email", { role: USER_ROLES.CUSTOMER }),
-          Order.distinct("customer.email"),
+          Order.distinct("customer.email", { _id: { $in: settledOrderIds } }),
         ]).then(([accounts, buyers]) => [
           ...new Set([...accounts, ...buyers].filter(Boolean).map((email) => email.toLowerCase())),
         ]),
         ProductReview.countDocuments(),
-        ProductReview.countDocuments({ isApproved: false }),
+        // Awaiting moderation only; a rejected review is not pending.
+        ProductReview.countDocuments({
+          $or: [
+            { status: REVIEW_STATUSES[0] },
+            { status: { $exists: false }, isApproved: false },
+          ],
+        }),
+        ReturnExchangeRequest.countDocuments({ status: RETURN_EXCHANGE_STATUSES[0] }),
       ]);
       const [
         dailyRevenueRows,
@@ -262,7 +283,7 @@ function registerAdminDashboardRoutes({
         Order.aggregate([
           {
             $match: {
-              status: { $ne: ORDER_STATUSES[4] },
+              ...revenueOrders,
               createdAt: { $gte: dailyRevenueStart, $lt: dailyRevenueEnd },
             },
           },
@@ -281,7 +302,7 @@ function registerAdminDashboardRoutes({
           },
           { $sort: { _id: 1 } },
         ]),
-        Order.find().sort({ createdAt: -1 }).limit(7).lean(),
+        Order.find({ _id: { $in: settledOrderIds } }).sort({ createdAt: -1 }).limit(7).lean(),
         Product.find(lowStockFilter).select("title category image stockQty lowStockThreshold").sort({ stockQty: 1, title: 1, _id: 1 }).limit(7).lean(),
         getSalesByCategory({}),
         getSalesByCategory({ createdAt: { $gte: startOfMonth } }),
@@ -314,9 +335,13 @@ function registerAdminDashboardRoutes({
           customerCount: customerRows.length,
           reviewCount,
           pendingReviews,
+          pendingReturns,
         },
         dailyRevenue,
-        recentOrders,
+        recentOrders: recentOrders.map((order) => ({
+          ...order,
+          paymentStatus: paidOrderIdSet.has(String(order._id)) ? PAYMENT_STATUSES[2] : PAYMENT_STATUSES[4],
+        })),
         lowStockProducts,
         salesByCategory,
         monthSalesByCategory,

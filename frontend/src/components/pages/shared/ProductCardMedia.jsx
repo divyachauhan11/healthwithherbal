@@ -1,5 +1,6 @@
 "use client";
 import { ShoppingBag, Heart } from "lucide-react";
+import { FadeImage } from "@/components/shared/FadeImage";
 import { ProductCardBadges } from "./ProductCardBadges";
 import { parseProductBadges } from "./product-utils";
 
@@ -29,7 +30,7 @@ export function ProductCardMedia({ product, wished, isOutOfStock, onWish, onOpen
       </button>
       <button type="button" className="image-button" onClick={onOpen}>
         {product.image ? (
-          <img src={product.image} alt={product.title} />
+          <FadeImage src={product.image} alt={product.title} loading="lazy" />
         ) : (
           <span className="product-image-placeholder" aria-hidden="true" />
         )}

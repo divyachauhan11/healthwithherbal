@@ -13,7 +13,7 @@ export function getDashboardStatCards({ stats, onNavigate }) {
       label: "Revenue",
       value: currency(stats.revenue),
       badge: "All time",
-      sub: "All non-cancelled orders",
+      sub: "Paid orders, excluding refunds",
       tone: "forest",
       icon: ArrowDownToLine,
       onClick: onNavigate ? () => onNavigate("Orders") : undefined,
@@ -31,7 +31,7 @@ export function getDashboardStatCards({ stats, onNavigate }) {
       sub:
         (stats.pendingOrders ?? 0) > 0
           ? `${stats.pendingOrders} need attention`
-          : "All orders fulfilled",
+          : "Nothing waiting to ship",
       tone: "amber",
       icon: Truck,
       onClick: onNavigate ? () => onNavigate("Orders") : undefined,

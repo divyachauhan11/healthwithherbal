@@ -63,7 +63,9 @@ export function buildCouponSchema({ isEditing }) {
         type: "textarea",
         rows: 3,
         span: "wide",
-        placeholder: "Internal note or terms for this promotional code...",
+        maxLength: 500,
+        placeholder: "e.g. Get 10% off on your first order of herbal teas.",
+        help: "Shown to shoppers with this coupon in the bag and at checkout.",
       },
       {
         name: "isActive",

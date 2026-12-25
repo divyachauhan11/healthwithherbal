@@ -3,7 +3,7 @@
  */
 
 /** Sort options of the results toolbar. */
-export const SHOP_SORT_OPTIONS = ["Featured", "Price: Low to high", "Top rated", "Newest"];
+export const SHOP_SORT_OPTIONS = ["Featured", "Price: Low to high", "Price: High to low", "Top rated", "Newest"];
 
 /** Menu selections represent a facet; only general searches initialize q. */
 export function getInitialShopFilters(view, initialTerm = "") {
@@ -14,20 +14,90 @@ export function getInitialShopFilters(view, initialTerm = "") {
   };
 }
 
+/** API `sort` value of each toolbar option. */
+const SORT_PARAMS = {
+  "Featured": "featured",
+  "Price: Low to high": "price_asc",
+  "Price: High to low": "price_desc",
+  "Top rated": "rating",
+  "Newest": "newest",
+};
+
+/**
+ * Query identifying the catalogue view alone (no sidebar filters, search or
+ * sort); used to ask the API for that view's facet counts.
+ * @param {{view?: string, selectedFacet?: string, categoryViewNames?: string[]|null}} view
+ * @returns {string}
+ */
+export function buildShopViewQuery({ view, selectedFacet = "", categoryViewNames = [] }) {
+  const params = new URLSearchParams();
+  params.set("view", view || "All Products");
+  if (selectedFacet) params.set("facet", selectedFacet);
+  (categoryViewNames || []).forEach((value) => params.append("viewCategory", value));
+  return params.toString();
+}
+
+/**
+ * Slider step for a price range: fine for a narrow range, coarser for a wide one.
+ * @param {number} span Highest minus lowest price.
+ * @returns {number}
+ */
+export const priceStep = (span) => (span <= 500 ? 5 : span <= 2000 ? 10 : span <= 10000 ? 50 : 100);
+
+/**
+ * Ends of the price slider for a view: its lowest and highest price, widened
+ * to whole slider steps. Null when the view has no price range to choose from.
+ * @param {{min?: number, max?: number}|null} [price] Price range reported by the facets API.
+ * @returns {{min: number, max: number, step: number}|null}
+ */
+export function getPriceBounds(price) {
+  const low = Number(price?.min);
+  const high = Number(price?.max);
+  if (!Number.isFinite(low) || !Number.isFinite(high) || high <= low) return null;
+  const step = priceStep(high - low);
+  const min = Math.floor(low / step) * step;
+  const max = Math.ceil(high / step) * step;
+  return max > min ? { min, max, step } : null;
+}
+
+/**
+ * The price filter as sent to the API: a bound sitting on the end of the
+ * slider is no filter at all.
+ * @param {{min: number|null, max: number|null}} price Chosen range.
+ * @param {{min: number, max: number}|null} bounds Slider ends.
+ * @returns {{min: number|null, max: number|null}}
+ */
+export function normalizePriceRange(price, bounds) {
+  if (!bounds) return { min: null, max: null };
+  const clamp = (value) => Math.min(bounds.max, Math.max(bounds.min, value));
+  const min = price?.min === null || price?.min === undefined ? null : clamp(Number(price.min));
+  const max = price?.max === null || price?.max === undefined ? null : clamp(Number(price.max));
+  return {
+    min: min !== null && Number.isFinite(min) && min > bounds.min ? min : null,
+    max: max !== null && Number.isFinite(max) && max < bounds.max ? max : null,
+  };
+}
+
+/** Rupee amount without decimals, e.g. "₹1,250". */
+export const formatShopPrice = (value) => `₹${Math.round(Number(value) || 0).toLocaleString("en-IN")}`;
+
 /** Build the backend request from the exact selected filters. */
 export function buildShopQuery({
   view, term = "", selectedFacet = "", sort = "Featured", categoryViewNames = [],
   selectedCategories = [], selectedBrands = [], selectedConcerns = [],
+  minPrice = null, maxPrice = null,
 }) {
   const params = new URLSearchParams();
   params.set("view", view || "All Products");
   params.set("q", term.trim());
   params.set("facet", selectedFacet);
-  params.set("sort", ({ "Featured": "featured", "Price: Low to high": "price_asc", "Top rated": "rating", "Newest": "newest" })[sort] || "featured");
+  params.set("sort", SORT_PARAMS[sort] || "featured");
   (categoryViewNames || []).forEach((value) => params.append("viewCategory", value));
   selectedCategories.forEach((value) => params.append("category", value));
   selectedBrands.forEach((value) => params.append("brand", value));
   selectedConcerns.forEach((value) => params.append("concern", value));
+  if (minPrice !== null) params.set("minPrice", String(minPrice));
+  if (maxPrice !== null) params.set("maxPrice", String(maxPrice));
   return params.toString();
 }
 
@@ -171,7 +241,7 @@ export function filterShopProducts(
         );
       }
       if (view === "Shop by Concern" && selectedFacet) {
-        return `${product.title} ${product.category} ${product.description || ""}`
+        return `${product.title || ""} ${product.category || ""} ${product.description || ""}`
           .toLowerCase()
           .includes(selectedFacet.toLowerCase());
       }
@@ -197,7 +267,7 @@ export function filterShopProducts(
     .filter((product) => {
       if (selectedConcerns.length === 0) return true;
       return selectedConcerns.some((con) =>
-        `${product.title} ${product.category} ${product.description || ""}`
+        `${product.title || ""} ${product.category || ""} ${product.description || ""}`
           .toLowerCase()
           .includes(con.toLowerCase())
       );
@@ -209,7 +279,7 @@ export function filterShopProducts(
       );
     })
     .filter((product) =>
-      `${product.title} ${product.brand} ${product.category} ${product.description || ""}`
+      `${product.title || ""} ${product.brand || ""} ${product.category || ""} ${product.description || ""}`
         .toLowerCase()
         .includes(term.trim().toLowerCase())
     );
@@ -222,17 +292,20 @@ export function filterShopProducts(
  * @param {string} sort
  * @returns {Array<object>}
  */
-export const sortShopProducts = (products, sort) =>
-  [...products].sort((a, b) => {
-    if (sort === "Price: Low to high") return a.price - b.price;
+export const sortShopProducts = (products, sort) => {
+  const number = (value) => Number(value) || 0;
+  return [...products].sort((a, b) => {
+    if (sort === "Price: Low to high") return number(a.price) - number(b.price);
+    if (sort === "Price: High to low") return number(b.price) - number(a.price);
     if (sort === "Top rated")
-      return b.rating - a.rating || b.reviews - a.reviews;
-    if (sort === "Newest") return b.id - a.id;
+      return number(b.rating) - number(a.rating) || number(b.reviews) - number(a.reviews);
+    if (sort === "Newest") return number(b.id) - number(a.id);
     return (
       Number(Boolean(b.badge)) - Number(Boolean(a.badge)) ||
-      b.reviews - a.reviews
+      number(b.reviews) - number(a.reviews)
     );
   });
+};
 
 /**
  * `list` with `value` removed if present, otherwise appended.

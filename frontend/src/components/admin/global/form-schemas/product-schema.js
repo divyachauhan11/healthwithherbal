@@ -55,6 +55,17 @@ export function buildProductSchema({ isEditing, brands, productCategories }) {
         required: true,
         placeholder: "0",
         defaultValue: 0,
+        // No quantity is needed while the stock of the product is not tracked.
+        hide: (form) => Boolean(form.noStockTracking),
+      },
+      {
+        // Saved as `trackStock: false` (see `normalizeProductPayload`).
+        name: "noStockTracking",
+        label: "Do not track stock for this product",
+        type: "checkbox",
+        span: "wide",
+        initialValue: (product) => product?.trackStock === false,
+        help: "Customers can always order it and it never shows as out of stock. Untick this and enter a quantity to count stock again.",
       },
       {
         name: "original",
@@ -93,6 +104,26 @@ export function buildProductSchema({ isEditing, brands, productCategories }) {
           "Describe the product benefits, ingredients, and usage instructions...",
       },
       {
+        name: "benefits",
+        label: "Why you’ll love it",
+        type: "textarea",
+        rows: 3,
+        span: "wide",
+        maxLength: 5000,
+        placeholder: "The main benefits of this product, in a few lines.",
+        help: "Shown on the product page under “Why you’ll love it”. Leave empty to hide that section.",
+      },
+      {
+        name: "ingredientsDirections",
+        label: "Ingredients & directions",
+        type: "textarea",
+        rows: 3,
+        span: "wide",
+        maxLength: 5000,
+        placeholder: "Key ingredients, how to use it, storage and cautions.",
+        help: "Shown on the product page under “Ingredients & directions”. Leave empty to hide that section.",
+      },
+      {
         name: "images",
         label: "Product Photos (Multiple uploads supported)",
         type: "images",
@@ -121,6 +152,10 @@ export function normalizeProductPayload(payload) {
   if (payload.price !== undefined) payload.price = Number(payload.price);
   if (payload.original !== undefined)
     payload.original = Number(payload.original);
+  payload.trackStock = !payload.noStockTracking;
+  delete payload.noStockTracking;
+  // An untracked product may have no quantity; a tracked one always sends a number.
+  if (!payload.trackStock && (payload.stockQty === "" || payload.stockQty == null)) delete payload.stockQty;
   if (payload.stockQty !== undefined)
     payload.stockQty = Number(payload.stockQty);
   if (payload.badge !== undefined) {

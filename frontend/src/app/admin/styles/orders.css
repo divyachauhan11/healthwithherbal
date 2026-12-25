@@ -151,6 +151,79 @@
   white-space: nowrap;
 }
 
+.admin-shell th.th-shipment, .admin-shell td.cell-shipment {
+  min-width: 170px;
+  max-width: 220px;
+}
+
+.admin-shell .order-shipment-cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-shell .order-shipment-cell > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-shell .order-shipment-cell b,
+.admin-shell .order-shipment-cell small {
+  overflow-wrap: anywhere;
+}
+
+.admin-shell .order-shipment-cell b {
+  font-size: 12.5px;
+  color: var(--admin-sage-800, #33261c);
+}
+
+.admin-shell .order-shipment-cell small {
+  color: var(--admin-sage-600);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-shell .order-shipment-add,
+.admin-shell .order-shipment-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--forest);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.admin-shell .order-shipment-add {
+  padding: 6px 10px;
+}
+
+.admin-shell .order-shipment-edit {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-style: solid;
+}
+
+.admin-shell .order-shipment-add:hover,
+.admin-shell .order-shipment-edit:hover {
+  border-color: var(--forest);
+  background: #f8f5ef;
+}
+
+.admin-shell .order-shipment-add:focus-visible,
+.admin-shell .order-shipment-edit:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 2px;
+}
+
 .admin-shell th.th-date, .admin-shell td.cell-date {
   min-width: 100px;
   white-space: nowrap;
@@ -197,6 +270,23 @@
   background: #f1e5e1;
   color: var(--danger);
   border-color: #e5d1cb;
+}
+
+.admin-shell .status-select.returned {
+  background: #efe9f5;
+  color: #6a4a86;
+  border-color: #ddd2ea;
+}
+
+.admin-shell .status-select.refunded {
+  background: #eceeef;
+  color: #55626b;
+  border-color: #d8dde0;
+}
+
+.admin-shell .status-select:disabled {
+  opacity: 0.6;
+  cursor: progress;
 }
 
 .admin-shell .order-number-link {
@@ -328,6 +418,39 @@
   color: #433326;
   font-size: 12px;
   text-transform: capitalize;
+}
+
+/* Shipment tile: courier, tracking number and the add/edit button. */
+.order-detail-summary-grid article.order-detail-shipment {
+  gap: 5px;
+}
+
+.order-detail-summary-grid article.order-detail-shipment > strong {
+  text-transform: none;
+}
+
+.order-detail-summary-grid article.order-detail-shipment > small {
+  overflow-wrap: anywhere;
+  color: #6f6255;
+  font-size: 12px;
+}
+
+.order-detail-summary-grid article.order-detail-shipment > button {
+  justify-self: start;
+  margin-top: 3px;
+  padding: 4px 10px;
+  border: 1px solid var(--forest);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--forest);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.order-detail-summary-grid article.order-detail-shipment > button:hover {
+  background: var(--forest);
+  color: var(--white);
 }
 
 .order-detail-status {

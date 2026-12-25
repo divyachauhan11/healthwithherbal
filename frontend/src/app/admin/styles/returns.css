@@ -886,6 +886,11 @@
   text-transform: capitalize;
 }
 
+/* Codes and IDs are shown exactly as stored. */
+.return-review-order-grid article strong.is-verbatim {
+  text-transform: none;
+}
+
 .return-review-order-grid article small {
   display: block;
   margin-top: 4px;

@@ -18,13 +18,25 @@ const productSchema = z.object({
   brand: z.string().trim().min(1).max(100),
   category: z.string().trim().min(1).max(100),
   description: z.string().trim().min(1).max(50000),
+  benefits: z.string().trim().max(5000).optional().default(""),
+  ingredientsDirections: z.string().trim().max(5000).optional().default(""),
   original: z.coerce.number().min(0),
   price: z.coerce.number().min(0),
-  stockQty: z.coerce.number().int().min(0),
+  // Required while stock is tracked (see the check below).
+  stockQty: z.coerce.number().int().min(0).optional(),
+  trackStock: z.boolean().optional().default(true),
   image: z.string().optional().default(""),
   images: z.array(z.string()).max(9, "A product can have at most 9 images.").optional().default([]),
   badge: z.string().trim().max(80).optional().nullable(),
   active: z.coerce.boolean().optional(),
+}).superRefine((product, ctx) => {
+  if (product.trackStock && product.stockQty === undefined) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["stockQty"],
+      message: "Enter the stock quantity, or choose not to track stock for this product.",
+    });
+  }
 });
 const categorySchema = z.object({
   parentId: z.string().trim().optional().nullable(),
@@ -55,6 +67,11 @@ const couponSchema = z.object({
 });
 const orderStatusSchema = z.object({
   status: z.enum(ORDER_STATUSES),
+});
+// Lengths only; `planShipmentUpdate` checks the characters and how the two fit together.
+const orderShipmentSchema = z.object({
+  courierName: z.string().max(200).optional().default(""),
+  trackingId: z.string().max(200).optional().default(""),
 });
 const blogSchema = z.object({
   title: z.string().trim().min(4).max(180),
@@ -112,6 +129,7 @@ module.exports = {
   brandSchema,
   couponSchema,
   orderStatusSchema,
+  orderShipmentSchema,
   blogSchema,
   staffUserSchema,
   staffUserUpdateSchema,

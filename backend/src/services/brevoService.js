@@ -1,11 +1,18 @@
 const config = require("../config");
 const { escapeHtml } = require("../utils/string");
 const { fetchExternal, readJsonResponse } = require("../utils/http");
+const { AppError } = require("../utils/appError");
 
 /**
  * Brevo (Sendinblue) Transactional Email Service
  * Uses native fetch to call the Brevo v3 REST API (https://api.brevo.com/v3/smtp/email).
  */
+
+/** @returns {boolean} Whether a real Brevo API key is configured. */
+function isBrevoConfigured() {
+  const apiKey = (config.brevoApiKey || "").trim();
+  return Boolean(apiKey) && apiKey !== "your_brevo_api_key_here";
+}
 
 /**
  * Send an email using Brevo's Transactional Email API.
@@ -16,8 +23,12 @@ async function sendBrevoEmail({ toEmail, toName, subject, htmlContent, textConte
   const senderEmail = (config.brevoSenderEmail || "support@healthwithherbal.com").trim();
   const senderName = (config.brevoSenderName || "Health with Herbal").trim();
 
-  // If no API key configured or placeholder, log to console in dev mode
-  if (!apiKey || apiKey === "your_brevo_api_key_here") {
+  if (!isBrevoConfigured()) {
+    // Printing the message is a development aid. In production it would put
+    // one-time codes and customer details into the logs, so fail instead.
+    if (config.isProduction) {
+      throw new AppError("The email service is not configured.", 503);
+    }
     console.log("\n======================================================================");
     console.log("🌿 [BREVO DEV / SIMULATION MODE] Transactional Email");
     console.log(`➡️  To: ${toName ? `${toName} <${toEmail}>` : toEmail}`);
@@ -277,7 +288,7 @@ function buildWelcomeEmailTemplate({ name }) {
               </table>
 
               <div style="text-align: center; margin: 30px 0 10px;">
-                <a href="${config.webOrigin}" style="display: inline-block; background-color: #1c3629; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 14px; font-weight: 600; letter-spacing: 0.03em;">
+                <a href="${config.publicWebOrigin}" style="display: inline-block; background-color: #1c3629; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 14px; font-weight: 600; letter-spacing: 0.03em;">
                   Explore Ayurvedic Remedies &rarr;
                 </a>
               </div>
@@ -343,7 +354,7 @@ Namaste${name ? ` ${name}` : ""},
 
 Welcome to Health with Herbal! Your account has been verified and created successfully.
 
-Explore our collection of authentic Ayurvedic formulas: ${config.webOrigin}
+Explore our collection of authentic Ayurvedic formulas: ${config.publicWebOrigin}
 
 Warm regards,
 The Health with Herbal Family
@@ -413,6 +424,7 @@ function buildReturnExchangeEmailTemplate({
 }
 
 module.exports = {
+  isBrevoConfigured,
   sendBrevoEmail,
   sendOtpEmail,
   sendWelcomeEmail,

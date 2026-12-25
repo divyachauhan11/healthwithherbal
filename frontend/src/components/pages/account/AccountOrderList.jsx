@@ -11,6 +11,7 @@ import { OrderCard } from "./OrderCard";
  * @param {(order: object) => void} [props.onViewOrder] Opens the order details page.
  * @param {(item: object, order: object) => void} props.onReviewProduct Opens the review form.
  * @param {(item: object, order: object, itemIndex: number) => void} props.onRequestReturnExchange Opens the return/exchange form.
+ * @param {(id: string|number) => void} [props.onOpenProduct] Opens a product page.
  */
 export function AccountOrderList({
   orders,
@@ -20,6 +21,7 @@ export function AccountOrderList({
   onViewOrder,
   onReviewProduct,
   onRequestReturnExchange,
+  onOpenProduct,
 }) {
   return (
     <div className={className}>
@@ -35,6 +37,7 @@ export function AccountOrderList({
           onViewOrder={onViewOrder}
           onReviewProduct={onReviewProduct}
           onRequestReturnExchange={onRequestReturnExchange}
+          onOpenProduct={onOpenProduct}
         />
       ))}
     </div>

@@ -1,10 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fetchProductDetails } from "@/lib/api";
 import {
   contentLabel,
   contentSlug,
   findSelectedProduct,
+  searchFromLocation,
   pageFromLocation,
   pagePath,
 } from "./storefront-utils";
@@ -22,7 +23,7 @@ import {
  * @param {(open: boolean) => void} options.setAuthModalOpen Stable sign-in modal state setter.
  * @param {(message: string) => void} options.notify
  * @returns {{
- *   page: string, catalogView: string, catalogSearch: string, selectedProduct: object|null,
+ *   page: string, catalogView: string, catalogSearch: string, catalogVisit: number, selectedProduct: object|null,
  *   contentPage: string, contentContext: object|null, accountStartTab: string,
  *   navigate: (next: string, options?: {tab?: string, orderId?: string}) => void,
  *   openCatalog: (view: string, searchTerm?: string) => void,
@@ -54,7 +55,14 @@ export function useStorefrontNavigation({
       : null;
   });
   const [catalogView, setCatalogView] = useState("All Products");
-  const [catalogSearch, setCatalogSearch] = useState("");
+  // A search opened from a link (`/shop?q=...`) or restored by a reload.
+  const [catalogSearch, setCatalogSearch] = useState(() =>
+    initialRoute ? initialRoute.search || "" : typeof window === "undefined" ? "" : searchFromLocation());
+  // Bumped whenever the catalogue is opened, so the shop page starts afresh
+  // even when the same search is submitted twice.
+  const [catalogVisit, setCatalogVisit] = useState(0);
+  const catalogRef = useRef({ view: catalogView, search: catalogSearch });
+  catalogRef.current = { view: catalogView, search: catalogSearch };
   const [contentPage, setContentPage] = useState(() => {
     if (initialRoute?.contentSlug) return contentLabel(initialRoute.contentSlug);
     if (typeof window === "undefined") return "Our Story";
@@ -68,23 +76,40 @@ export function useStorefrontNavigation({
   const [contentContext, setContentContext] = useState(null);
   const [accountStartTab, setAccountStartTab] = useState("overview");
 
-  const [productStatus, setProductStatus] = useState({ id: null, loading: false, error: "" });
+  const [productStatus, setProductStatus] = useState({ id: null, loading: false, error: "", missing: false });
+  const [productAttempt, setProductAttempt] = useState(0);
   useEffect(() => {
     if (page !== "product" || !selectedId) return;
     const controller = new AbortController();
-    setProductStatus({ id: selectedId, loading: true, error: "" });
+    setProductStatus({ id: selectedId, loading: true, error: "", missing: false });
     fetchProductDetails(selectedId, { signal: controller.signal })
       .then((product) => {
         if (!controller.signal.aborted) {
-          registerProducts([product]);
-          setProductStatus({ id: selectedId, loading: false, error: "" });
+          // Pinned: the product being viewed must not be dropped from the
+          // catalogue however many others are loaded while it is open.
+          registerProducts([product], { pin: true });
+          setProductStatus({ id: selectedId, loading: false, error: "", missing: false });
+          // Opened by id (from an order line): show the product's readable
+          // address instead of the id.
+          const path = `/product/${encodeURIComponent(selectedId)}`;
+          if (product?.slug && product.slug !== selectedId && window.location.pathname === path) {
+            window.history.replaceState(
+              { page: "product", product: product.slug }, "", `/product/${encodeURIComponent(product.slug)}`,
+            );
+          }
         }
       })
       .catch((error) => {
-        if (!controller.signal.aborted) setProductStatus({ id: selectedId, loading: false, error: error.message });
+        if (controller.signal.aborted) return;
+        setProductStatus({
+          id: selectedId,
+          loading: false,
+          error: error.status === 404 ? "" : error.message || "Could not load this product.",
+          missing: error.status === 404,
+        });
       });
     return () => controller.abort();
-  }, [page, selectedId, registerProducts]);
+  }, [page, selectedId, registerProducts, productAttempt]);
 
   // A checkout URL can be opened directly, so enforce the same sign-in gate
   // used by the cart's checkout button after the saved session is restored.
@@ -112,6 +137,18 @@ export function useStorefrontNavigation({
         setContentPage(contentLabel(segments[1]));
       }
       if (segments[0] === "product" && segments[1]) setSelectedId(decodeURIComponent(segments[1]));
+      // Back / forward between searches: show the search of that URL.
+      // A category or brand view has no search in its URL and is left alone.
+      if (segments[0] === "shop") {
+        const urlSearch = searchFromLocation();
+        const { view, search } = catalogRef.current;
+        const showingSearch = view === "All Products";
+        if (urlSearch ? !showingSearch || search !== urlSearch : showingSearch && search) {
+          setCatalogView("All Products");
+          setCatalogSearch(urlSearch);
+          setCatalogVisit((visit) => visit + 1);
+        }
+      }
     };
     syncPageFromLocation();
     const cartParam = params.get("cart");
@@ -135,6 +172,7 @@ export function useStorefrontNavigation({
     if (typeof window !== "undefined") {
       try {
         const url = new URL(pagePath(next, options, contentPage), window.location.origin);
+        if (next === "shop" && options.search) url.searchParams.set("q", options.search);
         window.history.pushState({ page: next }, "", url.toString());
       } catch {}
     }
@@ -144,7 +182,9 @@ export function useStorefrontNavigation({
   const openCatalog = (view, searchTerm = "") => {
     setCatalogView(view);
     setCatalogSearch(searchTerm);
-    navigate("shop");
+    setCatalogVisit((visit) => visit + 1);
+    // A text search is part of the URL, so it survives a reload and can be shared.
+    navigate("shop", { search: view === "All Products" ? searchTerm : "" });
   };
 
   const openContent = (next, context = null) => {
@@ -184,6 +224,11 @@ export function useStorefrontNavigation({
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // The API says the product no longer exists (deleted or hidden): do not
+  // keep showing the copy remembered from a list.
+  const productGone = productStatus.id === selectedId && productStatus.missing;
+  const selectedProduct = productGone ? null : findSelectedProduct(products, selectedId);
+
   const search = (value) => {
     openCatalog("All Products", value.trim());
     notify(
@@ -197,9 +242,16 @@ export function useStorefrontNavigation({
     page,
     catalogView,
     catalogSearch,
-    selectedProduct: findSelectedProduct(products, selectedId),
-    productLoading: page === "product" && selectedId && (productStatus.id !== selectedId || productStatus.loading),
-    productError: productStatus.id === selectedId ? productStatus.error : "",
+    catalogVisit,
+    selectedProduct,
+    // A product already known from a list is shown at once while its full
+    // record loads; "loading" and "error" are only for a product not yet seen.
+    productLoading: Boolean(
+      page === "product" && selectedId && !selectedProduct &&
+      (productStatus.id !== selectedId || productStatus.loading),
+    ),
+    productError: !selectedProduct && productStatus.id === selectedId ? productStatus.error : "",
+    retryProduct: () => setProductAttempt((attempt) => attempt + 1),
     contentPage,
     contentContext,
     accountStartTab,

@@ -4,6 +4,9 @@ const ORDER_STATUSES = Object.freeze([
   "shipped",
   "delivered",
   "cancelled",
+  // Appended so the positions above stay stable (code reads them by index).
+  "returned",
+  "refunded",
 ]);
 const PAYMENT_STATUSES = Object.freeze([
   "pending",

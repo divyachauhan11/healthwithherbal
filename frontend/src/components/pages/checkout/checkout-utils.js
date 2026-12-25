@@ -321,7 +321,7 @@ export const buildOrderPayload = ({ formData, currentUser, lineItems, appliedCou
  * Shipping option to charge for a delivery country: the shopper's chosen
  * option when it can ship there, otherwise that country's default. The API
  * rejects domestic methods for addresses abroad and international shipping
- * within India, and checkout has no shipping selector of its own.
+ * within India.
  * @param {{method?: string, name?: string, price?: number}} shippingOption Option chosen in the bag.
  * @param {string} [country] Delivery country.
  * @returns {{method?: string, name?: string, price?: number}}

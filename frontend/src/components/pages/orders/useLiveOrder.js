@@ -1,14 +1,18 @@
 "use client";
 import { useEffect, useState } from "react";
-import { fetchOrderDetails, getOrderLiveStreamUrl } from "@/lib/api";
+import { fetchOrderDetails } from "@/lib/api";
 import { subscribeToOrderStatusUpdates } from "@/lib/order-status-sync";
 import { ORDER_STATUSES } from "@/constants/statuses";
 
+/** How often (ms) the order is re-read from the API while its page is visible. */
+const ORDER_REFRESH_INTERVAL_MS = 15000;
+
 /**
- * Keeps an order's status live while it is on screen: one immediate refresh,
- * the server-sent event stream, status changes the admin portal broadcasts
- * from another tab, and a polling fallback every 3.5 s. All of it is torn
- * down when the order number / id changes or the page unmounts.
+ * Keeps an order's status current while it is on screen: one immediate
+ * refresh, a re-read every {@link ORDER_REFRESH_INTERVAL_MS} while the tab is
+ * visible (and as soon as it becomes visible again), and status changes the
+ * admin portal broadcasts from another tab. All of it is torn down when the
+ * order number / id changes or the page unmounts.
  *
  * @param {object|null} rawOrder Order resolved by `useOrderSource`.
  * @returns {{displayOrder: object|null, currentStatus: string}} The order
@@ -23,7 +27,6 @@ export function useLiveOrder(rawOrder) {
 
   const currentStatus = (displayOrder?.status || ORDER_STATUSES[0]).toLowerCase();
 
-  // Real-time synchronization with admin status changes
   useEffect(() => {
     const targetOrderNumber = rawOrder?.orderNumber;
     const targetOrderId = rawOrder?._id;
@@ -32,40 +35,27 @@ export function useLiveOrder(rawOrder) {
 
     let isMounted = true;
 
-    // 1. Initial live fetch from backend
-    fetchOrderDetails(identifier)
-      .then((fresh) => {
-        if (isMounted && fresh) {
-          setLiveOrderData((prev) => ({ ...(prev || {}), ...fresh }));
-        }
-      })
-      .catch((error) => {
-        // The SSE stream and polling below keep retrying; the page shows the cached order meanwhile.
-        if (isMounted) console.warn("Could not refresh the order status:", error.message);
-      });
+    const refresh = () =>
+      fetchOrderDetails(identifier)
+        .then((fresh) => {
+          if (isMounted && fresh?.status) {
+            setLiveOrderData((prev) => ({ ...(prev || {}), ...fresh }));
+          }
+        })
+        .catch((error) => {
+          // The next refresh retries; the page shows the last known order meanwhile.
+          if (isMounted) console.warn("Could not refresh the order status:", error.message);
+        });
 
-    // 2. Connect to real-time Server-Sent Events (SSE) stream
-    let eventSource = null;
-    try {
-      const sseUrl = getOrderLiveStreamUrl(identifier);
-      if (sseUrl && typeof EventSource !== "undefined") {
-        eventSource = new EventSource(sseUrl);
-        eventSource.onmessage = (e) => {
-          try {
-            const data = JSON.parse(e.data);
-            if (isMounted && data?.status) {
-              setLiveOrderData((prev) => ({
-                ...(prev || {}),
-                status: data.status,
-                updatedAt: data.updatedAt || new Date().toISOString(),
-              }));
-            }
-          } catch {}
-        };
-      }
-    } catch {}
+    // 1. Immediate refresh, then periodic re-reads while the tab is visible
+    refresh();
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    const intervalId = setInterval(refreshWhenVisible, ORDER_REFRESH_INTERVAL_MS);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
 
-    // 3. Apply status changes the admin portal broadcasts from another tab
+    // 2. Apply status changes the admin portal broadcasts from another tab
     const unsubscribeStatusUpdates = subscribeToOrderStatusUpdates(({ id, status }) => {
       if (
         isMounted &&
@@ -83,21 +73,11 @@ export function useLiveOrder(rawOrder) {
       }
     });
 
-    // 4. Polling fallback every 3.5 seconds
-    const intervalId = setInterval(async () => {
-      try {
-        const fresh = await fetchOrderDetails(identifier);
-        if (isMounted && fresh?.status) {
-          setLiveOrderData((prev) => ({ ...(prev || {}), ...fresh }));
-        }
-      } catch {}
-    }, 3500);
-
     return () => {
       isMounted = false;
-      eventSource?.close();
-      unsubscribeStatusUpdates();
       clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+      unsubscribeStatusUpdates();
     };
     // Restart only when the order identity changes; the cross-tab matcher keeps
     // the `displayOrder` of the render that started this subscription.

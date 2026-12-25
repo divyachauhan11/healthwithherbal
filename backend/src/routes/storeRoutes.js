@@ -2,7 +2,6 @@ const express = require("express");
 const mongoose = require("mongoose");
 const asyncHandler = require("../middleware/asyncHandler");
 const Product = require("../models/Product");
-const Category = require("../models/Category");
 const Brand = require("../models/Brand");
 const Coupon = require("../models/Coupon");
 const BlogPost = require("../models/BlogPost");
@@ -10,25 +9,88 @@ const BlogComment = require("../models/BlogComment");
 const BlogLike = require("../models/BlogLike");
 const BlogView = require("../models/BlogView");
 const ProductReview = require("../models/ProductReview");
-const User = require("../models/User");
 const Cart = require("../models/Cart");
 const CartItem = require("../models/CartItem");
-const StoreSetting = require("../models/StoreSetting");
 const { isCouponExpired } = require("../utils/couponExpiry");
 const { attachBlogMetrics } = require("../utils/blogMetrics");
-const { USER_ROLES } = require("../constants/roles");
 const {
   BLOG_POST_STATUSES,
   BLOG_COMMENT_STATUSES,
   REVIEW_STATUSES,
 } = require("../constants/statuses");
 const { rateLimit } = require("express-rate-limit");
+const { z } = require("zod");
+const { validate } = require("../middleware/validate");
+const { optionalUserSession } = require("../middleware/userSession");
+const escapeRegex = require("../utils/escapeRegex");
+const {
+  DOMESTIC_DELIVERY_CHARGE,
+  INTERNATIONAL_DELIVERY_CHARGE,
+} = require("../services/pricingService");
+const {
+  getStoreCategories,
+  getStoreInit,
+} = require("../services/storeInitService");
 
-const { serializeProduct } = require("../utils/productQuery");
 const router = express.Router();
+
+/** Review fields shown publicly. The reviewer's email and order number are
+ * private: together they identify an order. */
+const PUBLIC_REVIEW_FIELDS = "productId userId userName rating title comment createdAt";
+const MAX_REVIEWS_LISTED = 200;
+const MAX_CART_LINES = 50;
+const MAX_CART_QUANTITY = 20;
+
+const optionalText = (maxLength) =>
+  z.preprocess((value) => (value == null ? "" : value), z.string().trim().max(maxLength));
+const reviewSchema = z.object({
+  productId: optionalText(40),
+  legacyId: z.preprocess(
+    (value) => (value == null || value === "" ? undefined : Number(value)),
+    z.number().int().positive().optional(),
+  ),
+  productTitle: optionalText(300),
+  userName: optionalText(100),
+  userEmail: z.preprocess(
+    (value) => (value == null ? "" : value),
+    z.string().trim().toLowerCase().max(254),
+  ),
+  orderNumber: optionalText(40),
+  rating: z.coerce
+    .number({ error: "Please provide a rating between 1 and 5 stars." })
+    .int("Please provide a rating between 1 and 5 stars.")
+    .min(1, "Please provide a rating between 1 and 5 stars.")
+    .max(5, "Please provide a rating between 1 and 5 stars."),
+  title: optionalText(150),
+  comment: z
+    .string({ error: "Please write a comment for your review." })
+    .trim()
+    .min(1, "Please write a comment for your review.")
+    .max(2000, "Reviews can be up to 2,000 characters."),
+});
+
+/**
+ * @param {unknown} value Cart session id sent by the browser.
+ * @returns {string} The id when it is a plain token, else "".
+ */
+const cartSessionId = (value) =>
+  typeof value === "string" && /^[A-Za-z0-9_-]{8,100}$/.test(value) ? value : "";
 const isCouponUsageLimitReached = (coupon) =>
   coupon.usageLimit != null &&
   Number(coupon.usedCount || 0) >= Number(coupon.usageLimit);
+const reviewSubmitLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many reviews were submitted. Please try again later." },
+});
+const cartSyncLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 600,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+});
 const blogViewLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 120,
@@ -41,27 +103,6 @@ const blogInteractionLimiter = rateLimit({
   standardHeaders: "draft-7",
   legacyHeaders: false,
 });
-
-async function getStoreCategories() {
-  const [categories, parentIds] = await Promise.all([
-    Category.find({ isActive: true, isParent: { $ne: true } }).sort({ name: 1 }).lean(),
-    Category.distinct("parentId", { parentId: { $ne: null } }),
-  ]);
-  const parentIdSet = new Set(parentIds.map(String));
-  return categories.filter((category) => !parentIdSet.has(String(category._id)));
-}
-
-async function getStoreNavigationCategories() {
-  const [categories, parentIds] = await Promise.all([
-    Category.find({ isActive: true }).sort({ name: 1 }).lean(),
-    Category.distinct("parentId", { parentId: { $ne: null } }),
-  ]);
-  const parentIdSet = new Set(parentIds.map(String));
-  return categories.map((category) => ({
-    ...category,
-    isParent: Boolean(category.isParent || parentIdSet.has(String(category._id))),
-  }));
-}
 
 // Indian postal PIN code prefixes by state/UT
 const STATE_PIN_PREFIXES = {
@@ -85,90 +126,14 @@ const STATE_PIN_PREFIXES = {
   Odisha: ["75", "76", "77"],
 };
 
-// GET /api/store/init - Navigation metadata and bounded homepage sections
+// GET /api/store/init - Full store data in a single call (cached, see storeInitService)
 router.get(
   "/init",
   asyncHandler(async (_req, res) => {
-    const [productGroups, categories, navigationCategories, brands, coupons, blogs, reviews, announcementSetting, featuredCategorySetting, returnExchangeSetting] =
-      await Promise.all([
-        Promise.all([
-          Product.find({ active: true }).select("-description").sort({ createdAt: -1, _id: -1 }).limit(6).lean(),
-          Product.find({ active: true }).select("-description").sort({ rating: -1, reviews: -1, _id: 1 }).limit(4).lean(),
-          Product.find({ active: true, badge: /(^|,)\s*featured\s*(,|$)/i }).select("-description").sort({ createdAt: -1, _id: -1 }).limit(4).lean(),
-        ]),
-        getStoreCategories(),
-        getStoreNavigationCategories(),
-        Brand.find({ isActive: { $ne: false } }).sort({ name: 1 }).lean(),
-        Coupon.find({ isActive: true })
-          .sort({ createdAt: -1 })
-          .lean()
-          .then((items) => items.filter((coupon) => !isCouponExpired(coupon.expiresAt))),
-        BlogPost.find({ status: BLOG_POST_STATUSES[1] })
-          .populate("authorId", "name email")
-          .sort({ publishedAt: -1 })
-          .limit(6)
-          .lean(),
-        ProductReview.find({ isApproved: true })
-          .populate("productId", "title legacyId")
-          .populate("userId", "name")
-          .sort({ createdAt: -1 })
-          .limit(20)
-          .lean(),
-        StoreSetting.findOne({ key: "announcements" }).lean(),
-        StoreSetting.findOne({ key: "featuredParentCategories" }).lean(),
-        StoreSetting.findOne({ key: "returnExchangeEnabled" }).lean(),
-      ]);
-
-    const blogsWithMetrics = await attachBlogMetrics(blogs);
-
-    const parentCategories = navigationCategories.filter((category) => category.isParent);
-    const selectedFeaturedIds = Array.isArray(featuredCategorySetting?.value)
-      ? featuredCategorySetting.value.map(String)
-      : [];
-    const availableParentIds = new Set(parentCategories.map((category) => String(category._id)));
-    const featuredCategoryIds = selectedFeaturedIds.filter((id) => availableParentIds.has(id));
-    const effectiveFeaturedCategoryIds = featuredCategoryIds.length
-      ? featuredCategoryIds.slice(0, 4)
-      : parentCategories.slice(0, 4).map((category) => String(category._id));
-
-    const [latest, topRated, featured] = productGroups.map((items) => items.map(serializeProduct));
-    const products = [...new Map([...latest, ...topRated, ...featured].map((p) => [String(p._id), p])).values()];
-
-    res.json({
-      products,
-      homeProducts: { latest, topRated, featured },
-      categories,
-      navigationCategories,
-      featuredCategoryIds: effectiveFeaturedCategoryIds,
-      brands,
-      coupons,
-      announcements: Array.isArray(announcementSetting?.value) ? announcementSetting.value : [],
-      returnExchangeEnabled: returnExchangeSetting?.value !== false,
-      shippingConfig: {
-        freeShippingThreshold: 0,
-        defaultStandardRate: 0,
-        defaultExpressRate: 99,
-        currency: "INR",
-      },
-      blogs: blogsWithMetrics.map((b) => ({
-        ...b,
-        author: b.author || b.authorId?.name || "Ayurvedic Practitioner",
-        date: b.publishedAt
-          ? new Date(b.publishedAt).toLocaleDateString("en-US", {
-              month: "long",
-              day: "numeric",
-              year: "numeric",
-            })
-          : "",
-        readTime: b.readTime || `${Math.max(3, Math.ceil((b.content || "").split(/\s+/).length / 180))} min read`,
-      })),
-      reviews: reviews.map((r) => ({
-        ...r,
-        reviewerName: r.userId?.name || "Verified Customer",
-        productTitle: r.productId?.title || "",
-        productId: r.productId?.legacyId || r.productId?._id,
-      })),
-    });
+    const { body, etag } = await getStoreInit();
+    // Express answers 304 by itself when the request's If-None-Match matches.
+    res.set({ ETag: etag, "Cache-Control": "no-cache" });
+    res.type("application/json").send(body);
   }),
 );
 
@@ -262,36 +227,28 @@ router.post(
         }
       }
 
-      const isFree = true;
       const today = new Date();
       const minDate = new Date(today.getTime() + 3 * 24 * 60 * 60 * 1000);
       const maxDate = new Date(today.getTime() + 5 * 24 * 60 * 60 * 1000);
       const opts = { day: "numeric", month: "long" };
 
+      // One delivery option with one flat charge; nothing is free by order value.
       return res.json({
         country,
         province,
         postalCode: cleanZip,
-        eligibleForFreeShipping: isFree,
-        freeShippingThreshold: 0,
+        eligibleForFreeShipping: false,
         deliveryWindow: `${minDate.toLocaleDateString("en-IN", opts)} - ${maxDate.toLocaleDateString("en-IN", opts)}`,
         rates: [
           {
-            name: "Standard Shipping",
-            price: 0,
+            name: "Standard Delivery",
+            price: DOMESTIC_DELIVERY_CHARGE,
             currency: "INR",
             estimatedDays: "3-5 business days",
-            isFree,
-          },
-          {
-            name: "Express Delivery",
-            price: 99,
-            currency: "INR",
-            estimatedDays: "1-2 business days",
             isFree: false,
           },
         ],
-        message: `Standard Shipping: FREE for ${province}! (Estimated delivery in 3-5 days)`,
+        message: `Delivery to ${province}: ₹${DOMESTIC_DELIVERY_CHARGE} (Estimated delivery in 3-5 days)`,
       });
     }
 
@@ -304,13 +261,13 @@ router.post(
       rates: [
         {
           name: "International Express",
-          price: 450,
+          price: INTERNATIONAL_DELIVERY_CHARGE,
           currency: "INR",
           estimatedDays: "7-10 business days",
           isFree: false,
         },
       ],
-      message: `International Express: Rs. 450.00 to ${country} (Estimated delivery in 7-10 days)`,
+      message: `International Express: Rs. ${INTERNATIONAL_DELIVERY_CHARGE.toFixed(2)} to ${country} (Estimated delivery in 7-10 days)`,
     });
   }),
 );
@@ -319,7 +276,7 @@ router.post(
 router.get(
   "/cart",
   asyncHandler(async (req, res) => {
-    const { sessionId } = req.query;
+    const sessionId = cartSessionId(req.query.sessionId);
     if (!sessionId) {
       return res.json({ cart: null, items: [] });
     }
@@ -348,18 +305,20 @@ router.get(
 // POST /api/cart/sync - Sync cart state, quantities, and orderNote to MongoDB
 router.post(
   "/cart/sync",
+  cartSyncLimiter,
   asyncHandler(async (req, res) => {
     const body = req.body || {};
-    const {
-      sessionId,
-      items = [],
-      orderNote = "",
-      couponCode = "",
-    } = body;
+    // Every value is forced to its expected type: an object in place of the
+    // session id would be read by MongoDB as a query operator and match
+    // another visitor's cart.
+    const sessionId = cartSessionId(body.sessionId);
+    const items = Array.isArray(body.items) ? body.items.slice(0, MAX_CART_LINES) : [];
+    const orderNote = typeof body.orderNote === "string" ? body.orderNote.slice(0, 1000) : "";
+    const couponCode = typeof body.couponCode === "string" ? body.couponCode.trim().slice(0, 40) : "";
     if (!sessionId) {
       return res
         .status(400)
-        .json({ error: "sessionId is required to sync cart." });
+        .json({ error: "A valid sessionId is required to sync cart." });
     }
 
     const hasOrderNote = Object.prototype.hasOwnProperty.call(body, "orderNote");
@@ -390,8 +349,10 @@ router.post(
     // Synchronize CartItem documents
     await CartItem.deleteMany({ cartId: cart._id });
 
-    if (Array.isArray(items) && items.length > 0) {
-      const legacyIds = items.map((it) => it.id || it.productId);
+    if (items.length > 0) {
+      const legacyIds = items
+        .map((it) => Number(it?.id || it?.productId))
+        .filter(Number.isSafeInteger);
       const products = await Product.find({
         legacyId: { $in: legacyIds },
         active: true,
@@ -399,13 +360,13 @@ router.post(
 
       const itemsToInsert = [];
       for (const item of items) {
-        const prodId = item.id || item.productId;
+        const prodId = Number(item?.id || item?.productId);
         const matched = products.find((p) => p.legacyId === prodId);
         if (matched) {
           itemsToInsert.push({
             cartId: cart._id,
             productId: matched._id,
-            quantity: Math.max(1, Number(item.quantity) || 1),
+            quantity: Math.min(MAX_CART_QUANTITY, Math.max(1, Math.floor(Number(item.quantity)) || 1)),
             priceSnapshot: matched.price,
           });
         }
@@ -425,7 +386,7 @@ router.get(
   "/blogs",
   asyncHandler(async (_req, res) => {
     const blogs = await BlogPost.find({ status: BLOG_POST_STATUSES[1] })
-      .populate("authorId", "name email")
+      .populate("authorId", "name")
       .sort({ publishedAt: -1 })
       .lean();
     const blogsWithMetrics = await attachBlogMetrics(blogs);
@@ -455,7 +416,7 @@ router.get(
       slug: req.params.slug,
       status: BLOG_POST_STATUSES[1],
     })
-      .populate("authorId", "name email")
+      .populate("authorId", "name")
       .lean();
 
     if (!post) return res.status(404).json({ error: "Blog post not found." });
@@ -607,19 +568,23 @@ router.get(
       if (mongoose.isValidObjectId(req.query.productId)) {
         filter.productId = req.query.productId;
       } else {
-        const prod = await Product.findOne({
-          legacyId: Number(req.query.productId),
-        })
-          .select("_id")
-          .lean();
-        if (prod) filter.productId = prod._id;
+        const legacyId = Number(req.query.productId);
+        const prod = Number.isSafeInteger(legacyId)
+          ? await Product.findOne({ legacyId }).select("_id").lean()
+          : null;
+        // An unknown product has no reviews; without this the filter would
+        // fall back to every review in the store.
+        if (!prod) return res.json([]);
+        filter.productId = prod._id;
       }
     }
 
     const reviews = await ProductReview.find(filter)
+      .select(PUBLIC_REVIEW_FIELDS)
       .populate("productId", "title legacyId")
       .populate("userId", "name")
       .sort({ createdAt: -1 })
+      .limit(MAX_REVIEWS_LISTED)
       .lean();
 
     res.json(
@@ -633,97 +598,61 @@ router.get(
   }),
 );
 
-// POST /api/reviews - Customer submits review for a purchased product
+// POST /api/reviews - Customer submits a review; it is published after moderation
 router.post(
   "/reviews",
+  reviewSubmitLimiter,
+  optionalUserSession,
+  validate(reviewSchema, {
+    onInvalid: (res, parsed) =>
+      res.status(400).json({
+        error: parsed.error.issues[0]?.message || "Please check your review and try again.",
+      }),
+  }),
   asyncHandler(async (req, res) => {
-    const {
-      productId,
-      legacyId,
-      productTitle,
-      userId,
-      userName,
-      userEmail,
-      orderNumber,
-      rating,
-      title,
-      comment,
-    } = req.body || {};
+    const data = req.validatedBody;
 
-    const numRating = Number(rating);
-    if (!numRating || numRating < 1 || numRating > 5) {
-      return res
-        .status(400)
-        .json({ error: "Please provide a rating between 1 and 5 stars." });
-    }
-
-    if (!comment || !String(comment).trim()) {
-      return res
-        .status(400)
-        .json({ error: "Please write a comment for your review." });
-    }
-
-    // Resolve product ObjectId
-    let resolvedProductId = null;
-    if (productId && mongoose.isValidObjectId(productId)) {
-      resolvedProductId = productId;
-    } else if (legacyId) {
-      const prod = await Product.findOne({ legacyId: Number(legacyId) })
-        .select("_id")
-        .lean();
-      if (prod) resolvedProductId = prod._id;
-    } else if (productTitle) {
-      const prod = await Product.findOne({
-        title: new RegExp(`^${productTitle.trim()}$`, "i"),
+    let product = null;
+    if (data.productId && mongoose.isValidObjectId(data.productId)) {
+      product = await Product.findById(data.productId).select("_id").lean();
+    } else if (data.legacyId) {
+      product = await Product.findOne({ legacyId: data.legacyId }).select("_id").lean();
+    } else if (data.productTitle) {
+      product = await Product.findOne({
+        title: new RegExp(`^${escapeRegex(data.productTitle)}$`, "i"),
       })
         .select("_id")
         .lean();
-      if (prod) resolvedProductId = prod._id;
     }
-
-    if (!resolvedProductId) {
+    if (!product) {
       return res
         .status(400)
         .json({ error: "Valid product ID is required to submit a review." });
     }
 
-    // Resolve user ID if present
-    let validUserId = null;
-    if (userId && mongoose.isValidObjectId(userId)) {
-      validUserId = userId;
-    } else if (userEmail) {
-      const u = await User.findOne({
-        email: String(userEmail).trim().toLowerCase(),
-        role: USER_ROLES.CUSTOMER,
-      })
-        .select("_id")
-        .lean();
-      if (u) validUserId = u._id;
-    }
-
-    // Check if user already reviewed this product on this order
-    if (orderNumber) {
-      const existing = await ProductReview.findOne({
-        orderNumber: String(orderNumber).trim(),
-        productId: resolvedProductId,
+    if (data.orderNumber) {
+      const alreadyReviewed = await ProductReview.exists({
+        orderNumber: data.orderNumber,
+        productId: product._id,
       });
-      if (existing) {
+      if (alreadyReviewed) {
         return res.status(400).json({
           error: "You have already submitted a review for this product on this order.",
-          item: existing,
         });
       }
     }
 
+    // A review is attributed to an account only when that customer is signed
+    // in; a user id or email in the request does not link it to anyone.
     const review = await ProductReview.create({
-      productId: resolvedProductId,
-      userId: validUserId,
-      userName: String(userName || "").trim() || "Verified Buyer",
-      userEmail: String(userEmail || "").trim().toLowerCase(),
-      orderNumber: String(orderNumber || "").trim(),
-      rating: numRating,
-      title: String(title || "").trim(),
-      comment: String(comment || "").trim(),
+      productId: product._id,
+      userId: req.user?._id || null,
+      userName: data.userName || "Verified Buyer",
+      userEmail: data.userEmail,
+      orderNumber: data.orderNumber,
+      rating: data.rating,
+      title: data.title,
+      comment: data.comment,
       status: REVIEW_STATUSES[0],
       isApproved: false,
     });
@@ -732,7 +661,7 @@ router.post(
       success: true,
       message:
         "Review submitted successfully! It will appear on the store once approved by our moderation team.",
-      review,
+      review: { _id: review._id, rating: review.rating, status: review.status },
     });
   }),
 );

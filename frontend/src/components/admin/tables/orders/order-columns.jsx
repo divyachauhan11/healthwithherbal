@@ -4,6 +4,7 @@ import { OrderCustomerCell } from "./OrderCustomerCell";
 import { OrderItemsCell } from "./OrderItemsCell";
 import { OrderNumberButton } from "./OrderNumberButton";
 import { OrderRowActions } from "./OrderRowActions";
+import { OrderShipmentCell } from "./OrderShipmentCell";
 import { OrderStatusSelect } from "./OrderStatusSelect";
 import { compareOrderCustomers, compareOrderTotals } from "./order-utils";
 
@@ -19,10 +20,11 @@ function OrderNoteCell({ note }) {
  * @param {Object} options
  * @param {boolean} options.compact Hide the items, address and actions columns (dashboard widget).
  * @param {(order: Object) => void} options.onView Open the order details view.
- * @param {(orderId: string, status: string) => void} options.onStatusChange Change an order's status.
+ * @param {(order: Object, status: string) => Promise<void>} options.onStatusChange Change an order's status.
+ * @param {(order: Object) => void} options.onShipment Open the courier and tracking number form.
  * @returns {Array<Object>}
  */
-export function getOrderColumns({ compact, onView, onInvoice, onStatusChange }) {
+export function getOrderColumns({ compact, onView, onInvoice, onStatusChange, onShipment }) {
   return [
     {
       key: "orderNumber",
@@ -85,6 +87,14 @@ export function getOrderColumns({ compact, onView, onInvoice, onStatusChange }) 
       render: (order) => <OrderStatusSelect order={order} onStatusChange={onStatusChange} />,
     },
     {
+      key: "shipment",
+      label: "Shipment",
+      className: "th-shipment",
+      cellClassName: "cell-shipment",
+      hide: compact,
+      render: (order) => <OrderShipmentCell order={order} onEdit={onShipment} />,
+    },
+    {
       key: "createdAt",
       label: "Date",
       className: "th-date",
@@ -98,7 +108,7 @@ export function getOrderColumns({ compact, onView, onInvoice, onStatusChange }) 
       className: "th-order-details",
       cellClassName: "cell-order-details",
       hide: compact,
-      render: (order) => <OrderRowActions order={order} onView={onView} onInvoice={onInvoice} />,
+      render: (order) => <OrderRowActions order={order} onView={onView} onInvoice={onInvoice} onShipment={onShipment} />,
     },
   ];
 }

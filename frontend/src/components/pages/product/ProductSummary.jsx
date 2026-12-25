@@ -1,7 +1,8 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { Rating } from "@/components/pages/shared/primitives";
+import { isProductOutOfStock } from "@/components/pages/shared/product-utils";
 import { sanitizeProductDescriptionHtml } from "./product-utils";
 import { ProductDeliveryNotes } from "./ProductDeliveryNotes";
 import { ProductDetailsAccordions } from "./ProductDetailsAccordions";
@@ -10,8 +11,10 @@ import { ProductPrice } from "./ProductPrice";
 import { ProductPurchaseRow } from "./ProductPurchaseRow";
 
 /**
- * Product details column: brand, title, rating, price, description,
- * promises, purchase row, delivery notes and details disclosures.
+ * Product details column: brand, title, rating, price, purchase row,
+ * delivery notes, promises, the description ("About this item", opened in
+ * place by "Read more" when it is long) and details disclosures. Buying comes
+ * before reading, so a long description never pushes the buy button away.
  * @param {object} props
  * @param {object} props.product
  * @param {number} props.rating Average rating.
@@ -37,6 +40,9 @@ export function ProductSummary({
   onWish,
 }) {
   const [descriptionOpen, setDescriptionOpen] = useState(false);
+  // Whether the collapsed description is cut short, i.e. "Read more" has more to show.
+  const [descriptionIsLong, setDescriptionIsLong] = useState(true);
+  const descriptionRef = useRef(null);
   const description = product.description ||
     "A carefully selected herbal formulation inspired by the ancient science of Ayurveda. Made with plant-based ingredients to gently support your daily wellness ritual.";
   const sanitizedDescription = useMemo(
@@ -44,32 +50,24 @@ export function ProductSummary({
     [description],
   );
 
+  useEffect(() => {
+    const element = descriptionRef.current;
+    if (!element || descriptionOpen) return undefined;
+    const measure = () => setDescriptionIsLong(element.scrollHeight > element.clientHeight + 1);
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [sanitizedDescription, descriptionOpen]);
+
   return (
     <div className="detail-copy">
       <span className="eyebrow">{product.brand}</span>
       <h1>{product.title}</h1>
       <div className="detail-rating">
         <Rating value={rating} reviews={reviewsCount} />
-        <span>In stock & ready to ship</span>
+        <span>{isProductOutOfStock(product) ? "Currently out of stock" : "In stock & ready to ship"}</span>
       </div>
       <ProductPrice product={product} />
-      <div className="detail-description-wrap">
-        <div
-          className={`detail-description ${descriptionOpen ? "is-expanded" : "is-collapsed"}`}
-          dangerouslySetInnerHTML={{ __html: sanitizedDescription }}
-        />
-        <button
-          type="button"
-          className="detail-description-toggle"
-          aria-expanded={descriptionOpen}
-          onClick={() => setDescriptionOpen((open) => !open)}
-        >
-          {descriptionOpen ? "Show less" : "Read more"}
-          {descriptionOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-        </button>
-      </div>
-
-      <ProductFeatureList />
 
       <ProductPurchaseRow
         product={product}
@@ -84,7 +82,29 @@ export function ProductSummary({
 
       <ProductDeliveryNotes />
 
-      <ProductDetailsAccordions />
+      <ProductFeatureList />
+
+      <div className="detail-description-wrap">
+        <h2 className="detail-description-title">About this item</h2>
+        <div
+          ref={descriptionRef}
+          className={`detail-description ${descriptionOpen ? "is-expanded" : "is-collapsed"}`}
+          dangerouslySetInnerHTML={{ __html: sanitizedDescription }}
+        />
+        {(descriptionIsLong || descriptionOpen) && (
+          <button
+            type="button"
+            className="detail-description-toggle"
+            aria-expanded={descriptionOpen}
+            onClick={() => setDescriptionOpen((open) => !open)}
+          >
+            {descriptionOpen ? "Show less" : "Read more"}
+            {descriptionOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+          </button>
+        )}
+      </div>
+
+      <ProductDetailsAccordions product={product} />
     </div>
   );
 }

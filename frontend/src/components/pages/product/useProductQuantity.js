@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { productStockLimit } from "@/components/pages/shared/product-utils";
 import { countProductInCart } from "./product-utils";
 
 /**
@@ -13,12 +14,11 @@ import { countProductInCart } from "./product-utils";
  */
 export function useProductQuantity({ product, cart }) {
   const [quantity, setQuantity] = useState(1);
-  const stockLimit = Number(product?.stockQty);
-  const hasStockLimit = product?.stockQty != null && Number.isFinite(stockLimit);
+  const stockLimit = productStockLimit(product);
   const alreadyInCart = countProductInCart(cart, product);
-  const maxAddQuantity = hasStockLimit
-    ? Math.max(0, stockLimit - alreadyInCart)
-    : Number.MAX_SAFE_INTEGER;
+  const maxAddQuantity = stockLimit === null
+    ? Number.MAX_SAFE_INTEGER
+    : Math.max(0, stockLimit - alreadyInCart);
 
   useEffect(() => {
     setQuantity((current) => Math.min(Math.max(1, current), Math.max(1, maxAddQuantity)));

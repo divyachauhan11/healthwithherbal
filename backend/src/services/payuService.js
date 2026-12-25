@@ -16,7 +16,7 @@ function getPayuConfig(config) {
 }
 
 function isPayuConfigured(config) {
-  const callbackUrl = config.payuCallbackUrl || config.webOrigin?.split(",")[0]?.trim();
+  const callbackUrl = config.payuCallbackUrl || config.publicWebOrigin;
   const secureCallback = callbackUrl?.startsWith("https://");
   return Boolean(config.payuKey && config.payuSalt && callbackUrl && secureCallback);
 }

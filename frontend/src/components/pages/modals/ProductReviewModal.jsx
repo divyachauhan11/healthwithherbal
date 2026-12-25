@@ -10,7 +10,6 @@ import {
   ReviewProductPreview,
   ReviewRatingField,
   ReviewSuccess,
-  ReviewerDetailsFields,
   useProductReviewForm,
 } from "./product-review";
 import {
@@ -82,12 +81,6 @@ export function ProductReviewModal({
             />
             <ReviewHeadlineField value={review.title} onChange={review.setTitle} />
             <ReviewCommentField value={review.comment} onChange={review.setComment} />
-            <ReviewerDetailsFields
-              name={review.userName}
-              email={review.userEmail}
-              onNameChange={review.setUserName}
-              onEmailChange={review.setUserEmail}
-            />
 
             <ReviewModerationNote />
 
