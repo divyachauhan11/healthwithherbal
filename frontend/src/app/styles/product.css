@@ -21,12 +21,13 @@
   cursor: pointer;
 }
 
-/* The photo column (thumbnails + photo) takes about half the row, stops at
-   700px and shrinks on short screens so the whole photo fits in the window. */
+/* The photo column (thumbnails + photo) takes a little over half the row and
+   stops at 760px. On short screens it shrinks only as far as needed for the
+   photo to fit in the window once it is pinned, never below 560px. */
 .product-detail {
   display: grid;
   grid-template-columns:
-    minmax(0, min(52%, 700px, max(480px, 100vh - 170px)))
+    minmax(0, min(54%, 760px, max(560px, 100vh - 50px)))
     minmax(0, 1fr);
   gap: clamp(28px, 4vw, 60px);
   margin-bottom: 5rem;
