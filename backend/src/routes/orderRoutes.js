@@ -28,6 +28,7 @@ const { ownOrdersFilter } = require("../utils/ownership");
 const { createOrderReceipt, isValidOrderReceipt } = require("../utils/orderReceipt");
 const { invalidateStoreInit } = require("../services/storeInitService");
 const { clearAccountCart } = require("../services/accountCartService");
+const { sendOrderConfirmationOnce } = require("../services/orderEmailService");
 const {
   ORDER_STATUSES,
   PAYMENT_STATUSES,
@@ -609,6 +610,18 @@ router.post(
   }),
 );
 
+/**
+ * Email the customer their order confirmation in the background: the shopper
+ * is waiting to be sent back to the store, and a mail problem must never
+ * fail a paid order.
+ * @param {object} order Paid order.
+ */
+function queueOrderConfirmationEmail(order) {
+  sendOrderConfirmationOnce(order).catch((error) =>
+    console.error(`Order confirmation email for ${order.orderNumber} was not sent:`, error.message),
+  );
+}
+
 async function createOrderForPaidPayment(payment, existingOrder) {
   if (!existingOrder && !payment.checkoutData) {
     const error = new Error("Paid checkout data is missing.");
@@ -651,7 +664,12 @@ async function createOrderForPaidPayment(payment, existingOrder) {
   )
     .select("_id")
     .lean();
-  if (!claimed) return order;
+  if (!claimed) {
+    // Already fulfilled (or being fulfilled) by PayU's other notification.
+    // The email is tried again here in case that one could not send it.
+    queueOrderConfirmationEmail(order);
+    return order;
+  }
 
   try {
     // Orders created before `fulfilledAt` existed may already have these.
@@ -697,6 +715,7 @@ async function createOrderForPaidPayment(payment, existingOrder) {
   await clearAccountCart(order.userId).catch((error) =>
     console.error("Could not empty the account cart after payment:", error.message),
   );
+  queueOrderConfirmationEmail(order);
   return order;
 }
 

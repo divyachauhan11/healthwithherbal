@@ -86,6 +86,9 @@ const orderSchema = new mongoose.Schema(
     // Set while the order's units are back on the shelf (cancelled, returned
     // or refunded before dispatch), so they are returned to stock only once.
     stockRestoredAt: { type: Date, default: null },
+    // Set when the order confirmation email went to the customer; doubles as
+    // the claim that makes it go out only once.
+    confirmationEmailSentAt: { type: Date, default: null },
     // Shipment details entered by an admin and shown to the customer.
     courierName: { type: String, trim: true, default: "" },
     trackingId: { type: String, trim: true },
