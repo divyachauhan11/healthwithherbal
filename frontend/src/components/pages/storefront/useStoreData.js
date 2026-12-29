@@ -4,6 +4,7 @@ import { fetchProductsByIds, fetchStoreInit } from "@/lib/api";
 import { getCachedStoreData, saveCachedStoreData } from "@/lib/session";
 import { mergeProductCache } from "@/lib/product-cache";
 import { normalizeStoreData } from "./storefront-utils";
+import { DEFAULT_SHIPPING_OPTIONS, STORE_MARKET, isOtherStoreData } from "@/lib/store-market";
 
 const EMPTY_STORE_DATA = {
   products: [],
@@ -16,6 +17,7 @@ const EMPTY_STORE_DATA = {
   returnExchangeEnabled: true,
   blogs: [],
   reviews: [],
+  shippingOptions: DEFAULT_SHIPPING_OPTIONS,
 };
 
 /** How often an open tab asks for the latest store data. */
@@ -85,6 +87,15 @@ export function useStoreData(initialData = null) {
     try {
       const data = await fetchStoreInit();
       if (!data) return;
+      if (isOtherStoreData(data)) {
+        // Built for one store but connected to the other store's API: its
+        // prices are in the wrong currency, so nothing from it is shown.
+        console.error(`This site is built for the "${STORE_MARKET}" store but its API serves the "${data.market}" store.`);
+        hasData.current = false;
+        setStoreData(EMPTY_STORE_DATA);
+        setStatus("error");
+        return;
+      }
       const freshCatalog = normalizeStoreData(data);
       pin(freshCatalog.products);
       hasData.current = true;
@@ -120,7 +131,7 @@ export function useStoreData(initialData = null) {
     if (!hasData.current) {
       try {
         const cachedCatalog = getCachedStoreData();
-        if (cachedCatalog?.homeProducts && Array.isArray(cachedCatalog.products)) {
+        if (cachedCatalog?.homeProducts && Array.isArray(cachedCatalog.products) && !isOtherStoreData(cachedCatalog)) {
           pin(cachedCatalog.products);
           setStoreData(normalizeStoreData(cachedCatalog));
           setStatus("ready");

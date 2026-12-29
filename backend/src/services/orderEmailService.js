@@ -25,7 +25,8 @@ const PAYMENT_MODE_LABELS = Object.freeze({
 });
 
 const SHIPPING_METHOD_LABELS = Object.freeze({
-  standard: "Standard delivery",
+  standard: config.isInternationalStore ? "Standard shipping" : "Standard delivery",
+  priority: "Priority shipping",
   express: "Express delivery",
   international_express: "International express",
 });
@@ -53,13 +54,13 @@ const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, 
 
 /**
  * @param {number} amount
- * @param {string} [currency="INR"]
- * @returns {string} e.g. "₹1,299.00".
+ * @param {string} [currency] Defaults to this store's currency.
+ * @returns {string} e.g. "₹1,299.00" or "$12.99".
  */
-function formatMoney(amount, currency = "INR") {
+function formatMoney(amount, currency = config.storeCurrency) {
   const value = Number(amount) || 0;
   try {
-    return new Intl.NumberFormat("en-IN", {
+    return new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
       style: "currency",
       currency,
       minimumFractionDigits: 2,
@@ -134,7 +135,7 @@ function addressLines(customer = {}) {
  * @returns {Array<{label: string, value: string, strong?: boolean}>}
  */
 function totalRows(order) {
-  const currency = order.currency || "INR";
+  const currency = order.currency || config.storeCurrency;
   const shipping = Number(order.shipping ?? order.shippingFee) || 0;
   const discount = Number(order.discount) || 0;
   const delivery = SHIPPING_METHOD_LABELS[order.shippingMethod] || "Delivery";
@@ -156,7 +157,7 @@ function totalRows(order) {
  * @returns {string} HTML email body.
  */
 function buildOrderConfirmationHtml(order) {
-  const currency = order.currency || "INR";
+  const currency = order.currency || config.storeCurrency;
   const firstName = String(order.customer?.firstName || "").trim();
   const accountUrl = `${config.publicWebOrigin}/account`;
   const cell = `font-family: ${FONT}; color: ${COLOR.ink};`;
@@ -304,7 +305,7 @@ ${note ? `
  * @returns {string} Plain-text version of the email.
  */
 function buildOrderConfirmationText(order) {
-  const currency = order.currency || "INR";
+  const currency = order.currency || config.storeCurrency;
   const firstName = String(order.customer?.firstName || "").trim();
   const items = (order.items || []).map(
     (item) => `- ${item.title} x ${item.quantity}: ${formatMoney(item.lineTotal, currency)}`,

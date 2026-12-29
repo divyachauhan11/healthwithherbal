@@ -2,6 +2,7 @@
 import { useMemo, useRef, useState } from "react";
 import { validateCoupon } from "@/lib/api";
 import { couponDiscountFor } from "@/components/pages/cart/cart-utils";
+import { plainMoney } from "@/lib/money";
 
 /**
  * Checkout coupon state: the code input (and its ref), live validation
@@ -36,7 +37,7 @@ export function useCheckoutCoupon({ subtotal, initialCoupon = null, onCouponChan
       const coupon = await validateCoupon(code);
       if (coupon.minOrderAmount && subtotal < coupon.minOrderAmount) {
         setCouponError(
-          `This coupon requires a minimum order of ₹${coupon.minOrderAmount}`,
+          `This coupon requires a minimum order of ${plainMoney(coupon.minOrderAmount)}`,
         );
         return;
       }

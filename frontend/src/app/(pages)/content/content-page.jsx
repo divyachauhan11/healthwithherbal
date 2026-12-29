@@ -12,8 +12,8 @@ import {
   StoryPageSections,
   useContactForm,
 } from "@/components/pages/content";
-import { CONTENT_PAGES } from "@/components/pages/content/content-data";
 import {
+  getContentPage,
   getContentPageLayout,
   resolveContentPage,
 } from "@/components/pages/content/content-utils";
@@ -25,12 +25,14 @@ import {
  * @param {string} props.page Content page label, e.g. "Shipping Policy"; labels without
  *   copy fall back via `resolveContentPage`.
  * @param {{orderNumber?: string}|null} [props.contactContext] Prefills a return request on Contact Us.
+ * @param {object[]} [props.shippingOptions] Delivery options of the store; the shipping
+ *   policy quotes the Priority Shipping charge from them.
  */
-export function ContentPage({ page: requestedPage, contactContext }) {
+export function ContentPage({ page: requestedPage, contactContext, shippingOptions }) {
   const page = resolveContentPage(requestedPage);
-  const content = CONTENT_PAGES[page];
+  const content = getContentPage(page, shippingOptions);
   const contactForm = useContactForm();
-  const layout = getContentPageLayout(page);
+  const layout = getContentPageLayout(page, shippingOptions);
   const returnOrderNumber = contactContext?.orderNumber || "";
 
   return (

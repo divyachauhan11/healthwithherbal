@@ -5,5 +5,5 @@ import { currency } from "../global/admin-utils";
  * @param {{total: number}} props
  */
 export function SalesChartPeriod({ total }) {
-  return <span className="panel-period">Last 7 days{total ? ` · ${currency(total, "INR")}` : ""}</span>;
+  return <span className="panel-period">Last 7 days{total ? ` · ${currency(total)}` : ""}</span>;
 }

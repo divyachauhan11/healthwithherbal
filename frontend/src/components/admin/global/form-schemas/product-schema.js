@@ -1,4 +1,5 @@
 import { ProductBadgeField } from "../form-fields/ProductBadgeField";
+import { CURRENCY_SYMBOL } from "@/lib/store-market";
 
 /**
  * Product form fields for `FormModal entity="product"`.
@@ -69,7 +70,7 @@ export function buildProductSchema({ isEditing, brands, productCategories }) {
       },
       {
         name: "original",
-        label: "Regular price (₹)",
+        label: `Regular price (${CURRENCY_SYMBOL})`,
         type: "number",
         min: 0,
         step: 0.01,
@@ -78,7 +79,7 @@ export function buildProductSchema({ isEditing, brands, productCategories }) {
       },
       {
         name: "price",
-        label: "Sale price (₹)",
+        label: `Sale price (${CURRENCY_SYMBOL})`,
         type: "number",
         min: 0,
         step: 0.01,

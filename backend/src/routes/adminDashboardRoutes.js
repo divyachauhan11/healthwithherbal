@@ -60,7 +60,7 @@ function registerAdminDashboardRoutes({
             page: ADMIN_PAGE_BY_PATH.payments,
             query: String(payment.orderId || payment.checkoutOrderNumber || ""),
             title: label,
-            message: `${String(payment.method || "Payment").replaceAll("_", " ")} · ${new Intl.NumberFormat("en-IN", { style: "currency", currency: payment.currency || "INR" }).format(Number(payment.amount) || 0)}`,
+            message: `${String(payment.method || "Payment").replaceAll("_", " ")} · ${new Intl.NumberFormat("en-IN", { style: "currency", currency: payment.currency || config.storeCurrency }).format(Number(payment.amount) || 0)}`,
             createdAt: payment.updatedAt || payment.createdAt,
           };
         }),
@@ -331,7 +331,7 @@ function registerAdminDashboardRoutes({
           pendingOrders,
           revenue: revenue[0]?.total || 0,
           monthRevenue: monthRevenueRows[0]?.total || 0,
-          currency: "INR",
+          currency: config.storeCurrency,
           customerCount: customerRows.length,
           reviewCount,
           pendingReviews,

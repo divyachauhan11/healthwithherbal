@@ -26,6 +26,7 @@ import {
 } from "./cart-utils";
 import { defaultShippingOptionFor } from "@/components/pages/cart/cart-utils";
 import { productStockLimit } from "@/components/pages/shared/product-utils";
+import { DEFAULT_COUNTRY } from "@/lib/store-market";
 
 /**
  * Owns the shopping bag: the cart (one product ID per unit, capped by stock),
@@ -42,6 +43,7 @@ import { productStockLimit } from "@/components/pages/shared/product-utils";
  * @param {Array<object>} options.products Catalogue, used for stock limits and prices.
  * @param {(message: string) => void} options.notify
  * @param {(open: boolean) => void} options.setCartOpen Stable cart-drawer state setter.
+ * @param {object[]} [options.shippingOptions] Delivery options of the store, with their current charges.
  * @returns {{
  *   cart: Array<string|number>, total: number,
  *   shippingOption: object, setShippingOption: Function,
@@ -51,7 +53,7 @@ import { productStockLimit } from "@/components/pages/shared/product-utils";
  *   changeQuantity: (id: string|number, change: number) => void,
  * }}
  */
-export function useCart({ products, ensureProducts, notify, setCartOpen, currentUser = null, sessionReady = false }) {
+export function useCart({ products, ensureProducts, notify, setCartOpen, currentUser = null, sessionReady = false, shippingOptions = [] }) {
   const [cart, setCart] = useState([]);
   const cartRef = useRef([]);
   const userId = currentUser?._id ? String(currentUser._id) : "";
@@ -66,7 +68,13 @@ export function useCart({ products, ensureProducts, notify, setCartOpen, current
   const openedFromCartLinkRef = useRef(false);
   const [cartSessionId, setCartSessionId] = useState("");
   const [cartReady, setCartReady] = useState(false);
-  const [shippingOption, setShippingOption] = useState(() => defaultShippingOptionFor("India"));
+  const [selectedShippingOption, setShippingOption] = useState(() => defaultShippingOptionFor(DEFAULT_COUNTRY));
+  // The store's current charge for the chosen method wins over the copy kept
+  // in state, so a fee changed in the admin portal shows without a reload.
+  const shippingOption = useMemo(
+    () => shippingOptions.find((option) => option.method === selectedShippingOption.method) || selectedShippingOption,
+    [shippingOptions, selectedShippingOption],
+  );
 
   const applyCart = (nextCart) => {
     cartRef.current = nextCart;

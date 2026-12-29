@@ -6,6 +6,8 @@
  * @param {boolean} props.submitting An order is being placed.
  * @param {() => void} props.onPayNow Selects PayU and submits the order.
  */
+
+import { IS_INTERNATIONAL_STORE } from "@/lib/store-market";
 export function CheckoutPayuOption({ selected, available, submitting, onPayNow }) {
   return (
     <div
@@ -31,8 +33,9 @@ export function CheckoutPayuOption({ selected, available, submitting, onPayNow }
         </span>
       </div>
       <p className="payment-note">
-        Pay securely by credit or debit card, or internet banking
-        through PayU.
+        {IS_INTERNATIONAL_STORE
+          ? "Pay securely by credit or debit card through PayU. You are charged in US dollars."
+          : "Pay securely by credit or debit card, or internet banking through PayU."}
       </p>
       <button
         className="checkout-payu-pay-now"

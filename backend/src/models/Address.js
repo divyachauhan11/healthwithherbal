@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const config = require("../config");
 const addressSchema = new mongoose.Schema(
   {
     userId: {
@@ -18,7 +19,8 @@ const addressSchema = new mongoose.Schema(
     city: { type: String, required: true, trim: true },
     state: { type: String, trim: true, default: "" },
     postalCode: { type: String, required: true, trim: true },
-    country: { type: String, required: true, trim: true, default: "India" },
+    // The international store has no default country: the customer picks one.
+    country: { type: String, required: true, trim: true, default: config.isInternationalStore ? undefined : "India" },
     isDefault: { type: Boolean, default: false },
   },
   { timestamps: true, versionKey: false },

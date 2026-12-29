@@ -3,6 +3,7 @@ import { AuthSubmitButton } from "./AuthSubmitButton";
 import { AuthToggleNote } from "./AuthToggleNote";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import { LoginErrorBox } from "./LoginErrorBox";
+import { PHONE_RULES } from "@/lib/store-market";
 
 /**
  * Login step of the auth modal: email or mobile number, request a code, or
@@ -47,7 +48,7 @@ export function LoginStep({
           <input
             type="text"
             required
-            placeholder="Enter email or 10-digit mobile"
+            placeholder={PHONE_RULES.loginPlaceholder}
             value={loginInput}
             onChange={(e) => onLoginInputChange(e.target.value)}
             className="auth-input"

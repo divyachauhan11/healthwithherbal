@@ -1,4 +1,5 @@
 import { formatPrice } from "./cart-utils";
+import { IS_INTERNATIONAL_STORE } from "@/lib/store-market";
 
 /**
  * Expanded price breakdown: MRP total, product discounts, coupon and shipping.
@@ -8,6 +9,7 @@ import { formatPrice } from "./cart-utils";
  * @param {object|null} props.appliedCoupon Applied coupon, if any.
  * @param {number} props.couponDiscount Coupon discount amount.
  * @param {number} props.shippingCost Delivery charge (0, with a free-shipping coupon, shows "FREE").
+ * @param {string} [props.shippingLabel] Label of the delivery charge line.
  */
 export function CartPriceBreakdown({
   rawMrpTotal,
@@ -15,11 +17,12 @@ export function CartPriceBreakdown({
   appliedCoupon,
   couponDiscount,
   shippingCost,
+  shippingLabel = "Delivery charge",
 }) {
   return (
     <div className="cart-breakdown-panel">
       <div className="cart-breakdown-row">
-        <span>Original MRP Total</span>
+        <span>{IS_INTERNATIONAL_STORE ? "List price total" : "Original MRP Total"}</span>
         <span>{formatPrice(rawMrpTotal)}</span>
       </div>
       {itemSavings > 0 && (
@@ -35,7 +38,7 @@ export function CartPriceBreakdown({
         </div>
       )}
       <div className="cart-breakdown-row">
-        <span>Delivery charge</span>
+        <span>{shippingLabel}</span>
         <span>
           {shippingCost === 0
             ? "FREE"

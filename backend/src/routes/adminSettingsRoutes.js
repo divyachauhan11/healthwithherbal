@@ -4,6 +4,7 @@ const multer = require("multer");
 const mongoose = require("mongoose");
 const StoreSetting = require("../models/StoreSetting");
 const config = require("../config");
+const storeMarket = require("../services/storeMarket");
 const {
   isCloudinaryConfigured,
   uploadBufferToCloudinary,
@@ -95,6 +96,51 @@ function registerAdminSettingsRoutes({
         { upsert: true, new: true, setDefaultsOnInsert: true },
       );
       res.json({ selectedIds: ids });
+    }),
+  );
+
+  // Delivery options of this store. Only the international store's priority
+  // shipping fee can be changed; the other charges are fixed.
+  router.get(
+    "/settings/shipping",
+    asyncHandler(async (_req, res) => {
+      const priorityFee = await storeMarket.getPriorityShippingFee();
+      res.json({
+        market: config.storeMarket,
+        currency: storeMarket.CURRENCY,
+        editable: storeMarket.IS_INTERNATIONAL,
+        priorityShippingFee: storeMarket.IS_INTERNATIONAL ? priorityFee : null,
+        options: storeMarket.shippingOptions({ priorityFee }),
+      });
+    }),
+  );
+
+  router.put(
+    "/settings/shipping",
+    asyncHandler(async (req, res) => {
+      if (!storeMarket.IS_INTERNATIONAL) {
+        return res.status(400).json({ error: "This store has one fixed delivery charge." });
+      }
+      const priorityFee = storeMarket.parsePriorityShippingFee(req.body?.priorityShippingFee);
+      if (priorityFee === null) {
+        return res.status(400).json({
+          error: `Enter the Priority Shipping charge in US dollars, from 0 to ${storeMarket.MAX_PRIORITY_SHIPPING_FEE}.`,
+        });
+      }
+      await StoreSetting.findOneAndUpdate(
+        { key: storeMarket.PRIORITY_SHIPPING_FEE_KEY },
+        { $set: { value: priorityFee } },
+        { upsert: true, new: true, setDefaultsOnInsert: true },
+      );
+      // The store payload is rebuilt after every admin write (see app.js), so
+      // shoppers see the new charge straight away.
+      res.json({
+        market: config.storeMarket,
+        currency: storeMarket.CURRENCY,
+        editable: true,
+        priorityShippingFee: priorityFee,
+        options: storeMarket.shippingOptions({ priorityFee }),
+      });
     }),
   );
 

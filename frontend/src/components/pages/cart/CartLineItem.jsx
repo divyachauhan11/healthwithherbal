@@ -7,7 +7,7 @@ import { CartQuantityStepper } from "./CartQuantityStepper";
  * stepper, remove button and line prices.
  * @param {object} props
  * @param {{product: object, quantity: number, originalPrice: number, sellingPrice: number, weight: string}} props.item Line item.
- * @param {{start: string, end: string}} props.deliveryDates Estimated delivery window.
+ * @param {{start: string, end: string, text?: string}} props.deliveryDates Estimated delivery window (or its `text`).
  * @param {(id: string|number, change: number) => void} props.onChangeQuantity Changes the quantity by ±1.
  * @param {(id: string|number) => void} props.onRemove Removes the product from the cart.
  * @param {(id: string|number) => void} props.onOpen Opens the product page.
@@ -24,9 +24,15 @@ export function CartLineItem({ item, deliveryDates, onChangeQuantity, onRemove, 
       <div className="cart-product-middle">
         <button type="button" className="cart-product-name" onClick={() => onOpen?.(product.id || product._id)}>{product.title}</button>
         <p className="cart-product-delivery">
-          {weight}, Estimated delivery between{" "}
-          {deliveryDates.start} and {deliveryDates.end}. Order
-          within 29 minutes.
+          {deliveryDates.text ? (
+            <>{weight}, {deliveryDates.text}</>
+          ) : (
+            <>
+              {weight}, Estimated delivery between{" "}
+              {deliveryDates.start} and {deliveryDates.end}. Order
+              within 29 minutes.
+            </>
+          )}
         </p>
 
         <CartQuantityStepper

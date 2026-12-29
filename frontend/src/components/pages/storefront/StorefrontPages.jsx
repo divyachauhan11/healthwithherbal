@@ -19,6 +19,7 @@ import { OrderInvoicePage } from "@/components/pages/orders";
  * @param {Array<string|number>} props.cart Product IDs in the bag (one per unit).
  * @param {number} props.total Bag total.
  * @param {object} props.shippingOption Delivery option charged at checkout.
+ * @param {(option: object) => void} props.onSelectShipping Chooses a delivery option.
  * @param {(id: string|number, quantity?: number) => void} props.onAdd Add to bag.
  * @param {Array<string|number>} props.wishlist Saved product IDs.
  * @param {(id: string|number) => void} props.onWish Toggle a wishlist item.
@@ -37,6 +38,7 @@ export function StorefrontPages({
   cart,
   total,
   shippingOption,
+  onSelectShipping,
   onAdd,
   wishlist,
   onWish,
@@ -137,7 +139,12 @@ export function StorefrontPages({
       )}
       {page === "blog" && <BlogPage openCatalog={openCatalog} blogs={blogs} />}
       {page === "content" && (
-        <ContentPage page={contentPage} openCatalog={openCatalog} contactContext={contentContext} />
+        <ContentPage
+          page={contentPage}
+          openCatalog={openCatalog}
+          contactContext={contentContext}
+          shippingOptions={storeData.shippingOptions}
+        />
       )}
       {page === "checkout" && currentUser && (
         <CheckoutPage
@@ -149,6 +156,8 @@ export function StorefrontPages({
           coupons={coupons}
           currentUser={currentUser}
           shippingOption={shippingOption}
+          shippingOptions={storeData.shippingOptions}
+          onSelectShipping={onSelectShipping}
           initialCoupon={appliedCoupon}
           onCouponChange={onCouponChange}
           orderNote={orderNote}

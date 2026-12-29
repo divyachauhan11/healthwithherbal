@@ -10,6 +10,7 @@ import { CartPriceBreakdown } from "./CartPriceBreakdown";
  * @param {boolean} props.showBreakdown Whether the breakdown is expanded.
  * @param {() => void} props.onToggleBreakdown Expands/collapses the breakdown.
  * @param {() => void} props.onCheckout Starts checkout.
+ * @param {string} [props.shippingLabel] Label of the delivery charge line in the breakdown.
  */
 export function CartSummary({
   totals,
@@ -17,6 +18,7 @@ export function CartSummary({
   showBreakdown,
   onToggleBreakdown,
   onCheckout,
+  shippingLabel,
 }) {
   const { rawMrpTotal, itemSavings, couponDiscount, shippingCost, toPay, totalSaved } = totals;
 
@@ -63,6 +65,7 @@ export function CartSummary({
           appliedCoupon={appliedCoupon}
           couponDiscount={couponDiscount}
           shippingCost={shippingCost}
+          shippingLabel={shippingLabel}
         />
       )}
 

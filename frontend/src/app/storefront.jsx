@@ -77,6 +77,7 @@ export default function App({ initialRoute, initialStoreData = null }) {
     setCartOpen: dialogs.setCartOpen,
     currentUser,
     sessionReady: session.sessionReady,
+    shippingOptions: storeData.shippingOptions,
   });
   useEffect(() => {
     if (wishlist.length) ensureProducts(wishlist).catch((error) => console.warn("Could not load saved products:", error));
@@ -132,6 +133,7 @@ export default function App({ initialRoute, initialStoreData = null }) {
         cart={cart}
         total={total}
         shippingOption={shippingOption}
+        onSelectShipping={setShippingOption}
         onAdd={addToCart}
         wishlist={wishlist}
         onWish={toggleWish}
@@ -167,6 +169,7 @@ export default function App({ initialRoute, initialStoreData = null }) {
           onOrderNoteChange={setOrderNote}
           currentUser={currentUser}
           shippingOption={shippingOption}
+          shippingOptions={storeData.shippingOptions}
           onSelectShipping={setShippingOption}
           close={dialogs.closeCart}
           remove={removeFromCart}

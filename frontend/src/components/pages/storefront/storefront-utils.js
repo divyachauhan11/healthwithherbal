@@ -3,6 +3,8 @@
  * slugs and `/store/init` normalisation.
  */
 
+import { shippingOptionsFrom } from "@/lib/store-market";
+
 /** Content pages served under `/pages/<slug>`. */
 export const CONTENT_PAGES = ["Our Story", "Contact Us", "Shipping Policy", "Returns & Refunds", "Privacy Policy", "Terms & Conditions", "Disclaimer"];
 
@@ -44,6 +46,10 @@ export const normalizeStoreData = (data = {}) => ({
   announcements: Array.isArray(data.announcements) ? data.announcements : [],
   blogs: Array.isArray(data.blogs) ? data.blogs : [],
   reviews: Array.isArray(data.reviews) ? data.reviews : [],
+  // Which store's API sent this (kept so a cached copy is checked as well).
+  market: typeof data.market === "string" ? data.market : undefined,
+  // Delivery options and their charges (a cached copy keeps `shippingOptions`).
+  shippingOptions: shippingOptionsFrom(data.shippingConfig || { options: data.shippingOptions }),
 });
 
 /**

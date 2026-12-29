@@ -1,4 +1,5 @@
 import { RETURN_EXCHANGE_TYPES } from "@/constants/statuses";
+import { DEFAULT_COUNTRY, STORE_LOCALE, formatPhoneForDisplay } from "@/lib/store-market";
 
 /**
  * Whether a return/exchange request belongs to an order line: by its stored
@@ -77,7 +78,7 @@ export const orderItemImage = (item) =>
  * @returns {string}
  */
 export const formatOrderCardDate = (value) =>
-  new Date(value).toLocaleDateString("en-IN", {
+  new Date(value).toLocaleDateString(STORE_LOCALE, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -94,15 +95,13 @@ export const capitalize = (value) =>
   value.charAt(0).toUpperCase() + value.slice(1);
 
 /**
- * Contact shown in the account sidebar: "+91 " and the phone's last 10
- * digits, or the email when the customer has no phone.
+ * Contact shown in the account sidebar: the phone number ("+91 " and its
+ * last 10 digits in the Indian store), or the email when the customer has
+ * no phone.
  * @param {object} user Signed-in customer.
  * @returns {string}
  */
-export const getDisplayPhone = (user) => {
-  const cleanPhone = (user.phone || "").replace(/\D/g, "").slice(-10);
-  return cleanPhone ? `+91 ${cleanPhone}` : user.email;
-};
+export const getDisplayPhone = (user) => formatPhoneForDisplay(user.phone) || user.email;
 
 /**
  * Whether the address form has every required field filled in.
@@ -131,7 +130,7 @@ export const buildAddressPayload = (formData, currentUser) => ({
   city: formData.city.trim(),
   state: formData.state?.trim() || "",
   postalCode: formData.postalCode.trim(),
-  country: formData.country?.trim() || "India",
+  country: formData.country?.trim() || DEFAULT_COUNTRY,
   tag: formData.tag || "Home",
   isDefault: Boolean(formData.isDefault),
   userPhone: currentUser?.phone || formData.phone || "",
@@ -148,7 +147,7 @@ export const buildAddressPayload = (formData, currentUser) => ({
 export const newAddressDefaults = (currentUser, isFirstAddress) => ({
   fullName: currentUser?.name || "",
   phone: currentUser?.phone || "",
-  country: "India",
+  country: DEFAULT_COUNTRY,
   tag: "Home",
   isDefault: isFirstAddress,
 });

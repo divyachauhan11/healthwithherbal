@@ -2,6 +2,7 @@ import { AuthErrorBox } from "./AuthErrorBox";
 import { AuthSecuredBy } from "./AuthSecuredBy";
 import { AuthSubmitButton } from "./AuthSubmitButton";
 import { AuthToggleNote } from "./AuthToggleNote";
+import { IS_INTERNATIONAL_STORE } from "@/lib/store-market";
 
 /**
  * Signup step of the auth modal: full name, email and mobile number.
@@ -84,7 +85,7 @@ export function SignupStep({
           <input
             type="tel"
             required
-            placeholder="Enter 10-digit mobile number"
+            placeholder={IS_INTERNATIONAL_STORE ? "Mobile number with country code, e.g. 14155550132" : "Enter 10-digit mobile number"}
             value={mobileNumber}
             onChange={(e) => onMobileNumberChange(e.target.value)}
             className="auth-input"

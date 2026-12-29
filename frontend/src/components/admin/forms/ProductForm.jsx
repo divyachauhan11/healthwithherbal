@@ -5,6 +5,7 @@ import { CatalogNameSelect } from "./CatalogNameSelect";
 import { ImageUploadField } from "./ImageUploadField";
 import { getRecordImages } from "./admin-form-utils";
 import { useAdminFormFields } from "./useAdminFormFields";
+import { CURRENCY_SYMBOL } from "@/lib/store-market";
 
 /**
  * Inline product create/edit form (details, prices, stock, photos, visibility).
@@ -87,7 +88,7 @@ export function ProductForm({ initial, brands, categories, onSave, onClose, busy
             />
           </label>
           <label>
-            Regular price (₹)
+            Regular price ({CURRENCY_SYMBOL})
             <input
               type="number"
               min="0"
@@ -98,7 +99,7 @@ export function ProductForm({ initial, brands, categories, onSave, onClose, busy
             />
           </label>
           <label>
-            Sale price (₹)
+            Sale price ({CURRENCY_SYMBOL})
             <input
               type="number"
               min="0"

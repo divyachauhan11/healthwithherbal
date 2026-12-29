@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { estimateShipping, fetchUserAddresses } from "@/lib/api";
 import { DELIVERY_CHARGE, defaultShippingOptionFor, formatPrice } from "./cart-utils";
+import { IS_INTERNATIONAL_STORE } from "@/lib/store-market";
 
 /**
  * Cart drawer shipping estimator: destination fields, the signed-in user's
@@ -35,6 +36,9 @@ export function useCartShippingEstimate({ activeModal, currentUser, subtotal, on
   const [shippingAddressLoadError, setShippingAddressLoadError] = useState("");
 
   useEffect(() => {
+    // The international store charges the same to every destination, so its
+    // shipping panel has no address to estimate for.
+    if (IS_INTERNATIONAL_STORE) return undefined;
     if (activeModal !== "shipping" || !currentUser) return undefined;
     let active = true;
     setLoadingShippingAddresses(true);

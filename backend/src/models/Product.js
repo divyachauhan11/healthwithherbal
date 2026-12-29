@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const config = require("../config");
 
 const productSchema = new mongoose.Schema(
   {
@@ -15,7 +16,7 @@ const productSchema = new mongoose.Schema(
     original: { type: Number, min: 0, required: true },
     price: { type: Number, min: 0, required: true },
     salePrice: { type: Number, min: 0 },
-    currency: { type: String, default: "INR", uppercase: true },
+    currency: { type: String, default: config.storeCurrency, uppercase: true },
     weightG: { type: Number, min: 0, default: 0 },
     stockQty: { type: Number, min: 0, default: 0 },
     // False = the store does not count stock for this product: it can always

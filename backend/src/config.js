@@ -23,9 +23,22 @@ function parseTrustProxy(value, production) {
 const nodeEnv = env("NODE_ENV", "development");
 const isProduction = nodeEnv === "production";
 
+/**
+ * Which store this deployment is: "india" (rupees, delivery within India) or
+ * "international" (US dollars, delivery outside India). The two run from the
+ * same code as separate deployments, each with its own database and its own
+ * accounts for payments, email and image hosting.
+ */
+const storeMarket = env("STORE_MARKET", "india").toLowerCase() === "international" ? "international" : "india";
+const isInternationalStore = storeMarket === "international";
+
 const config = {
   nodeEnv,
   isProduction,
+  storeMarket,
+  isInternationalStore,
+  /** Currency every price, order and payment of this store is in. */
+  storeCurrency: isInternationalStore ? "USD" : "INR",
   port: Number(env("PORT", "4000")),
   mongoUri: env("MONGODB_URI"),
   webOrigin: env("WEB_ORIGIN", "http://localhost:3000"),
@@ -43,11 +56,17 @@ const config = {
   payuSalt: env("PAYU_SALT"),
   payuEnvironment: env("PAYU_ENVIRONMENT") === "production" ? "production" : "test",
   payuCallbackUrl: env("PAYU_CALLBACK_URL"),
-  contactEmail: env("CONTACT_EMAIL", "healthwithherbal.sales@gmail.com"),
+  contactEmail: env(
+    "CONTACT_EMAIL",
+    isInternationalStore ? "healthwithherbalindia@gmail.com" : "healthwithherbal.sales@gmail.com",
+  ),
   cloudinaryCloudName: env("CLOUDINARY_CLOUD_NAME"),
   cloudinaryApiKey: env("CLOUDINARY_API_KEY"),
   cloudinaryApiSecret: env("CLOUDINARY_API_SECRET"),
-  cloudinaryFolder: env("CLOUDINARY_FOLDER", "healthwithherbal"),
+  cloudinaryFolder: env(
+    "CLOUDINARY_FOLDER",
+    isInternationalStore ? "healthwithherbal-international" : "healthwithherbal",
+  ),
 };
 
 /** Storefront origins allowed by CORS; the first is the public site URL. */
@@ -79,6 +98,9 @@ function findConfigProblems() {
   }
   if (!Number.isInteger(config.port) || config.port <= 0) {
     problems.push("PORT must be a positive integer.");
+  }
+  if (env("STORE_MARKET") && !["india", "international"].includes(env("STORE_MARKET").toLowerCase())) {
+    problems.push('STORE_MARKET must be "india" or "international".');
   }
   if (!isProduction) return problems;
 

@@ -4,6 +4,8 @@
  */
 
 import { defaultShippingOptionFor } from "@/components/pages/cart/cart-utils";
+import { plainMoney } from "@/lib/money";
+import { DEFAULT_COUNTRY, IS_INTERNATIONAL_STORE } from "@/lib/store-market";
 
 /** DOM id of the checkout form that places the order. */
 export const CHECKOUT_FORM_ID = "checkout-details-form";
@@ -78,7 +80,7 @@ export const appliedCouponLabel = (coupon) =>
   coupon.discountType === "percent"
     ? `${coupon.discountValue}% OFF APPLIED`
     : coupon.discountType === "fixed"
-      ? `₹${coupon.discountValue} OFF APPLIED`
+      ? `${plainMoney(coupon.discountValue)} OFF APPLIED`
       : "FREE SHIPPING APPLIED";
 
 /**
@@ -117,7 +119,8 @@ export function uniqueAddresses(addresses) {
 
 /**
  * Two display lines for a saved address card: recipient and street (the name
- * is skipped when the street already starts with it), then "City, State - PIN".
+ * is skipped when the street already starts with it), then "City, State - PIN"
+ * (followed by the country in the international store).
  * @param {object} address
  * @returns {{addressLine1: string, addressLine2: string}}
  */
@@ -136,7 +139,10 @@ export function savedAddressLines(address) {
   const stateZip = [address.state, address.postalCode]
     .filter(Boolean)
     .join(" - ");
-  const addressLine2 = [address.city, stateZip].filter(Boolean).join(", ");
+  // Abroad the country is part of the address; within India it goes without saying.
+  const addressLine2 = [address.city, stateZip, IS_INTERNATIONAL_STORE ? address.country : ""]
+    .filter(Boolean)
+    .join(", ");
 
   return { addressLine1, addressLine2 };
 }
@@ -171,7 +177,7 @@ export function addressToFormData(addr, currentUser) {
     city: addr.city || "",
     state: addr.state || "",
     postalCode: addr.postalCode || "",
-    country: addr.country || "India",
+    country: addr.country || DEFAULT_COUNTRY,
   };
 }
 
@@ -190,7 +196,7 @@ export function newAddressFormData(currentUser) {
     city: "",
     state: "",
     postalCode: "",
-    country: "India",
+    country: DEFAULT_COUNTRY,
   };
 }
 
@@ -206,7 +212,7 @@ export function addressModalValues(editingAddress, currentUser, savedCount) {
     return {
       fullName: editingAddress.fullName || "",
       phone: editingAddress.phone || "",
-      country: editingAddress.country || "India",
+      country: editingAddress.country || DEFAULT_COUNTRY,
       line1: editingAddress.line1 || "",
       line2: editingAddress.line2 || "",
       city: editingAddress.city || "",
@@ -219,7 +225,7 @@ export function addressModalValues(editingAddress, currentUser, savedCount) {
   return {
     fullName: currentUser?.name || "",
     phone: currentUser?.phone || "",
-    country: "India",
+    country: DEFAULT_COUNTRY,
     line1: "",
     line2: "",
     city: "",
@@ -259,7 +265,7 @@ export const toAddressPayload = (values, { fullName, line1, city, postalCode }, 
   city,
   state: (values.state || "").trim(),
   postalCode,
-  country: values.country || "India",
+  country: values.country || DEFAULT_COUNTRY,
   tag: values.tag || "Home",
   isDefault: Boolean(values.isDefault),
   userPhone: currentUser?.phone || values.phone || "",
@@ -327,6 +333,8 @@ export const buildOrderPayload = ({ formData, currentUser, lineItems, appliedCou
  * @returns {{method?: string, name?: string, price?: number}}
  */
 export const shippingOptionForDestination = (shippingOption, country) => {
+  // The international store ships every option to every country it serves.
+  if (IS_INTERNATIONAL_STORE) return shippingOption;
   const destination = String(country || "").trim();
   if (!destination) return shippingOption;
   const isDomestic = destination.toLowerCase() === "india";

@@ -7,12 +7,15 @@ const Product = require("../models/Product");
 const ReturnExchangeRequest = require("../models/ReturnExchangeRequest");
 const { requireUserSession } = require("../middleware/userSession");
 const { validateObjectId } = require("../middleware/validateObjectId");
-const { normalizePhone } = require("../utils/string");
 const { ownOrdersFilter, ownAddressesFilter } = require("../utils/ownership");
 const asyncHandler = require("../middleware/asyncHandler");
 const { readAccountCart, replaceAccountCart } = require("../services/accountCartService");
+const storeMarket = require("../services/storeMarket");
 
 const router = express.Router();
+
+/** Country of an address saved without one: India in the Indian store, none abroad. */
+const DEFAULT_ADDRESS_COUNTRY = storeMarket.IS_INTERNATIONAL ? "" : "India";
 
 /** Most recent orders returned by the account's order history. */
 const MAX_ORDERS_LISTED = 200;
@@ -23,23 +26,20 @@ function validateAddressInput({ fullName, phone, line1, line2, city, state, post
   const namePattern = /^(?=.*\p{L})[\p{L}\p{M} .'’-]+$/u;
   const placePattern = /^(?=.*\p{L})[\p{L}\p{M} .'’-]+$/u;
   const addressPattern = /^(?=.*[\p{L}\p{N}])[\p{L}\p{M}\p{N} .,#/'’-]+$/u;
-  const phonePattern = /^(?:\+?91[ -]?)?[6-9]\d{9}$/;
-  const cleanCountry = String(country || "India").trim();
-  const cleanPostalCode = String(postalCode || "").trim();
-  const postalPattern = cleanCountry === "India"
-    ? /^[1-9]\d{5}$/
-    : /^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$/;
+  // Phone, state, postal code and country rules differ between the two stores.
+  const phoneError = storeMarket.validatePhoneInput(phone);
+  const regionError = storeMarket.validateRegionInput({
+    state,
+    postalCode,
+    country: country || DEFAULT_ADDRESS_COUNTRY,
+  });
 
   if (!namePattern.test(String(fullName || "").trim()) || String(fullName).trim().length > 100) return "Enter a valid full name using letters (up to 100 characters).";
-  if (!phonePattern.test(String(phone || "").trim())) return "Enter a valid 10-digit Indian mobile number, optionally with +91.";
+  if (phoneError) return phoneError;
   if (!addressPattern.test(String(line1 || "").trim()) || String(line1).trim().length < 5 || String(line1).trim().length > 200) return "Enter a valid street address using letters or numbers (5–200 characters).";
   if (line2 && (!addressPattern.test(String(line2).trim()) || String(line2).trim().length > 200)) return "Enter a valid address line 2 using letters or numbers (up to 200 characters).";
   if (!placePattern.test(String(city || "").trim()) || String(city).trim().length > 80) return "Enter a valid city using letters (up to 80 characters).";
-  if (!placePattern.test(String(state || "").trim()) || String(state).trim().length > 80) return "Select the state for this address.";
-  if (!postalPattern.test(cleanPostalCode)) return cleanCountry === "India"
-    ? "Enter a valid 6-digit Indian PIN code."
-    : "Enter a valid postal code for the selected country.";
-  if (cleanCountry !== "India") return "We currently deliver within India only.";
+  if (regionError) return regionError;
   if (tag && !["Home", "Work", "Other"].includes(String(tag).trim())) return "Select a valid address type.";
   return "";
 }
@@ -185,18 +185,17 @@ function addressFieldsFrom(body) {
     city: text(body.city),
     state: text(body.state),
     postalCode: text(body.postalCode),
-    country: text(body.country, "India"),
+    country: text(body.country, DEFAULT_ADDRESS_COUNTRY),
     tag: text(body.tag, "Home").slice(0, 40),
   };
 }
 
 /** Ownership fields stored on an address, taken from the session. */
 function addressOwnerFields(user) {
-  const phone = normalizePhone(user.phone);
   return {
     userId: user._id,
     userEmail: String(user.email || "").trim().toLowerCase(),
-    userPhone: phone ? `+91${phone}` : "",
+    userPhone: storeMarket.phoneWithPrefix(storeMarket.normalizePhone(user.phone)),
   };
 }
 

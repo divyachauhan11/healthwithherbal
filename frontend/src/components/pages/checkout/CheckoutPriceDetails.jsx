@@ -1,3 +1,6 @@
+import { money } from "@/lib/money";
+import { IS_INTERNATIONAL_STORE } from "@/lib/store-market";
+
 /**
  * "Price Details" lines: MRP, MRP discount, coupon, shipping and total.
  * @param {object} props
@@ -23,13 +26,13 @@ export function CheckoutPriceDetails({
         {itemCount === 1 ? "Item" : "Items"})
       </h3>
       <div className="summary-line-row">
-        <span>Total MRP</span>
-        <b>₹{totalMrp.toFixed(2)}</b>
+        <span>{IS_INTERNATIONAL_STORE ? "List price total" : "Total MRP"}</span>
+        <b>{money(totalMrp)}</b>
       </div>
 
       <div className="summary-line-row discount-row">
-        <span>Discount on MRP</span>
-        <b>-₹{mrpSavings.toFixed(2)}</b>
+        <span>{IS_INTERNATIONAL_STORE ? "Discount on list price" : "Discount on MRP"}</span>
+        <b>-{money(mrpSavings)}</b>
       </div>
 
       <div className="summary-line-row coupon-discount-row">
@@ -37,7 +40,7 @@ export function CheckoutPriceDetails({
         {appliedCoupon ? (
           <b>
             {discountAmount > 0
-              ? `-₹${discountAmount.toFixed(2)}`
+              ? `-${money(discountAmount)}`
               : appliedCoupon.discountType === "free_shipping"
                 ? "Free shipping"
                 : "Applied"}
@@ -54,12 +57,12 @@ export function CheckoutPriceDetails({
 
       <div className="summary-line-row">
         <span>{shippingLabel || "Shipping"}</span>
-        <b>{shippingFee === 0 ? "FREE" : `₹${shippingFee.toFixed(2)}`}</b>
+        <b>{shippingFee === 0 ? "FREE" : money(shippingFee)}</b>
       </div>
 
       <div className="summary-line-row total-row">
         <span>Total Amount</span>
-        <b>₹{finalTotal.toFixed(2)}</b>
+        <b>{money(finalTotal)}</b>
       </div>
     </div>
   );

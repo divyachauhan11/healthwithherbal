@@ -9,6 +9,8 @@ import {
   POLICY_PAGES,
   POLICY_REMINDERS,
 } from "./content-data";
+import { money } from "@/lib/money";
+import { DEFAULT_SHIPPING_OPTIONS } from "@/lib/store-market";
 
 /** Plain mailto link of the customer-care inbox. */
 export const CONTACT_MAILTO = `mailto:${CONTACT_EMAIL}`;
@@ -27,9 +29,37 @@ export function resolveContentPage(page) {
   return hasOwn(CONTENT_PAGE_ALIASES, page) ? CONTENT_PAGE_ALIASES[page] : DEFAULT_CONTENT_PAGE;
 }
 
+/** Replace `{priorityFee}` in every text of a content value. */
+function fillPriorityFee(value, feeLabel) {
+  if (typeof value === "string") return value.replaceAll("{priorityFee}", feeLabel);
+  if (Array.isArray(value)) return value.map((item) => fillPriorityFee(item, feeLabel));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, fillPriorityFee(item, feeLabel)]));
+  }
+  return value;
+}
+
+/** Priority Shipping charge among the store's delivery options, as money. */
+function priorityFeeLabel(shippingOptions) {
+  const options = Array.isArray(shippingOptions) && shippingOptions.length ? shippingOptions : DEFAULT_SHIPPING_OPTIONS;
+  const priority = options.find((option) => option.method === "priority");
+  return money(priority ? priority.price : 0);
+}
+
+/**
+ * Copy of a content page, with the Priority Shipping charge in force.
+ * @param {string} page A key of `CONTENT_PAGES` (see {@link resolveContentPage}).
+ * @param {object[]} [shippingOptions] Delivery options from the store data.
+ * @returns {object}
+ */
+export function getContentPage(page, shippingOptions) {
+  return fillPriorityFee(CONTENT_PAGES[page], priorityFeeLabel(shippingOptions));
+}
+
 /**
  * Describe which blocks a content page renders.
  * @param {string} page Content page label, e.g. "Shipping Policy".
+ * @param {object[]} [shippingOptions] Delivery options from the store data.
  * @returns {{
  *   heroClassName: string,
  *   isStoryPage: boolean,
@@ -40,7 +70,7 @@ export function resolveContentPage(page) {
  *   showReturnContactLink: boolean,
  * }}
  */
-export function getContentPageLayout(page) {
+export function getContentPageLayout(page, shippingOptions) {
   const isPolicyPage = POLICY_PAGES.includes(page);
   return {
     heroClassName: `content-hero${hasOwn(CONTENT_HERO_MODIFIERS, page) ? CONTENT_HERO_MODIFIERS[page] : ""}`,
@@ -49,7 +79,7 @@ export function getContentPageLayout(page) {
     isContactPage: page === "Contact Us",
     isPolicyPage,
     showPolicyBreadcrumb: POLICY_BREADCRUMB_PAGES.includes(page),
-    reminders: isPolicyPage ? POLICY_REMINDERS[page] : null,
+    reminders: isPolicyPage ? fillPriorityFee(POLICY_REMINDERS[page], priorityFeeLabel(shippingOptions)) : null,
     showReturnContactLink: page === "Returns & Refunds",
   };
 }

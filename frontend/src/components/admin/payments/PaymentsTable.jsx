@@ -3,6 +3,7 @@ import { DataTable, RowActionsMenu } from "@/components/admin/tables";
 import { currency, dateLabel } from "@/components/admin/global/admin-utils";
 import { PaymentStatusSelect } from "./PaymentStatusSelect";
 import { getCustomerDisplayName } from "./payment-utils";
+import { STORE_CURRENCY } from "@/lib/store-market";
 
 /**
  * Status of the order a payment belongs to. A payment whose checkout never
@@ -30,7 +31,7 @@ export function PaymentsTable({ rows, hasPayments, onView }) {
     { key: "customer", label: "Customer", render: (payment) => <><strong>{getCustomerDisplayName(payment.customer)}</strong><small>{payment.customer?.email || "—"}</small></> },
     { key: "method", label: "Method", render: (payment) => <><strong>{String(payment.method || "—").replaceAll("_", " ")}</strong><small>{payment.gateway || "—"}</small></> },
     { key: "status", label: "Status", render: (payment) => <PaymentStatusSelect payment={payment} /> },
-    { key: "amount", label: "Amount", sortable: true, render: (payment) => <strong>{currency(payment.amount, payment.currency || "INR")}</strong> },
+    { key: "amount", label: "Amount", sortable: true, render: (payment) => <strong>{currency(payment.amount, payment.currency || STORE_CURRENCY)}</strong> },
     { key: "createdAt", label: "Date", sortable: true, render: (payment) => dateLabel(payment.createdAt) },
     { key: "actions", label: "Actions", render: (payment) => <RowActionsMenu extraActions={[{ label: "View", icon: Eye, onClick: () => onView(payment) }]} /> },
   ];

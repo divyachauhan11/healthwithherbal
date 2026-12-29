@@ -1,4 +1,5 @@
 import { CheckCircle2, RotateCcw, Star } from "lucide-react";
+import { plainMoney } from "@/lib/money";
 
 /**
  * Price column of an account order line, with review and return/exchange
@@ -13,7 +14,7 @@ import { CheckCircle2, RotateCcw, Star } from "lucide-react";
 export function OrderCardItemActions({ item, isDelivered, hasRequest, onReview, onRequestReturnExchange }) {
   return (
     <div className="order-item-actions">
-      <div className="order-item-price">₹{item.lineTotal || item.unitPrice * item.quantity}</div>
+      <div className="order-item-price">{plainMoney(item.lineTotal || item.unitPrice * item.quantity)}</div>
       {isDelivered && (
         <>
           <button type="button" className="item-review-btn" onClick={onReview} title={`Review ${item.title}`}>

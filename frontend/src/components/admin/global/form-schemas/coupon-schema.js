@@ -1,3 +1,5 @@
+import { CURRENCY_SYMBOL } from "@/lib/store-market";
+
 /**
  * Coupon form fields for `FormModal entity="coupon"`.
  * @param {{isEditing: boolean}} context
@@ -24,7 +26,7 @@ export function buildCouponSchema({ isEditing }) {
         defaultValue: "percent",
         options: [
           { value: "percent", label: "Percentage (%)" },
-          { value: "fixed", label: "Fixed amount (₹)" },
+          { value: "fixed", label: `Fixed amount (${CURRENCY_SYMBOL})` },
           { value: "free_shipping", label: "Free shipping" },
         ],
       },
@@ -39,7 +41,7 @@ export function buildCouponSchema({ isEditing }) {
       },
       {
         name: "minOrderAmount",
-        label: "Minimum order value (₹)",
+        label: `Minimum order value (${CURRENCY_SYMBOL})`,
         type: "number",
         min: 0,
         step: 0.01,

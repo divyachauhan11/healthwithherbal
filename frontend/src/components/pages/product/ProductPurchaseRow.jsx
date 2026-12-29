@@ -3,6 +3,7 @@ import { Check, Heart, ShoppingBag } from "lucide-react";
 import { AppButton } from "@/components/pages/shared/primitives";
 import { isProductOutOfStock } from "@/components/pages/shared/product-utils";
 import { QuantityStepper } from "./QuantityStepper";
+import { money } from "@/lib/money";
 
 /**
  * Quantity stepper, "Add to bag" button (with the line total) and wishlist toggle.
@@ -44,7 +45,7 @@ export function ProductPurchaseRow({
           ? "Already in your bag"
           : maxAddQuantity <= 0
             ? "OUT OF STOCK"
-            : `Add to bag · ₹${(product.price * quantity).toFixed(2)}`}
+            : `Add to bag · ${money(product.price * quantity)}`}
       </AppButton>
       <AppButton
         variant="outline"

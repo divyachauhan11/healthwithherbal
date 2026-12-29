@@ -1,4 +1,5 @@
 import { Loader2 } from "lucide-react";
+import { money } from "@/lib/money";
 
 /**
  * Primary checkout button: "Continue to payment" on the address step, then
@@ -32,7 +33,7 @@ export function CheckoutSubmitButton({
           Placing your order…
         </>
       ) : (
-        <span>Pay Now · ₹{total.toFixed(2)}</span>
+        <span>Pay Now · {money(total)}</span>
       )}
     </button>
   );

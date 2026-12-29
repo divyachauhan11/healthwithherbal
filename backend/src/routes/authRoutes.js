@@ -7,7 +7,7 @@ const { fetchExternal, readJsonResponse } = require("../utils/http");
 const brevoService = require("../services/brevoService");
 const { createUserToken } = require("../middleware/userSession");
 const { USER_ROLES } = require("../constants/roles");
-const { normalizePhone } = require("../utils/string");
+const { normalizePhone, isValidPhone, phoneMatchConditions, PHONE_HINT } = require("../services/storeMarket");
 const { safeEqual } = require("../utils/crypto");
 const { AppError } = require("../utils/appError");
 const { rateLimit } = require("express-rate-limit");
@@ -39,14 +39,10 @@ const socialLoginLimit = limiter(30, "Too many sign-in attempts. Please try agai
 const textInput = (value, maxLength = 254) =>
   typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 
-/** Filter matching a customer by the stored forms of a 10-digit phone number. */
+/** Filter matching a customer by the stored forms of their phone number. */
 const customerPhoneFilter = (cleanPhone) => ({
   role: USER_ROLES.CUSTOMER,
-  $or: [
-    { phone: cleanPhone },
-    { phone: `+91${cleanPhone}` },
-    { phone: new RegExp(`${cleanPhone}$`) },
-  ],
+  $or: phoneMatchConditions(cleanPhone),
 });
 
 /**
@@ -167,9 +163,9 @@ router.post("/login/request-otp", otpRequestLimit, async (req, res) => {
       }
     } else {
       const cleanPhone = normalizePhone(rawInput);
-      if (!cleanPhone || cleanPhone.length !== 10) {
+      if (!isValidPhone(cleanPhone)) {
         return res.status(400).json({
-          error: "Please enter a valid 10-digit mobile number or email address.",
+          error: `Please enter ${PHONE_HINT} or email address.`,
         });
       }
 
@@ -244,7 +240,7 @@ router.post("/login/verify-otp", otpVerifyLimit, async (req, res) => {
       user = await User.findOne({ email: rawInput.toLowerCase(), role: USER_ROLES.CUSTOMER });
     } else {
       const cleanPhone = normalizePhone(rawInput);
-      user = cleanPhone.length === 10 ? await User.findOne(customerPhoneFilter(cleanPhone)) : null;
+      user = isValidPhone(cleanPhone) ? await User.findOne(customerPhoneFilter(cleanPhone)) : null;
     }
 
     if (!user) {
@@ -305,9 +301,9 @@ router.post("/signup/request-otp", otpRequestLimit, async (req, res) => {
       });
     }
 
-    if (!cleanPhone || cleanPhone.length !== 10) {
+    if (!isValidPhone(cleanPhone)) {
       return res.status(400).json({
-        error: "Please enter a valid 10-digit mobile number.",
+        error: `Please enter ${PHONE_HINT}.`,
       });
     }
 
@@ -315,9 +311,7 @@ router.post("/signup/request-otp", otpRequestLimit, async (req, res) => {
     const existingUser = await User.findOne({
       $or: [
         { email: cleanEmail, role: USER_ROLES.CUSTOMER },
-        { phone: cleanPhone },
-        { phone: `+91${cleanPhone}` },
-        { phone: new RegExp(`${cleanPhone}$`) },
+        ...phoneMatchConditions(cleanPhone),
       ],
     });
 
@@ -360,9 +354,9 @@ router.post("/signup/verify-otp", otpVerifyLimit, async (req, res) => {
     const cleanName = textInput(name, 100);
     const otpStr = textInput(typeof otp === "number" ? String(otp) : otp, 6);
 
-    if (!cleanName || !cleanEmail || cleanPhone.length !== 10) {
+    if (!cleanName || !cleanEmail || !isValidPhone(cleanPhone)) {
       return res.status(400).json({
-        error: "Name, email, and 10-digit phone number are required.",
+        error: "Name, email, and a valid mobile number are required.",
       });
     }
 
@@ -386,9 +380,7 @@ router.post("/signup/verify-otp", otpVerifyLimit, async (req, res) => {
     const existingUser = await User.findOne({
       $or: [
         { email: cleanEmail, role: USER_ROLES.CUSTOMER },
-        { phone: cleanPhone },
-        { phone: `+91${cleanPhone}` },
-        { phone: new RegExp(`${cleanPhone}$`) },
+        ...phoneMatchConditions(cleanPhone),
       ],
     });
 

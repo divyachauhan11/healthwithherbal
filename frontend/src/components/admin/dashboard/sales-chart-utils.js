@@ -1,4 +1,5 @@
 import { toCalendarDateKey } from "../tables/shared/date-utils";
+import { CURRENCY_SYMBOL, IS_INTERNATIONAL_STORE } from "@/lib/store-market";
 
 /**
  * Short rupee label for the chart's y axis (₹0, ₹500, ₹1.5k, ₹2L, ₹1Cr).
@@ -6,7 +7,13 @@ import { toCalendarDateKey } from "../tables/shared/date-utils";
  * @returns {string}
  */
 export function formatYAxis(value) {
-  if (!value) return "₹0";
+  if (!value) return `${CURRENCY_SYMBOL}0`;
+  if (IS_INTERNATIONAL_STORE) {
+    // Dollars are counted in thousands and millions, not lakh and crore.
+    if (value >= 1000000) return `${CURRENCY_SYMBOL}${Number((value / 1000000).toFixed(1))}M`;
+    if (value >= 1000) return `${CURRENCY_SYMBOL}${Number((value / 1000).toFixed(1))}k`;
+    return `${CURRENCY_SYMBOL}${Math.round(value)}`;
+  }
   if (value >= 10000000) return `₹${Number((value / 10000000).toFixed(1))}Cr`;
   if (value >= 100000) return `₹${Number((value / 100000).toFixed(1))}L`;
   if (value >= 1000) return `₹${Number((value / 1000).toFixed(1))}k`;

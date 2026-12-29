@@ -4,6 +4,21 @@ export const MAX_ANNOUNCEMENTS = 12;
 /** Number of parent categories featured on the homepage. */
 export const FEATURED_CATEGORY_LIMIT = 4;
 
+/** Highest Priority Shipping charge (US$) the API accepts. */
+export const MAX_PRIORITY_SHIPPING_FEE = 500;
+
+/**
+ * A Priority Shipping charge typed by an admin, rounded to cents.
+ * @param {string|number} value
+ * @returns {number|null} null when it is not an amount from 0 to {@link MAX_PRIORITY_SHIPPING_FEE}.
+ */
+export function parsePriorityShippingFee(value) {
+  if (value === null || value === undefined || String(value).trim() === "") return null;
+  const fee = Number(value);
+  if (!Number.isFinite(fee) || fee < 0 || fee > MAX_PRIORITY_SHIPPING_FEE) return null;
+  return Number(fee.toFixed(2));
+}
+
 /** Event dispatched on `window` after the return/exchange setting is saved. */
 export const RETURN_EXCHANGE_SETTING_EVENT = "hwh-return-exchange-setting";
 

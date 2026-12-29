@@ -15,6 +15,7 @@ import {
   toAddressPayload,
   uniqueAddresses,
 } from "./checkout-utils";
+import { DEFAULT_COUNTRY } from "@/lib/store-market";
 
 /**
  * Checkout delivery-address state: the customer's saved addresses (loaded
@@ -57,7 +58,7 @@ export function useCheckoutAddresses({ currentUser }) {
     city: "",
     state: "",
     postalCode: "",
-    country: "India",
+    country: DEFAULT_COUNTRY,
   });
 
   const applyAddressToForm = (addr) => {

@@ -1,5 +1,6 @@
 import { MapPin } from "lucide-react";
 import { OrderInfoCard } from "./OrderInfoCard";
+import { DEFAULT_COUNTRY } from "@/lib/store-market";
 
 /**
  * "Delivery Address" card: recipient, address lines and contact details.
@@ -16,7 +17,7 @@ export function OrderDeliveryAddressCard({ address }) {
       <p className="address-lines">
         {address.street} <br />
         {address.city}, {address.postalCode} <br />
-        {address.country || "India"}
+        {address.country || DEFAULT_COUNTRY}
       </p>
       {address.phone && (
         <div className="contact-row">

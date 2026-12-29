@@ -8,9 +8,11 @@ import {
   CheckoutOrderSummary,
   CheckoutPaymentStep,
   CheckoutRemoveAddressModal,
+  CheckoutShippingMethod,
   useCheckout,
 } from "@/components/pages/checkout";
-import { DOMESTIC_SHIPPING_OPTION } from "@/components/pages/cart/cart-utils";
+import { DEFAULT_SHIPPING_OPTION } from "@/components/pages/cart/cart-utils";
+import { IS_INTERNATIONAL_STORE } from "@/lib/store-market";
 
 /**
  * Checkout page: delivery address step, then PayU payment beside the order summary.
@@ -20,7 +22,9 @@ import { DOMESTIC_SHIPPING_OPTION } from "@/components/pages/cart/cart-utils";
  * @param {object[]} [props.products] Store products.
  * @param {object[]} [props.coupons] Store coupons offered as chips.
  * @param {object|null} [props.currentUser] Signed-in customer.
- * @param {object} [props.shippingOption] Delivery option (one flat charge within India).
+ * @param {object} [props.shippingOption] Delivery option charged on the order.
+ * @param {object[]} [props.shippingOptions] Delivery options of the store; more than one shows the shipping method choice.
+ * @param {(option: object) => void} [props.onSelectShipping] Chooses a delivery option.
  * @param {(page: string) => void} [props.navigate] Storefront navigation.
  * @param {(label: string) => void} [props.openContent] Opens a content page.
  */
@@ -29,7 +33,9 @@ export function CheckoutPage({
   products = [],
   coupons = [],
   currentUser = null,
-  shippingOption = DOMESTIC_SHIPPING_OPTION,
+  shippingOption = DEFAULT_SHIPPING_OPTION,
+  shippingOptions = [],
+  onSelectShipping,
   initialCoupon = null,
   onCouponChange,
   orderNote = "",
@@ -43,6 +49,7 @@ export function CheckoutPage({
     submitting,
     lineItems,
     totals,
+    shippingOption: chargedShippingOption,
     coupon,
     addresses,
     payment,
@@ -73,6 +80,15 @@ export function CheckoutPage({
             />
           )}
 
+          {shippingOptions.length > 1 && onSelectShipping && (
+            <CheckoutShippingMethod
+              options={shippingOptions}
+              selectedMethod={chargedShippingOption.method}
+              onSelect={onSelectShipping}
+              disabled={submitting}
+            />
+          )}
+
           <form id={CHECKOUT_FORM_ID} onSubmit={placeOrder}>
             {step === "payment" && (
               <CheckoutPaymentStep
@@ -92,7 +108,7 @@ export function CheckoutPage({
           orderNote={orderNote}
           coupon={coupon}
           totals={totals}
-          shippingLabel="Delivery charge"
+          shippingLabel={IS_INTERNATIONAL_STORE ? chargedShippingOption.name : "Delivery charge"}
           error={error}
           onOpenContent={openContent}
           step={step}

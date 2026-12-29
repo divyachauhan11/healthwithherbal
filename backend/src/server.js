@@ -12,14 +12,21 @@ const app = require("./app");
 const { connectDatabase } = require("./db");
 const { syncAllProductRatings } = require("./utils/syncRatings");
 const { warmStoreInit } = require("./services/storeInitService");
+const { assertDatabaseMatchesMarket } = require("./services/storeMarket");
+const Order = require("./models/Order");
+const Payment = require("./models/Payment");
 
 /** Time open requests get to finish before the process exits anyway. */
 const SHUTDOWN_GRACE_MS = 10000;
 
 async function start() {
   await connectDatabase();
+  // The Indian and the international store each have their own database.
+  await assertDatabaseMatchesMarket({ Order, Payment });
   const server = app.listen(config.port, () =>
-    console.log(`Healthwithherbal API listening on port ${config.port} (${config.nodeEnv})`),
+    console.log(
+      `Healthwithherbal API (${config.storeMarket} store, ${config.storeCurrency}) listening on port ${config.port} (${config.nodeEnv})`,
+    ),
   );
   // Keep idle connections open longer than the proxies in front of the API
   // (the Next.js `/api` rewrite, nginx, a load balancer). With Node's 5 s

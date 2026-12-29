@@ -8,6 +8,7 @@ import {
   getSuggestedRefund,
   isReturnTypeRequest,
 } from "./returns-utils";
+import { CURRENCY_SYMBOL } from "@/lib/store-market";
 
 /**
  * "Refund tracking" form section. Fields are disabled for exchanges, and amount/method
@@ -32,7 +33,7 @@ export function ReturnReviewRefund({ request, form, onFieldChange, onRefundStatu
           </select>
         </label>
         <label>Refund amount
-          <div className="return-review-money-input"><span>₹</span><input type="number" min="0" step="0.01" max={suggestedRefund || undefined} required={isReturnRequest && tracksRefund} disabled={!isReturnRequest || !tracksRefund} value={form.refundAmount ?? ""} onChange={onFieldChange("refundAmount")} placeholder="0.00" /></div>
+          <div className="return-review-money-input"><span>{CURRENCY_SYMBOL}</span><input type="number" min="0" step="0.01" max={suggestedRefund || undefined} required={isReturnRequest && tracksRefund} disabled={!isReturnRequest || !tracksRefund} value={form.refundAmount ?? ""} onChange={onFieldChange("refundAmount")} placeholder="0.00" /></div>
         </label>
         <label>Refund method
           <select required={isReturnRequest && tracksRefund} disabled={!isReturnRequest || !tracksRefund} value={tracksRefund ? (form.refundMethod || "not_applicable") : "not_applicable"} onChange={onFieldChange("refundMethod")}>

@@ -7,6 +7,7 @@ import { OrderRowActions } from "./OrderRowActions";
 import { OrderShipmentCell } from "./OrderShipmentCell";
 import { OrderStatusSelect } from "./OrderStatusSelect";
 import { compareOrderCustomers, compareOrderTotals } from "./order-utils";
+import { STORE_CURRENCY, orderShippingName } from "@/lib/store-market";
 
 function OrderNoteCell({ note }) {
   const text = String(note || "").trim();
@@ -75,7 +76,15 @@ export function getOrderColumns({ compact, onView, onInvoice, onStatusChange, on
       sortable: true,
       sortFn: compareOrderTotals,
       render: (order) => (
-        <b>{currency(order.total, order.currency || "INR")}</b>
+        <>
+          <b>{currency(order.total, order.currency || STORE_CURRENCY)}</b>
+          {/* International store: which orders must go out by Priority Shipping. */}
+          {orderShippingName(order) && (
+            <small className={`order-shipping-tag ${order.shippingMethod === "priority" ? "priority" : ""}`}>
+              {order.shippingMethod === "priority" ? "Priority" : "Standard"}
+            </small>
+          )}
+        </>
       ),
     },
     {

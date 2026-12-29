@@ -1,6 +1,7 @@
 const { USER_ROLES } = require("../constants/roles");
 const { ORDER_STATUSES, PAYMENT_STATUSES } = require("../constants/statuses");
 const { validateObjectId } = require("../middleware/validateObjectId");
+const config = require("../config");
 
 function registerAdminCustomerRoutes({ router, asyncHandler, Order, User, Payment, Address }) {
   router.get(
@@ -31,7 +32,7 @@ function registerAdminCustomerRoutes({ router, asyncHandler, Order, User, Paymen
     "/payments/:id",
     validateObjectId("id", { message: "Invalid payment ID." }),
     asyncHandler(async (req, res) => {
-    const { method, gateway = "", gatewayTxnId = "", amount, currency = "INR", status, paidAt = null } = req.body || {};
+    const { method, gateway = "", gatewayTxnId = "", amount, currency = config.storeCurrency, status, paidAt = null } = req.body || {};
     const numericAmount = Number(amount);
     const paidDate = paidAt ? new Date(paidAt) : null;
     if (

@@ -1,8 +1,17 @@
-export const currency = (value, code = "INR") =>
-  new Intl.NumberFormat("en-IN", {
+import { STORE_CURRENCY } from "@/lib/store-market";
+
+/** Locale that groups digits the way an amount's currency is usually written. */
+const moneyLocale = (code) => (code === "INR" ? "en-IN" : "en-US");
+
+/**
+ * Format an amount in a currency (this store's by default). Rupees are shown
+ * without paise; other currencies keep their cents.
+ */
+export const currency = (value, code = STORE_CURRENCY) =>
+  new Intl.NumberFormat(moneyLocale(code), {
     style: "currency",
     currency: code,
-    maximumFractionDigits: 0,
+    maximumFractionDigits: code === "INR" ? 0 : 2,
   }).format(Number(value || 0));
 export const dateLabel = (value) =>
   value
@@ -12,9 +21,9 @@ export const dateLabel = (value) =>
         year: "numeric",
       })
     : "—";
-/** Format an amount as an en-IN currency value with exactly two decimals. */
-export const currencyFixed = (value, code = "INR") =>
-  new Intl.NumberFormat("en-IN", {
+/** Format an amount as a currency value with exactly two decimals. */
+export const currencyFixed = (value, code = STORE_CURRENCY) =>
+  new Intl.NumberFormat(moneyLocale(code), {
     style: "currency",
     currency: code,
     minimumFractionDigits: 2,

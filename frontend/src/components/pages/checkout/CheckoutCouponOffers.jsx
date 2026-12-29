@@ -1,4 +1,5 @@
 import { couponHeadline, couponTerms } from "@/components/pages/cart/cart-utils";
+import { groupedMoney } from "@/lib/money";
 
 /**
  * "Available offers": one card per store coupon with its code, what it gives,
@@ -34,7 +35,7 @@ export function CheckoutCouponOffers({ coupons, subtotal = 0, onApply }) {
                 )}
                 {shortfall > 0 && (
                   <p className="checkout-coupon-offer-note">
-                    Add ₹{Math.ceil(shortfall).toLocaleString("en-IN")} more to use this offer.
+                    Add {groupedMoney(Math.ceil(shortfall))} more to use this offer.
                   </p>
                 )}
               </div>

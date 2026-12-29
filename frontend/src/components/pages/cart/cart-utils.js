@@ -2,21 +2,34 @@
  * Pure helpers shared by the cart drawer (and the checkout totals).
  */
 
+import { formatMoney, groupedMoney, plainMoney } from "@/lib/money";
+import { DEFAULT_SHIPPING_OPTIONS, IS_INTERNATIONAL_STORE, STORE_LOCALE } from "@/lib/store-market";
+
 /** Delay (ms) before the drawer pushes cart changes to the backend. */
 export const CART_SYNC_DELAY_MS = 600;
 
 /**
- * Format an amount in the drawer's rupee style, e.g. `Rs. 1,139.00`.
+ * Format an amount in the drawer's style: `Rs. 1,139.00` in the Indian
+ * store, `$1,139.00` in the international store.
  * @param {number|string} val
  * @returns {string}
  */
 export const formatPrice = (val) => {
   const num = Number(val || 0);
+  if (IS_INTERNATIONAL_STORE) return formatMoney(num);
   return `Rs. ${num.toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
 };
+
+/**
+ * A coupon amount as stored, in the drawer's style: `Rs. 150` or `$5.00`.
+ * @param {number|string} value
+ * @returns {string}
+ */
+export const amountLabel = (value) =>
+  IS_INTERNATIONAL_STORE ? plainMoney(value) : `Rs. ${value}`;
 
 /**
  * MRP shown by the drawer: the product's `original` price, or the selling
@@ -145,28 +158,45 @@ export const DOMESTIC_SHIPPING_OPTION = Object.freeze({
 });
 
 /**
+ * Delivery option a bag starts with: the Indian store's only option, or the
+ * international store's free Standard Shipping.
+ */
+export const DEFAULT_SHIPPING_OPTION = IS_INTERNATIONAL_STORE
+  ? DEFAULT_SHIPPING_OPTIONS[0]
+  : DOMESTIC_SHIPPING_OPTION;
+
+/**
  * Default shipping option for a destination country (a new object per call).
+ * The international store charges the same whatever the country.
  * @param {string} country
  * @returns {{method: string, name: string, price: number, estimatedDays: string}}
  */
 export const defaultShippingOptionFor = (country) =>
-  country === "India"
-    ? { ...DOMESTIC_SHIPPING_OPTION }
-    : { method: "international_express", name: "International Express", price: 450, estimatedDays: "7-10 business days" };
+  IS_INTERNATIONAL_STORE
+    ? { ...DEFAULT_SHIPPING_OPTIONS[0] }
+    : country === "India"
+      ? { ...DOMESTIC_SHIPPING_OPTION }
+      : { method: "international_express", name: "International Express", price: 450, estimatedDays: "7-10 business days" };
 
 /**
- * Estimated delivery window, 3 to 5 days from now, as "21 November" labels.
- * @returns {{start: string, end: string}}
+ * Estimated delivery shown under a bag item. The Indian store shows a window
+ * 3 to 5 days from now as "21 November" labels; the international store
+ * shows the delivery time of the chosen shipping option as `text`.
+ * @param {{name?: string, estimatedDays?: string}} [shippingOption] Chosen delivery option.
+ * @returns {{start: string, end: string, text?: string}}
  */
-export function estimateDeliveryWindow() {
+export function estimateDeliveryWindow(shippingOption) {
   const today = new Date();
   const d1 = new Date(today.getTime() + 3 * 24 * 60 * 60 * 1000);
   const d2 = new Date(today.getTime() + 5 * 24 * 60 * 60 * 1000);
   const opts = { day: "numeric", month: "long" };
-  return {
+  const window = {
     start: d1.toLocaleDateString("en-IN", opts),
     end: d2.toLocaleDateString("en-IN", opts),
   };
+  if (!IS_INTERNATIONAL_STORE) return window;
+  const option = shippingOption?.estimatedDays ? shippingOption : DEFAULT_SHIPPING_OPTIONS[0];
+  return { ...window, text: `Estimated delivery in ${option.estimatedDays} with ${option.name}.` };
 }
 
 /**
@@ -200,8 +230,8 @@ export const toCouponOffers = (coupons) =>
     description: c.description || "",
   }));
 
-/** Whole rupees with Indian digit grouping, e.g. `₹1,499`. */
-const rupees = (value) => `₹${(Number(value) || 0).toLocaleString("en-IN")}`;
+/** Amount with digit grouping, e.g. `₹1,499` or `$25`. */
+const rupees = groupedMoney;
 
 /**
  * What a coupon gives, in words, e.g. `10% off (up to ₹200)`, `₹150 off`
@@ -230,7 +260,7 @@ export function couponTerms(coupon) {
   const expiry = coupon.expiresAt ? new Date(coupon.expiresAt) : null;
   if (expiry && !Number.isNaN(expiry.getTime())) {
     // Expiry dates are stored as UTC calendar dates.
-    terms.push(`Valid till ${expiry.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}`);
+    terms.push(`Valid till ${expiry.toLocaleDateString(STORE_LOCALE, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}`);
   }
   return terms;
 }
@@ -246,7 +276,7 @@ export const couponOffLabel = (coupon, freeShippingLabel) =>
     ? `${coupon.discountValue}% OFF`
     : coupon.discountType === "free_shipping"
       ? freeShippingLabel
-      : `Rs. ${coupon.discountValue} OFF`;
+      : `${amountLabel(coupon.discountValue)} OFF`;
 
 /**
  * What a coupon saves, for the "applied" message, e.g. `10%` or `Rs. 150`.
@@ -258,7 +288,7 @@ export const couponSavingsLabel = (coupon) =>
     ? `${coupon.discountValue}%`
     : coupon.discountType === "free_shipping"
       ? "Free Shipping"
-      : `Rs. ${coupon.discountValue}`;
+      : amountLabel(coupon.discountValue);
 
 /**
  * One-line postal address (line1, line2, city, state, PIN, country).

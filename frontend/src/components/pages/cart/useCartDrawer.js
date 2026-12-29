@@ -29,6 +29,7 @@ import { useCartSync } from "./useCartSync";
  *   share: {url: string, copied: boolean, copy: () => void},
  *   discount: ReturnType<typeof useCartCoupons>,
  *   shipping: ReturnType<typeof useCartShippingEstimate>,
+ *   shippingChoice: {options: object[], selectedMethod: string, select: (option: object) => void},
  * }}
  */
 export function useCartDrawer({
@@ -37,6 +38,7 @@ export function useCartDrawer({
   coupons,
   currentUser,
   shippingOption,
+  shippingOptions = [],
   onSelectShipping,
   onAdd,
   changeQuantity,
@@ -87,7 +89,10 @@ export function useCartDrawer({
   const toPay = Math.max(0, rawSellingTotal - couponDiscount + shippingCost);
   const totalSaved = itemSavings + couponDiscount;
 
-  const deliveryDates = useMemo(() => estimateDeliveryWindow(), []);
+  const deliveryDates = useMemo(
+    () => estimateDeliveryWindow(shippingOption),
+    [shippingOption],
+  );
 
   const recommendedProducts = useMemo(
     () => pickRecommendedProducts(products, cart),
@@ -135,6 +140,12 @@ export function useCartDrawer({
     recommendedProducts,
     addRecommended,
     totals: { rawMrpTotal, itemSavings, couponDiscount, shippingCost, toPay, totalSaved },
+    // Delivery options the shopper can choose between (international store).
+    shippingChoice: {
+      options: shippingOptions,
+      selectedMethod: shippingOption.method,
+      select: onSelectShipping,
+    },
     showBreakdown,
     toggleBreakdown: () => setShowBreakdown((prev) => !prev),
     note: {

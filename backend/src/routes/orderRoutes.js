@@ -29,6 +29,7 @@ const { createOrderReceipt, isValidOrderReceipt } = require("../utils/orderRecei
 const { invalidateStoreInit } = require("../services/storeInitService");
 const { clearAccountCart } = require("../services/accountCartService");
 const { sendOrderConfirmationOnce } = require("../services/orderEmailService");
+const storeMarket = require("../services/storeMarket");
 const {
   ORDER_STATUSES,
   PAYMENT_STATUSES,
@@ -111,7 +112,7 @@ const createOrderSchema = z.object({
   phone: z.string().trim().max(20).optional(),
   orderNote: z.string().trim().max(1000).optional(),
   shippingMethod: z
-    .enum(["standard", "express", "international_express"])
+    .enum(["standard", "express", "international_express", "priority"])
     .optional(),
   items: z
     .array(
@@ -321,7 +322,7 @@ router.post(
       `Email: ${cleanEmail}`,
       `Phone: ${shipping.phone || order.customer?.phone || "Not provided"}`,
       `Delivery address: ${address}`,
-      `Order total: ${order.total} ${order.currency || "INR"}`,
+      `Order total: ${order.total} ${order.currency || storeMarket.CURRENCY}`,
       ...(order.couponCode ? [`Coupon applied: ${order.couponCode}`] : []),
       `Reason: ${reason || "Not provided"}`,
       ...(photoUrls.length ? ["", "Photo links:", ...photoUrls] : []),
@@ -417,6 +418,14 @@ router.post(
           "PayU sandbox credentials and a public HTTPS callback URL are required before online payments can be enabled.",
       });
     }
+    if (storeMarket.IS_INTERNATIONAL) {
+      // Parcels abroad go by post, which needs a mobile number and a
+      // deliverable address on every order, whoever placed it.
+      const detailsError =
+        storeMarket.validatePhoneInput(data.phone || data.customer.phone) ||
+        storeMarket.validateRegionInput(data.customer);
+      if (detailsError) return res.status(400).json({ error: detailsError });
+    }
     const requested = data.items;
     const quantityTotal = requested.reduce(
       (sum, item) => sum + item.quantity,
@@ -475,19 +484,19 @@ router.post(
     const subtotal = Number(
       items.reduce((sum, item) => sum + item.lineTotal, 0).toFixed(2),
     );
-    const country = data.customer.country.trim().toLowerCase();
-    const isDomestic = country === "india";
-    const shippingMethod = pricingService.resolveShippingMethod({
+    // The fee is always worked out here, never taken from the request.
+    const shippingChoice = storeMarket.resolveOrderShipping({
+      country: data.customer.country,
       requestedMethod: data.shippingMethod,
-      isDomestic,
+      priorityFee: storeMarket.IS_INTERNATIONAL
+        ? await storeMarket.getPriorityShippingFee()
+        : undefined,
     });
-    if (!shippingMethod) {
-      return res.status(400).json({
-        error:
-          "Choose a delivery option that matches the shipping destination.",
-      });
+    if (shippingChoice.error) {
+      return res.status(400).json({ error: shippingChoice.error });
     }
-    let shipping = pricingService.deliveryChargeFor({ isDomestic });
+    const shippingMethod = shippingChoice.method;
+    let shipping = shippingChoice.fee;
     let discount = 0;
     let couponCode = undefined;
     let reservedCouponId = null;
@@ -569,6 +578,7 @@ router.post(
       discount,
       total,
       paymentMethod,
+      currency: storeMarket.CURRENCY,
       status: ORDER_STATUSES[0],
     };
     try {
@@ -578,7 +588,7 @@ router.post(
         gateway: "payu",
         method: paymentMethod,
         amount: total,
-        currency: "INR",
+        currency: storeMarket.CURRENCY,
         status: PAYMENT_STATUSES[0],
       });
     } catch (error) {

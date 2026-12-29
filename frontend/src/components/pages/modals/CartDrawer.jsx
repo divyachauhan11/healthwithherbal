@@ -12,7 +12,8 @@ import {
   CartToolbar,
   useCartDrawer,
 } from "@/components/pages/cart";
-import { DOMESTIC_SHIPPING_OPTION } from "@/components/pages/cart/cart-utils";
+import { DEFAULT_SHIPPING_OPTION } from "@/components/pages/cart/cart-utils";
+import { IS_INTERNATIONAL_STORE } from "@/lib/store-market";
 
 /**
  * Cart drawer: line items, cart tools (share, order note, shipping estimate,
@@ -31,7 +32,8 @@ import { DOMESTIC_SHIPPING_OPTION } from "@/components/pages/cart/cart-utils";
  * @param {(message: string) => void} [props.notify] Shows a toast.
  * @param {object|null} [props.currentUser] Signed-in customer.
  * @param {object} [props.shippingOption] Delivery option charged on the bag.
- * @param {(option: object) => void} [props.onSelectShipping] Sets the delivery option for the estimated destination.
+ * @param {object[]} [props.shippingOptions] Delivery options of the store (the international store offers a choice).
+ * @param {(option: object) => void} [props.onSelectShipping] Sets the delivery option.
  */
 export function CartDrawer({
   cart = [],
@@ -46,7 +48,8 @@ export function CartDrawer({
   onAdd,
   notify,
   currentUser,
-  shippingOption = DOMESTIC_SHIPPING_OPTION,
+  shippingOption = DEFAULT_SHIPPING_OPTION,
+  shippingOptions = [],
   onSelectShipping = () => {},
   initialCoupon = null,
   onCouponChange,
@@ -68,8 +71,9 @@ export function CartDrawer({
     share,
     discount,
     shipping,
+    shippingChoice,
   } = useCartDrawer({
-    cart, products, coupons, currentUser, shippingOption,
+    cart, products, coupons, currentUser, shippingOption, shippingOptions,
     onSelectShipping, onAdd, changeQuantity, notify, initialCoupon, onCouponChange,
     initialNote, onOrderNoteChange,
   });
@@ -112,6 +116,7 @@ export function CartDrawer({
                 totals={totals}
                 appliedCoupon={discount.appliedCoupon}
                 showBreakdown={showBreakdown}
+                shippingLabel={IS_INTERNATIONAL_STORE ? shippingOption.name : undefined}
                 onToggleBreakdown={toggleBreakdown}
                 onCheckout={() => {
                   close();
@@ -149,6 +154,7 @@ export function CartDrawer({
           <CartShippingPanel
             showSavedAddresses={Boolean(currentUser)}
             estimate={shipping}
+            choice={shippingChoice}
             onClose={closeModal}
           />
         )}

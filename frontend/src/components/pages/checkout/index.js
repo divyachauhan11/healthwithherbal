@@ -13,6 +13,7 @@ export { CheckoutPriceDetails } from "./CheckoutPriceDetails";
 export { CheckoutProgress } from "./CheckoutProgress";
 export { CheckoutRemoveAddressModal } from "./CheckoutRemoveAddressModal";
 export { CheckoutSavedAddresses } from "./CheckoutSavedAddresses";
+export { CheckoutShippingMethod } from "./CheckoutShippingMethod";
 export { CheckoutSubmitButton } from "./CheckoutSubmitButton";
 export { CheckoutSummaryItem } from "./CheckoutSummaryItem";
 export { CheckoutTermsNote } from "./CheckoutTermsNote";

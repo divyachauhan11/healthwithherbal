@@ -49,6 +49,18 @@ function buildPaymentRequest({ config, order, callbackUrl }) {
     udf4: "",
     udf5: "",
   };
+  // A charge in another currency needs multi-currency (international
+  // payments) enabled on the PayU merchant account; PayU then also requires
+  // the payer's name and billing address. None of these is part of the hash.
+  if (order.currency && order.currency !== "INR") {
+    fields.transactionCurrency = order.currency;
+    fields.lastname = order.customer.lastName || "";
+    fields.address1 = String(order.customer.street || "").slice(0, 100);
+    fields.city = order.customer.city || "";
+    fields.state = order.customer.state || "";
+    fields.country = order.customer.country || "";
+    fields.zipcode = order.customer.postalCode || "";
+  }
   fields.hash = sha512(
     `${fields.key}|${fields.txnid}|${fields.amount}|${fields.productinfo}|${fields.firstname}|${fields.email}|||||||||||${credentials.salt}`,
   );

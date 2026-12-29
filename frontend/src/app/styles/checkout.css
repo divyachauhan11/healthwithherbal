@@ -624,6 +624,106 @@
   cursor: pointer;
 }
 
+/* Standard / Priority shipping choice (checkout and the bag's shipping panel) */
+.shipping-method-picker {
+  display: grid;
+  gap: 10px;
+}
+
+/* The selectors carry the picker class so that form styles of the page the
+   picker sits in (checkout labels and inputs) do not restyle it. */
+.shipping-method-picker label.shipping-method-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1.5px solid #e8ddd0;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--forest-deep);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.shipping-method-picker label.shipping-method-option:hover {
+  border-color: var(--gold);
+}
+
+.shipping-method-picker label.shipping-method-option.selected {
+  border-color: var(--forest);
+  background: var(--white);
+}
+
+.shipping-method-picker label.shipping-method-option:has(input:focus-visible) {
+  outline: 3px solid rgba(74, 36, 19, 0.25);
+  outline-offset: 2px;
+}
+
+.shipping-method-picker .shipping-method-option input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  accent-color: var(--forest);
+  cursor: pointer;
+}
+
+.shipping-method-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.shipping-method-copy strong {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.shipping-method-copy small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.shipping-method-price {
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.checkout-shipping-method {
+  margin: 0 0 8px;
+}
+
+.checkout-shipping-method-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cart-shipping-intro {
+  margin: 0;
+  color: #5b4a3c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shipping-method-option {
+    transition: none;
+  }
+}
+
 .checkout-payment-box {
   display: block;
   width: 100%;

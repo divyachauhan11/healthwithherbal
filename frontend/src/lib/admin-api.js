@@ -294,6 +294,16 @@ export const fetchAdminReturnExchangeSetting = (token) =>
 export const saveAdminReturnExchangeSetting = (enabled, token) =>
   adminRequest("/settings/return-exchange", { token, method: "PUT", body: { enabled } });
 
+/**
+ * @returns {Promise<{market: string, currency: string, editable: boolean, priorityShippingFee: number|null, options: object[]}>}
+ *   Delivery options of this store and its Priority Shipping charge.
+ */
+export const fetchAdminShippingSettings = (token) => adminRequest("/settings/shipping", { token });
+
+/** Set the Priority Shipping charge (international store). */
+export const saveAdminShippingSettings = (body, token) =>
+  adminRequest("/settings/shipping", { token, method: "PUT", body });
+
 /** @returns {Promise<{announcements: string[]}>} Storefront announcement bar messages. */
 export const fetchAdminAnnouncements = (token) => adminRequest("/settings/announcements", { token });
 

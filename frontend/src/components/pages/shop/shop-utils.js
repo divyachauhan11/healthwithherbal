@@ -2,6 +2,9 @@
  * Pure helpers for the shop page: filter options, counts, filtering and sorting.
  */
 
+import { groupedMoney } from "@/lib/money";
+import { IS_INTERNATIONAL_STORE } from "@/lib/store-market";
+
 /** Sort options of the results toolbar. */
 export const SHOP_SORT_OPTIONS = ["Featured", "Price: Low to high", "Price: High to low", "Top rated", "Newest"];
 
@@ -39,10 +42,13 @@ export function buildShopViewQuery({ view, selectedFacet = "", categoryViewNames
 
 /**
  * Slider step for a price range: fine for a narrow range, coarser for a wide one.
+ * Dollar prices span a much smaller range than rupee prices, so the
+ * international store has a one-dollar step for narrow ranges.
  * @param {number} span Highest minus lowest price.
  * @returns {number}
  */
-export const priceStep = (span) => (span <= 500 ? 5 : span <= 2000 ? 10 : span <= 10000 ? 50 : 100);
+export const priceStep = (span) =>
+  IS_INTERNATIONAL_STORE && span <= 100 ? 1 : span <= 500 ? 5 : span <= 2000 ? 10 : span <= 10000 ? 50 : 100;
 
 /**
  * Ends of the price slider for a view: its lowest and highest price, widened
@@ -78,8 +84,8 @@ export function normalizePriceRange(price, bounds) {
   };
 }
 
-/** Rupee amount without decimals, e.g. "₹1,250". */
-export const formatShopPrice = (value) => `₹${Math.round(Number(value) || 0).toLocaleString("en-IN")}`;
+/** Amount in the store's currency without decimals, e.g. "₹1,250". */
+export const formatShopPrice = (value) => groupedMoney(Math.round(Number(value) || 0));
 
 /** Build the backend request from the exact selected filters. */
 export function buildShopQuery({

@@ -52,7 +52,7 @@ router.post(
     ) {
       return res.status(503).json({
         error:
-          "Online message sending is not configured yet. Please email healthwithherbal.sales@gmail.com directly.",
+          `Online message sending is not configured yet. Please email ${config.contactEmail} directly.`,
       });
     }
 

@@ -5,5 +5,5 @@ import { currency } from "../global/admin-utils";
  * @param {{day: {revenue: number, orders: number}, label: string}} props
  */
 export function ChartBarTooltip({ day, label }) {
-  return <div className="chart-bar-tooltip"><span className="tooltip-amount">{currency(day.revenue, "INR")}</span><span className="tooltip-sub">{day.orders} {day.orders === 1 ? "order" : "orders"} · {label}</span></div>;
+  return <div className="chart-bar-tooltip"><span className="tooltip-amount">{currency(day.revenue)}</span><span className="tooltip-sub">{day.orders} {day.orders === 1 ? "order" : "orders"} · {label}</span></div>;
 }

@@ -12,7 +12,7 @@ const { attachBlogMetrics } = require("../utils/blogMetrics");
 const { createCachedLoader } = require("../utils/cachedLoader");
 const { serializeProduct, PRODUCT_SUMMARY_SELECT } = require("../utils/productQuery");
 const { BLOG_POST_STATUSES } = require("../constants/statuses");
-const { DOMESTIC_DELIVERY_CHARGE } = require("./pricingService");
+const storeMarket = require("./storeMarket");
 
 /** Active leaf categories (those that are not a parent of another category). */
 async function getStoreCategories() {
@@ -43,7 +43,7 @@ async function getStoreNavigationCategories() {
  * @returns {Promise<object>}
  */
 async function buildStoreInit() {
-  const [productGroups, categories, navigationCategories, brands, coupons, blogs, reviews, announcementSetting, featuredCategorySetting, returnExchangeSetting] =
+  const [productGroups, categories, navigationCategories, brands, coupons, blogs, reviews, announcementSetting, featuredCategorySetting, returnExchangeSetting, priorityShippingFee] =
     await Promise.all([
       // Bounded homepage sections; the shop loads the catalogue page by page
       // from /api/products.
@@ -74,7 +74,9 @@ async function buildStoreInit() {
       StoreSetting.findOne({ key: "announcements" }).lean(),
       StoreSetting.findOne({ key: "featuredParentCategories" }).lean(),
       StoreSetting.findOne({ key: "returnExchangeEnabled" }).lean(),
+      storeMarket.getPriorityShippingFee(),
     ]);
+  const shippingOptions = storeMarket.shippingOptions({ priorityFee: priorityShippingFee });
 
   const blogsWithMetrics = await attachBlogMetrics(blogs);
 
@@ -106,10 +108,14 @@ async function buildStoreInit() {
     coupons,
     announcements: Array.isArray(announcementSetting?.value) ? announcementSetting.value : [],
     returnExchangeEnabled: returnExchangeSetting?.value !== false,
+    market: config.storeMarket,
+    currency: storeMarket.CURRENCY,
     shippingConfig: {
       freeShippingThreshold: null,
-      defaultStandardRate: DOMESTIC_DELIVERY_CHARGE,
-      currency: "INR",
+      defaultStandardRate: shippingOptions[0].price,
+      currency: storeMarket.CURRENCY,
+      // Delivery options the shopper chooses from, cheapest first.
+      options: shippingOptions,
     },
     blogs: blogsWithMetrics.map((b) => ({
       ...b,

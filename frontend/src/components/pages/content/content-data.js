@@ -5,7 +5,32 @@
  *
  * Each entry: `{ eyebrow, title, intro, purpose?, sections: [{ title, summary?,
  * copy, destinations?, note?, steps? }] }`.
+ *
+ * `{priorityFee}` in a text stands for the Priority Shipping charge, which
+ * is set in the admin portal; `getContentPage` fills it in.
  */
+
+import { CONTACT_EMAIL, IS_INTERNATIONAL_STORE } from "@/lib/store-market";
+
+/** "Shipping charges" section of the shipping policy, per store. */
+const SHIPPING_CHARGES_SECTION = IS_INTERNATIONAL_STORE
+  ? {
+      title: "Shipping charges",
+      summary:
+        "Standard Airmail shipping is free on all orders; Priority Shipping is {priorityFee} per order.",
+      copy: "You choose the shipping method when you place your order:",
+      steps: [
+        "Standard Airmail – Standard Airmail shipping is FREE for all orders. You can track the shipment with the tracking information provided to you.",
+        "Priority Shipping – only if you require priority shipping, the charge is {priorityFee} per order. You can track the shipment with the tracking information provided to you.",
+      ],
+    }
+  : {
+      title: "Shipping charges and tracking",
+      summary:
+        "A flat delivery charge of ₹100 applies to every order.",
+      copy: "A flat delivery charge of ₹100 is added to every order, whatever the order value. Once your order is shipped, the courier name and tracking number are shown on your order page so that you can track the shipment.",
+    };
+
 export const CONTENT_PAGES = {
   "Shipping Policy": {
     eyebrow: "Delivery information",
@@ -25,12 +50,7 @@ export const CONTENT_PAGES = {
           "Please provide your mobile number when you make payment; it is mandatory for standard shipping services.",
         copy: "Kindly provide your mobile number whenever you make payment because it is mandatory for standard shipping services to ship the article.",
       },
-      {
-        title: "Shipping charges and tracking",
-        summary:
-          "A flat delivery charge of ₹100 applies to every order.",
-        copy: "A flat delivery charge of ₹100 is added to every order, whatever the order value. Once your order is shipped, the courier name and tracking number are shown on your order page so that you can track the shipment.",
-      },
+      SHIPPING_CHARGES_SECTION,
       {
         title: "Standard shipping method",
         summary:
@@ -321,7 +341,9 @@ export const POLICY_REMINDERS = {
   ],
   "Shipping Policy": [
     ["Worldwide shipping", "Ships through India Post"],
-    ["Flat ₹100 delivery charge", "Tracking details are provided"],
+    IS_INTERNATIONAL_STORE
+      ? ["Free standard shipping", "Priority Shipping is {priorityFee} per order"]
+      : ["Flat ₹100 delivery charge", "Tracking details are provided"],
     ["Mobile number required", "Needed for standard shipping"],
   ],
   "Returns & Refunds": [
@@ -352,7 +374,7 @@ export const STORY_HEADINGS = {
 };
 
 /** Customer-care email used by the contact page and its mailto fallback. */
-export const CONTACT_EMAIL = "healthwithherbal.sales@gmail.com";
+export { CONTACT_EMAIL };
 
 /** Business card shown on the Contact Us page. */
 export const CONTACT_BUSINESS = {

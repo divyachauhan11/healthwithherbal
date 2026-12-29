@@ -1,20 +1,22 @@
+import { CURRENCY_SYMBOL, STORE_CURRENCY } from "@/lib/store-market";
+
 /**
  * Amount in the given currency with up to two decimals; falls back to a rupee string when
  * the currency code is not supported.
  * @param {number|string} amount
- * @param {string} [currency="INR"]
+ * @param {string} [currency] Defaults to this store's currency.
  * @returns {string}
  */
-export const formatCustomerMoney = (amount, currency = "INR") => {
+export const formatCustomerMoney = (amount, currency = STORE_CURRENCY) => {
   const value = Number(amount) || 0;
   try {
-    return new Intl.NumberFormat("en-IN", {
+    return new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
       style: "currency",
       currency,
       maximumFractionDigits: 2,
     }).format(value);
   } catch {
-    return `₹${value.toFixed(2)}`;
+    return `${CURRENCY_SYMBOL}${value.toFixed(2)}`;
   }
 };
 

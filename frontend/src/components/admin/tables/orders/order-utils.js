@@ -1,5 +1,6 @@
 import { currency } from "../../global/admin-utils";
 import { formatPaymentMode } from "@/lib/payment-mode";
+import { STORE_CURRENCY } from "@/lib/store-market";
 
 /**
  * Customer name for the order details view ("Customer" when unnamed).
@@ -18,7 +19,7 @@ export const getOrderCustomerName = (order) =>
  * @returns {string}
  */
 export const formatOrderAmount = (order, amount) =>
-  currency(Number(amount) || 0, order.currency || "INR");
+  currency(Number(amount) || 0, order.currency || STORE_CURRENCY);
 
 /**
  * One-line address from any of the address shapes stored on orders.

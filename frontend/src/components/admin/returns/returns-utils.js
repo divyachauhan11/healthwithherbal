@@ -7,6 +7,7 @@ import {
 } from "@/constants/statuses";
 import { currencyFixed, dateLabel } from "@/components/admin/global/admin-utils";
 import { formatOrderAddress } from "@/components/admin/payments/payment-utils";
+import { STORE_CURRENCY } from "@/lib/store-market";
 
 /** Request status choices (value, label) in display order. */
 export const REQUEST_STATUS_OPTIONS = Object.freeze([
@@ -108,7 +109,7 @@ export const getOrderCustomerName = (order, request) =>
 export const formatReturnAddress = (address) => formatOrderAddress(address, "No address provided");
 
 /** Amount formatted with two decimals in the order's currency (INR by default). */
-export const formatOrderMoney = (value, order) => currencyFixed(value, order?.currency || "INR");
+export const formatOrderMoney = (value, order) => currencyFixed(value, order?.currency || STORE_CURRENCY);
 
 /** Whether an order item is the one the request was raised for (matched by title). */
 export const isRequestedOrderItem = (item, request) =>
@@ -123,7 +124,7 @@ export const isRequestedOrderItem = (item, request) =>
 export const describePaymentRecord = (payment, order) => [
   payment._id && `Payment ID ${payment._id}`,
   payment.gateway,
-  `Currency ${payment.currency || order.currency || "INR"}`,
+  `Currency ${payment.currency || order.currency || STORE_CURRENCY}`,
   payment.gatewayTxnId && `Transaction ${payment.gatewayTxnId}`,
   payment.createdAt && `Recorded ${dateLabel(payment.createdAt)}`,
   payment.paidAt && `Paid ${dateLabel(payment.paidAt)}`,

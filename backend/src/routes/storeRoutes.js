@@ -32,6 +32,8 @@ const {
   getStoreInit,
 } = require("../services/storeInitService");
 
+const storeMarket = require("../services/storeMarket");
+
 const router = express.Router();
 
 /** Review fields shown publicly. The reviewer's email and order number are
@@ -192,10 +194,37 @@ router.get(
   }),
 );
 
-// POST /api/shipping/estimate - Calculate real database shipping rates
+// POST /api/shipping/estimate - Delivery options and charges for a destination
 router.post(
   "/shipping/estimate",
   asyncHandler(async (req, res) => {
+    if (storeMarket.IS_INTERNATIONAL) {
+      const country = String(req.body?.country || "").trim().slice(0, 80);
+      const cleanZip = String(req.body?.postalCode || "").trim().slice(0, 20);
+      if (!storeMarket.deliversTo(country)) {
+        return res.status(400).json({
+          error:
+            country.toLowerCase() === "india"
+              ? "This store delivers outside India. Please use our Indian store for delivery within India."
+              : "Please choose the country your order should be delivered to.",
+        });
+      }
+      const rates = storeMarket
+        .shippingOptions({ priorityFee: await storeMarket.getPriorityShippingFee() })
+        .map((option) => ({ ...option, isFree: option.price === 0 }));
+      const priority = rates.find((rate) => rate.method === "priority");
+      const priorityNote = priority
+        ? ", Priority Shipping is $" + priority.price.toFixed(2) + " (3-7 business days)"
+        : "";
+      return res.json({
+        country,
+        postalCode: cleanZip,
+        eligibleForFreeShipping: true,
+        rates,
+        message: "Delivery to " + country + ": Standard Shipping is free (10-25 business days)" + priorityNote + ".",
+      });
+    }
+
     const {
       country = "India",
       province = "Jharkhand",

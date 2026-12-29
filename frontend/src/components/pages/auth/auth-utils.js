@@ -1,4 +1,6 @@
 /** Six empty OTP digits. */
+
+import { IS_INTERNATIONAL_STORE, PHONE_RULES, normalizePhoneDigits } from "@/lib/store-market";
 export const emptyOtp = () => ["", "", "", "", "", ""];
 
 /** Loose email shape check used by the signup step. */
@@ -8,21 +10,18 @@ export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const digitsOnly = (value) => value.replace(/\D/g, "");
 
 /**
- * Ten-digit mobile number from the signup field's input. More than ten digits
- * means a country code ("91") or trunk prefix ("0") was entered or pasted,
- * so that prefix is dropped instead of cutting off the end of the number.
+ * Mobile number from the signup field's input, as digits. In the Indian
+ * store it is ten digits: more than ten means a country code ("91") or
+ * trunk prefix ("0") was entered or pasted, so that prefix is dropped
+ * instead of cutting off the end of the number. The international store
+ * keeps the full number with its country code.
  * @param {string} value Raw input value.
- * @returns {string} Up to ten digits.
+ * @returns {string}
  */
-export const normalizeMobileNumber = (value) => {
-  let digits = digitsOnly(value);
-  if (digits.length > 10 && digits.startsWith("91")) digits = digits.slice(2);
-  else if (digits.length > 10 && digits.startsWith("0")) digits = digits.slice(1);
-  return digits.slice(0, 10);
-};
+export const normalizeMobileNumber = normalizePhoneDigits;
 
 /**
- * Validate the login identifier (email, or a mobile number with at least 10 digits).
+ * Validate the login identifier (email, or a complete mobile number).
  * @param {string} cleanInput Trimmed identifier.
  * @returns {string} Error message, or "" when valid.
  */
@@ -33,8 +32,10 @@ export function validateLoginIdentifier(cleanInput) {
   const isEmail = cleanInput.includes("@");
   if (!isEmail) {
     const cleanPhone = digitsOnly(cleanInput);
-    if (cleanPhone.length < 10) {
-      return "Please enter a valid 10-digit mobile number or email address.";
+    if (cleanPhone.length < PHONE_RULES.minDigits) {
+      return IS_INTERNATIONAL_STORE
+        ? "Please enter a valid email address or mobile number including the country code."
+        : "Please enter a valid 10-digit mobile number or email address.";
     }
   }
   return "";
@@ -52,8 +53,8 @@ export function validateSignupDetails({ fullName, cleanEmail, cleanPhone }) {
   if (!cleanEmail || !EMAIL_PATTERN.test(cleanEmail)) {
     return "Please enter a valid email address.";
   }
-  if (cleanPhone.length < 10) {
-    return "Please enter a valid 10-digit mobile number.";
+  if (cleanPhone.length < PHONE_RULES.minDigits) {
+    return PHONE_RULES.invalidMessage;
   }
   return "";
 }

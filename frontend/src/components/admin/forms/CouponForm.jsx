@@ -1,6 +1,7 @@
 import { AdminFormActions } from "./AdminFormActions";
 import { AdminFormHeading } from "./AdminFormHeading";
 import { useAdminFormFields } from "./useAdminFormFields";
+import { CURRENCY_SYMBOL } from "@/lib/store-market";
 
 /**
  * Inline coupon create/edit form (code, discount, limits, expiry, description).
@@ -51,12 +52,12 @@ export function CouponForm({ initial, onSave, onClose, busy }) {
               onChange={update("discountType")}
             >
               <option value="percent">Percentage (%)</option>
-              <option value="fixed">Fixed amount (₹)</option>
+              <option value="fixed">Fixed amount ({CURRENCY_SYMBOL})</option>
               <option value="free_shipping">Free shipping</option>
             </select>
           </label>
           <label>
-            Discount value (₹ / %)
+            Discount value ({CURRENCY_SYMBOL} / %)
             <input
               type="number"
               min="0"
@@ -67,7 +68,7 @@ export function CouponForm({ initial, onSave, onClose, busy }) {
             />
           </label>
           <label>
-            Minimum order amount (₹)
+            Minimum order amount ({CURRENCY_SYMBOL})
             <input
               type="number"
               min="0"

@@ -1,6 +1,7 @@
 "use client";
 import { Check } from "lucide-react";
 import { Rating } from "./Rating";
+import { money } from "@/lib/money";
 
 /**
  * Text area of a product card: brand, rating, title, category, price and the
@@ -26,8 +27,8 @@ export function ProductCardDetails({ product, added, isOutOfStock, onOpen, onAdd
       <span className="product-category">{product.category}</span>
       <div className="product-bottom">
         <div className="price">
-          <strong>₹{product.price.toFixed(2)}</strong>
-          <del>₹{product.original.toFixed(2)}</del>
+          <strong>{money(product.price)}</strong>
+          <del>{money(product.original)}</del>
         </div>
         {isOutOfStock ? (
           <button

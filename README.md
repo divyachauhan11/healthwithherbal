@@ -9,6 +9,10 @@ Online store for herbal and Ayurvedic products.
 
 Requirements: Node.js 20.19 or newer, and a MongoDB database.
 
+The same code runs two stores, as two separate deployments: the **Indian
+store** (rupees, delivery within India) and the **international store** (US
+dollars, delivery outside India). See [Two stores](#two-stores-india-and-international).
+
 ## Run it locally
 
 ```bash
@@ -49,7 +53,8 @@ production. **Never commit a real key.**
 
 | Setting | Needed for | Where to get it |
 | --- | --- | --- |
-| `MONGODB_URI` | Everything. The API does not start without it. | MongoDB Atlas → Connect → Drivers. |
+| `STORE_MARKET` | Which store this deployment is: `india` (default) or `international`. | See [Two stores](#two-stores-india-and-international). |
+| `MONGODB_URI` | Everything. The API does not start without it. One database per store. | MongoDB Atlas → Connect → Drivers. |
 | `ADMIN_SESSION_SECRET` | All sign-ins (customer and admin) and order receipts. Must be 32+ random characters; production refuses to start otherwise. | Generate: `openssl rand -base64 48`. |
 | `WEB_ORIGIN` | CORS, links in emails, the redirect after payment. Must be `https://…` in production. | Your public site URL, e.g. `https://www.healthwithherbal.in`. |
 | `NODE_ENV=production` | Startup checks; turns off development shortcuts. | — |
@@ -73,6 +78,7 @@ them is secret.
 
 | Setting | Needed for |
 | --- | --- |
+| `NEXT_PUBLIC_STORE_MARKET` | Which store this build is: `india` (default) or `international`. Must match the API's `STORE_MARKET`. |
 | `API_SERVER_URL` | Where `/api/*` is proxied. Defaults to `http://127.0.0.1:4000/api`; a deployed site must set it to its API (e.g. `https://api.healthwithherbal.in/api`). |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Shows the Google button. Must be the same client ID as the backend's `GOOGLE_CLIENT_ID`. |
 | `NEXT_PUBLIC_INSTAGRAM_URL` | Shows the Instagram icon in the footer. Empty (the default) hides it. |
@@ -104,6 +110,51 @@ These cannot be set from code:
 
 After a dependency change, run `npm ci` on the server. The lockfile, not
 `package.json`, decides the installed versions.
+
+## Two stores: India and international
+
+`STORE_MARKET` (API) and `NEXT_PUBLIC_STORE_MARKET` (storefront build) choose
+the store. Design, admin portal and features are the same; this differs:
+
+| | Indian store (`india`, the default) | International store (`international`) |
+| --- | --- | --- |
+| Currency | Rupees (INR) | US dollars (USD) |
+| Delivers to | India | Every country except India |
+| Shipping | One option, flat ₹100 | **Standard Shipping**, free, 10-25 business days, or **Priority Shipping**, 3-7 business days, US$12.99 unless changed in the admin portal |
+| Address form | Indian state list, 6-digit PIN, Indian mobile number | Country list, optional state/province, postal/ZIP code, mobile number with country code (required) |
+| Contact inbox (default) | `healthwithherbal.sales@gmail.com` | `healthwithherbalindia@gmail.com` |
+
+The Priority Shipping charge is edited in the admin portal under
+**Settings → Shipping charges** and applies to orders placed after it is saved.
+The shipping policy page quotes the charge in force.
+
+**Nothing is shared between the two stores.** The international store is a
+second deployment (its own API process and its own storefront build) with its
+own values for every setting:
+
+1. A new, empty MongoDB database → `MONGODB_URI`. Run `npm run db:init` and
+   `npm run admin:create` against it. Prices entered in its admin portal are
+   in US dollars; nothing is converted from the Indian store.
+2. Its own `ADMIN_SESSION_SECRET`, `WEB_ORIGIN` (the international site's
+   address) and `PAYU_CALLBACK_URL`.
+3. Its own PayU merchant account (`PAYU_KEY`, `PAYU_SALT`), Brevo account
+   (`BREVO_API_KEY`, sender) and Cloudinary account or folder.
+4. `STORE_MARKET=international` in the API environment and
+   `NEXT_PUBLIC_STORE_MARKET=international` plus that API's `API_SERVER_URL`
+   in the storefront's build environment.
+
+Two safeguards catch a mix-up: the API records which store a database belongs
+to and refuses to start against the other store's database, and a storefront
+built for one store shows an error instead of prices when its API is the
+other store's.
+
+**PayU and US dollars.** The API sends `transactionCurrency=USD` and the
+payer's billing address with each international payment. PayU only charges in
+a foreign currency on a merchant account with international payments
+(multi-currency) enabled, which PayU switches on per account. Before going
+live, make a payment in PayU's test mode and confirm on the PayU dashboard
+that it was taken in USD; on an account without that feature the amount could
+be charged as rupees.
 
 ## How the parts fit
 

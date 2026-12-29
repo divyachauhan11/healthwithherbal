@@ -1,3 +1,4 @@
+import { CURRENCY_SYMBOL, IS_INTERNATIONAL_STORE, STORE_LOCALE } from "@/lib/store-market";
 const CATEGORY_PALETTE = [
   "#17483d",
   "#b65c3d",
@@ -7,7 +8,6 @@ const CATEGORY_PALETTE = [
   "#2b6b66",
 ];
 
-const CURRENCY_SYMBOL = "₹";
 
 /**
  * Categories with sales, with colours and
@@ -95,6 +95,11 @@ export function formatExactPct(pct) {
  */
 export const formatCompactAmount = (amount) => {
   const val = Number(amount || 0);
+  if (IS_INTERNATIONAL_STORE) {
+    if (val >= 1000000) return `${CURRENCY_SYMBOL}${(val / 1000000).toFixed(1)}M`;
+    if (val >= 1000) return `${CURRENCY_SYMBOL}${Number((val / 1000).toFixed(1))}k`;
+    return `${CURRENCY_SYMBOL}${val.toLocaleString(STORE_LOCALE)}`;
+  }
   if (val >= 10000000)
     return `${CURRENCY_SYMBOL}${(val / 10000000).toFixed(1)}Cr`;
   if (val >= 100000) return `${CURRENCY_SYMBOL}${(val / 100000).toFixed(1)}L`;

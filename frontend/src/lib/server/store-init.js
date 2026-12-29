@@ -7,6 +7,8 @@
  * is then rendered without store data and the browser loads it as before.
  */
 
+import { STORE_MARKET, isOtherStoreData } from "@/lib/store-market";
+
 /** Same API the `/api/*` rewrite proxies to (see next.config.ts). */
 const API_SERVER_URL = (process.env.API_SERVER_URL || "http://127.0.0.1:4000/api").replace(/\/+$/, "");
 
@@ -29,6 +31,12 @@ export async function loadStoreInit({ includeBlogContent = false } = {}) {
     if (!response.ok) return null;
     const data = await response.json();
     if (!data || typeof data !== "object") return null;
+    if (isOtherStoreData(data)) {
+      console.error(
+        `API_SERVER_URL points at the "${data.market}" store's API, but this site is built for the "${STORE_MARKET}" store.`,
+      );
+      return null;
+    }
     if (includeBlogContent || !Array.isArray(data.blogs)) return data;
     return { ...data, blogs: data.blogs.map(({ content: _content, ...blog }) => blog) };
   } catch (error) {

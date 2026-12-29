@@ -1,6 +1,7 @@
 import { Package, Star } from "lucide-react";
 import { OrderItemRequestStatus } from "./OrderItemRequestStatus";
 import { isRequestForOrderItem, orderProductImage } from "./order-utils";
+import { plainMoney } from "@/lib/money";
 
 /**
  * One order line: image, title, brand, quantity, optional "Write Review"
@@ -97,10 +98,10 @@ export function OrderItemRow({ item, index, returnExchangeRequests, canReview, o
       </div>
       <div className="item-price-col">
         <span className="unit-calc">
-          {item.quantity} × ₹{item.unitPrice}
+          {item.quantity} × {plainMoney(item.unitPrice)}
         </span>
         <strong className="line-total-val">
-          ₹{item.lineTotal || item.unitPrice * item.quantity}
+          {plainMoney(item.lineTotal || item.unitPrice * item.quantity)}
         </strong>
       </div>
     </div>
