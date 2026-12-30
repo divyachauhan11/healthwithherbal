@@ -61,10 +61,11 @@ const buildShipmentFields = (offerMarkShipped) => [
     name: "trackingId",
     label: "Tracking number",
     type: "text",
-    maxLength: 40,
+    // Same limit as the API (TRACKING_ID_MAX_LENGTH in backend/src/utils/orderShipment.js).
+    maxLength: 60,
     autoComplete: "off",
     pattern: "[A-Za-z0-9][A-Za-z0-9 _\\-\\/.#]*",
-    title: "Letters, numbers, spaces and - _ / . # only",
+    title: "Up to 60 letters, numbers, spaces and - _ / . #",
     placeholder: "e.g. 1490812345678",
     help: "The customer sees both on their order page. Leave both empty to remove them.",
   },

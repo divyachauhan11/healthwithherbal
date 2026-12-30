@@ -57,5 +57,5 @@ test("names in other scripts and common punctuation are accepted", () => {
 
 test("over-long values are refused", () => {
   assert.equal(planShipmentUpdate({ courierName: "A".repeat(61), trackingId: "1" }).field, "courierName");
-  assert.equal(planShipmentUpdate({ courierName: "DTDC", trackingId: "1".repeat(41) }).field, "trackingId");
+  assert.equal(planShipmentUpdate({ courierName: "DTDC", trackingId: "1".repeat(61) }).field, "trackingId");
 });

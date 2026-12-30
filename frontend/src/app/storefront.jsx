@@ -77,6 +77,7 @@ export default function App({ initialRoute, initialStoreData = null }) {
     setCartOpen: dialogs.setCartOpen,
     currentUser,
     sessionReady: session.sessionReady,
+    shippingOptions: storeData.shippingOptions,
   });
   useEffect(() => {
     if (wishlist.length) ensureProducts(wishlist).catch((error) => console.warn("Could not load saved products:", error));

@@ -9,6 +9,7 @@ import {
   POLICY_PAGES,
   POLICY_REMINDERS,
 } from "./content-data";
+import { deliveryChargeCopy } from "@/lib/delivery-charge";
 
 /** Plain mailto link of the customer-care inbox. */
 export const CONTACT_MAILTO = `mailto:${CONTACT_EMAIL}`;
@@ -28,28 +29,72 @@ export function resolveContentPage(page) {
 }
 
 /**
+ * Replace the `{name}` placeholders in every text of a content value.
+ * @param {*} value A text, or an array or object holding texts.
+ * @param {Record<string, string>} texts Text for each placeholder name.
+ * @returns {*}
+ */
+function fillPlaceholders(value, texts) {
+  if (typeof value === "string") {
+    return value.replace(/\{(\w+)\}/g, (placeholder, name) => (hasOwn(texts, name) ? texts[name] : placeholder));
+  }
+  if (Array.isArray(value)) return value.map((item) => fillPlaceholders(item, texts));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, fillPlaceholders(item, texts)]));
+  }
+  return value;
+}
+
+/**
+ * Texts for the delivery charge placeholders, from the store's delivery options.
+ * @param {object[]} [shippingOptions] Delivery options from the store data.
+ * @returns {Record<string, string>}
+ */
+function shippingChargeTexts(shippingOptions) {
+  const delivery = deliveryChargeCopy(shippingOptions);
+  return {
+    deliveryChargeSummary: delivery.summary,
+    deliveryChargeDetail: delivery.detail,
+    deliveryChargeReminder: delivery.reminder,
+  };
+}
+
+/**
+ * Copy of a content page, with the delivery charge in force.
+ * @param {string} page A key of `CONTENT_PAGES` (see {@link resolveContentPage}).
+ * @param {object[]} [shippingOptions] Delivery options from the store data.
+ * @returns {object}
+ */
+export function getContentPage(page, shippingOptions) {
+  return fillPlaceholders(CONTENT_PAGES[page], shippingChargeTexts(shippingOptions));
+}
+
+/**
  * Describe which blocks a content page renders.
  * @param {string} page Content page label, e.g. "Shipping Policy".
+ * @param {object[]} [shippingOptions] Delivery options from the store data.
  * @returns {{
  *   heroClassName: string,
  *   isStoryPage: boolean,
  *   isContactPage: boolean,
+ *   isSitemapPage: boolean,
  *   isPolicyPage: boolean,
  *   showPolicyBreadcrumb: boolean,
  *   reminders: Array<[string, string]>|null,
  *   showReturnContactLink: boolean,
  * }}
  */
-export function getContentPageLayout(page) {
+export function getContentPageLayout(page, shippingOptions) {
   const isPolicyPage = POLICY_PAGES.includes(page);
   return {
     heroClassName: `content-hero${hasOwn(CONTENT_HERO_MODIFIERS, page) ? CONTENT_HERO_MODIFIERS[page] : ""}`,
     heroImageSrc: hasOwn(CONTENT_HERO_IMAGES, page) ? CONTENT_HERO_IMAGES[page] : null,
     isStoryPage: page === "Our Story",
     isContactPage: page === "Contact Us",
+    isSitemapPage: page === "Sitemap",
     isPolicyPage,
     showPolicyBreadcrumb: POLICY_BREADCRUMB_PAGES.includes(page),
-    reminders: isPolicyPage ? POLICY_REMINDERS[page] : null,
+    reminders: isPolicyPage ? fillPlaceholders(POLICY_REMINDERS[page], shippingChargeTexts(shippingOptions)) : null,
     showReturnContactLink: page === "Returns & Refunds",
   };
 }

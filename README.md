@@ -107,6 +107,16 @@ After a dependency change, run `npm ci` on the server. The lockfile, not
 
 ## How the parts fit
 
+- **Delivery charge**: one flat charge is added to every order (₹100 until
+  changed). An admin edits it under **Settings → Shipping charges**; 0 makes
+  delivery free. The new charge applies to orders placed after it is saved,
+  and the bag, checkout, home page, product pages and shipping policy show
+  the charge in force (`backend/src/services/shippingCharges.js`).
+- **Sitemap**: the storefront serves `/sitemap.xml` (fixed pages, every
+  product on sale and every published article), `/robots.txt` and a Sitemap
+  page at `/pages/sitemap`, under `https://healthwithherbal.in`. Set
+  `NEXT_PUBLIC_SITE_URL` in the storefront build only when the store is served
+  from another address.
 - **Storefront data**: the browser first loads `GET /api/store/init`
   (categories, brands, coupons, settings and the home page's product
   sections). The API keeps that payload in memory

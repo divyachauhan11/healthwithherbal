@@ -10,6 +10,8 @@ export { SettingsFeedback } from "./SettingsFeedback";
 export { SettingsHeaderBanner } from "./SettingsHeaderBanner";
 export { SettingsSectionNav } from "./SettingsSectionNav";
 export { SettingsSectionTab } from "./SettingsSectionTab";
+export { ShippingSettingsCard } from "./ShippingSettingsCard";
 export { useAnnouncementSettings } from "./useAnnouncementSettings";
 export { useFeaturedCategorySettings } from "./useFeaturedCategorySettings";
 export { useReturnExchangeSetting } from "./useReturnExchangeSetting";
+export { useShippingSettings } from "./useShippingSettings";

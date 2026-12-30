@@ -24,9 +24,9 @@ const { validate } = require("../middleware/validate");
 const { optionalUserSession } = require("../middleware/userSession");
 const escapeRegex = require("../utils/escapeRegex");
 const {
-  DOMESTIC_DELIVERY_CHARGE,
   INTERNATIONAL_DELIVERY_CHARGE,
 } = require("../services/pricingService");
+const shippingCharges = require("../services/shippingCharges");
 const {
   getStoreCategories,
   getStoreInit,
@@ -137,6 +137,42 @@ router.get(
   }),
 );
 
+/** Most addresses of one kind listed for the sitemap (a sitemap file holds 50,000 at most). */
+const SITEMAP_ENTRY_LIMIT = 20000;
+
+// GET /api/store/sitemap - Addresses of every product on sale and every
+// published article, for the storefront's sitemap.xml.
+router.get(
+  "/sitemap",
+  asyncHandler(async (_req, res) => {
+    const [products, blogs] = await Promise.all([
+      Product.find({ active: true })
+        .select("slug legacyId updatedAt")
+        .sort({ createdAt: -1, _id: -1 })
+        .limit(SITEMAP_ENTRY_LIMIT)
+        .lean(),
+      BlogPost.find({ status: BLOG_POST_STATUSES[1] })
+        .select("slug updatedAt publishedAt")
+        .sort({ publishedAt: -1 })
+        .limit(SITEMAP_ENTRY_LIMIT)
+        .lean(),
+    ]);
+    res.set("Cache-Control", "public, max-age=300");
+    res.json({
+      products: products
+        .map((product) => ({
+          // Same address the storefront opens a product at: its slug, else its number.
+          slug: String(product.slug || product.legacyId || ""),
+          updatedAt: product.updatedAt || null,
+        }))
+        .filter((product) => product.slug),
+      blogs: blogs
+        .filter((post) => post.slug)
+        .map((post) => ({ slug: String(post.slug), updatedAt: post.updatedAt || post.publishedAt || null })),
+    });
+  }),
+);
+
 // GET /api/categories
 router.get(
   "/categories",
@@ -232,23 +268,30 @@ router.post(
       const maxDate = new Date(today.getTime() + 5 * 24 * 60 * 60 * 1000);
       const opts = { day: "numeric", month: "long" };
 
-      // One delivery option with one flat charge; nothing is free by order value.
+      // One delivery option with one flat charge (set in the admin portal);
+      // nothing is free by order value.
+      const [delivery] = shippingCharges.shippingOptions({
+        deliveryCharge: await shippingCharges.getDeliveryCharge(),
+      });
+      const chargeText = delivery.price === 0
+        ? "Free"
+        : `₹${Number.isInteger(delivery.price) ? delivery.price : delivery.price.toFixed(2)}`;
       return res.json({
         country,
         province,
         postalCode: cleanZip,
-        eligibleForFreeShipping: false,
+        eligibleForFreeShipping: delivery.price === 0,
         deliveryWindow: `${minDate.toLocaleDateString("en-IN", opts)} - ${maxDate.toLocaleDateString("en-IN", opts)}`,
         rates: [
           {
-            name: "Standard Delivery",
-            price: DOMESTIC_DELIVERY_CHARGE,
+            name: delivery.name,
+            price: delivery.price,
             currency: "INR",
-            estimatedDays: "3-5 business days",
-            isFree: false,
+            estimatedDays: delivery.estimatedDays,
+            isFree: delivery.price === 0,
           },
         ],
-        message: `Delivery to ${province}: ₹${DOMESTIC_DELIVERY_CHARGE} (Estimated delivery in 3-5 days)`,
+        message: `Delivery to ${province}: ${chargeText} (Estimated delivery in 3-5 days)`,
       });
     }
 

@@ -1,6 +1,18 @@
 import { dateLabelCompact } from "@/components/admin/global/admin-utils";
 
 /**
+ * Reading time as shown on an article: a bare number of minutes typed in the
+ * admin portal ("5") reads "5 min read"; any other text is shown as typed.
+ * @param {string} [readTime]
+ * @returns {string}
+ */
+export const readTimeLabel = (readTime) => {
+  const text = String(readTime || "").trim();
+  if (!text) return "5 min read";
+  return /^\d+$/.test(text) ? `${Number(text)} min read` : text;
+};
+
+/**
  * Normalize a blog post from the store data into the shape the blog views use.
  * @param {object} blog Raw blog post.
  * @returns {{id: string, slug: string, title: string, excerpt: string, content: string|string[],
@@ -15,7 +27,7 @@ export const toBlogPost = (blog) => ({
   content: blog.content,
   category: blog.category || (blog.tags && blog.tags[0]) || "Wellness",
   tags: blog.tags || [],
-  readTime: blog.readTime || "5 min read",
+  readTime: readTimeLabel(blog.readTime),
   date:
     blog.date ||
     (blog.publishedAt ? dateLabelCompact(blog.publishedAt, "Recent") : "Recent"),

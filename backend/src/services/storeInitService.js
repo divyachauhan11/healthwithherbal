@@ -12,7 +12,7 @@ const { attachBlogMetrics } = require("../utils/blogMetrics");
 const { createCachedLoader } = require("../utils/cachedLoader");
 const { serializeProduct, PRODUCT_SUMMARY_SELECT } = require("../utils/productQuery");
 const { BLOG_POST_STATUSES } = require("../constants/statuses");
-const { DOMESTIC_DELIVERY_CHARGE } = require("./pricingService");
+const shippingCharges = require("./shippingCharges");
 
 /** Active leaf categories (those that are not a parent of another category). */
 async function getStoreCategories() {
@@ -43,7 +43,7 @@ async function getStoreNavigationCategories() {
  * @returns {Promise<object>}
  */
 async function buildStoreInit() {
-  const [productGroups, categories, navigationCategories, brands, coupons, blogs, reviews, announcementSetting, featuredCategorySetting, returnExchangeSetting] =
+  const [productGroups, categories, navigationCategories, brands, coupons, blogs, reviews, announcementSetting, featuredCategorySetting, returnExchangeSetting, deliveryCharge] =
     await Promise.all([
       // Bounded homepage sections; the shop loads the catalogue page by page
       // from /api/products.
@@ -74,6 +74,7 @@ async function buildStoreInit() {
       StoreSetting.findOne({ key: "announcements" }).lean(),
       StoreSetting.findOne({ key: "featuredParentCategories" }).lean(),
       StoreSetting.findOne({ key: "returnExchangeEnabled" }).lean(),
+      shippingCharges.getDeliveryCharge(),
     ]);
 
   const blogsWithMetrics = await attachBlogMetrics(blogs);
@@ -108,8 +109,10 @@ async function buildStoreInit() {
     returnExchangeEnabled: returnExchangeSetting?.value !== false,
     shippingConfig: {
       freeShippingThreshold: null,
-      defaultStandardRate: DOMESTIC_DELIVERY_CHARGE,
+      defaultStandardRate: deliveryCharge,
       currency: "INR",
+      // Delivery options with the charge in force (set in the admin portal).
+      options: shippingCharges.shippingOptions({ deliveryCharge }),
     },
     blogs: blogsWithMetrics.map((b) => ({
       ...b,

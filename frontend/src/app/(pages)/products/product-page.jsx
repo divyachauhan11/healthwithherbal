@@ -30,6 +30,7 @@ import {
  * @param {(view: string) => void} [props.openCatalog]
  * @param {Array<object>} [props.products]
  * @param {Array<object>} [props.reviews] Reviews from the store data.
+ * @param {object[]} [props.shippingOptions] Delivery options of the store.
  */
 export function ProductPage({
   product,
@@ -46,6 +47,7 @@ export function ProductPage({
   openCatalog,
   products = [],
   reviews = [],
+  shippingOptions,
 }) {
   const { quantity, setQuantity, maxAddQuantity } = useProductQuantity({ product, cart });
   const { galleryImages, displayedImage, setDisplayedImage } = useProductGallery(product);
@@ -104,6 +106,7 @@ export function ProductPage({
           onAdd={onAdd}
           wished={wished}
           onWish={onWish}
+          shippingOptions={shippingOptions}
         />
       </div>
 

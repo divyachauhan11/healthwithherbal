@@ -1,8 +1,8 @@
-import { Megaphone, Tags } from "lucide-react";
+import { Megaphone, Tags, Truck } from "lucide-react";
 import { SettingsSectionTab } from "./SettingsSectionTab";
 
 /**
- * Navigation between the settings sections ("announcements", "returns", "store").
+ * Navigation between the settings sections ("announcements", "store" and "shipping").
  * @param {{activeSection: string, onSectionChange: (section: string) => void}} props
  */
 export function SettingsSectionNav({ activeSection, onSectionChange }) {
@@ -13,6 +13,9 @@ export function SettingsSectionNav({ activeSection, onSectionChange }) {
       </SettingsSectionTab>
       <SettingsSectionTab active={activeSection === "store"} onSelect={() => onSectionChange("store")}>
         <Tags size={16} /> Featured parent categories
+      </SettingsSectionTab>
+      <SettingsSectionTab active={activeSection === "shipping"} onSelect={() => onSectionChange("shipping")}>
+        <Truck size={16} /> Shipping charges
       </SettingsSectionTab>
     </nav>
   );

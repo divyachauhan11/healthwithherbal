@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchProductsByIds, fetchStoreInit } from "@/lib/api";
 import { getCachedStoreData, saveCachedStoreData } from "@/lib/session";
 import { mergeProductCache } from "@/lib/product-cache";
+import { DEFAULT_SHIPPING_OPTIONS } from "@/lib/delivery-charge";
 import { normalizeStoreData } from "./storefront-utils";
 
 const EMPTY_STORE_DATA = {
@@ -16,6 +17,7 @@ const EMPTY_STORE_DATA = {
   returnExchangeEnabled: true,
   blogs: [],
   reviews: [],
+  shippingOptions: DEFAULT_SHIPPING_OPTIONS,
 };
 
 /** How often an open tab asks for the latest store data. */

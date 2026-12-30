@@ -21,6 +21,7 @@ const {
 const { isCouponExpired } = require("../utils/couponExpiry");
 const config = require("../config");
 const pricingService = require("../services/pricingService");
+const shippingCharges = require("../services/shippingCharges");
 const inventoryService = require("../services/inventoryService");
 const payuService = require("../services/payuService");
 const { optionalUserSession } = require("../middleware/userSession");
@@ -487,7 +488,10 @@ router.post(
           "Choose a delivery option that matches the shipping destination.",
       });
     }
-    let shipping = pricingService.deliveryChargeFor({ isDomestic });
+    // The charge is always worked out here, never taken from the request.
+    let shipping = isDomestic
+      ? await shippingCharges.getDeliveryCharge()
+      : pricingService.deliveryChargeFor({ isDomestic });
     let discount = 0;
     let couponCode = undefined;
     let reservedCouponId = null;

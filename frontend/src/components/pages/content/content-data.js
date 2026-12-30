@@ -5,7 +5,16 @@
  *
  * Each entry: `{ eyebrow, title, intro, purpose?, sections: [{ title, summary?,
  * copy, destinations?, note?, steps? }] }`.
+ *
+ * The delivery charge is set in the admin portal, so the texts carry the
+ * placeholders `{deliveryChargeSummary}`, `{deliveryChargeDetail}` and
+ * `{deliveryChargeReminder}`, which `getContentPage` fills in.
  */
+
+import { SITE_DOMAIN } from "@/lib/site";
+
+/** The store's web address as the policies name it, e.g. "Healthwithherbal.in". */
+const SITE_NAME = `Healthwithherbal.${SITE_DOMAIN.split(".").pop()}`;
 export const CONTENT_PAGES = {
   "Shipping Policy": {
     eyebrow: "Delivery information",
@@ -28,8 +37,8 @@ export const CONTENT_PAGES = {
       {
         title: "Shipping charges and tracking",
         summary:
-          "A flat delivery charge of ₹100 applies to every order.",
-        copy: "A flat delivery charge of ₹100 is added to every order, whatever the order value. Once your order is shipped, the courier name and tracking number are shown on your order page so that you can track the shipment.",
+          "{deliveryChargeSummary}",
+        copy: "{deliveryChargeDetail} Once your order is shipped, the courier name and tracking number are shown on your order page so that you can track the shipment.",
       },
       {
         title: "Standard shipping method",
@@ -173,6 +182,14 @@ export const CONTENT_PAGES = {
       },
     ],
   },
+  // The Sitemap page lists links instead of sections (see `buildSitemapGroups`).
+  Sitemap: {
+    eyebrow: "Find your way",
+    title: "Sitemap",
+    intro:
+      "Every part of the store on one page: shop categories, brands, articles, customer care and our policies.",
+    sections: [],
+  },
   "Contact Us": {
     eyebrow: "We are here to help",
     title: "Contact Us",
@@ -257,8 +274,8 @@ export const CONTENT_PAGES = {
       {
         title: "Liability and product claims",
         summary:
-          "HealthWithHerbal.com makes no guarantee or warranty regarding products or services sold.",
-        copy: "Healthwithherbal.com is not liable for information provided on this Site, including recommendations regarding supplements for health purposes. Product and nutrient claims have not been evaluated by the United States Food and Drug Administration. Products are not intended to diagnose, treat, prevent or cure disease. Consult a healthcare professional before starting any diet, supplement or exercise program. Healthwithherbal.com makes no guarantee or warranty with respect to products or services sold.",
+          `${SITE_NAME} makes no guarantee or warranty regarding products or services sold.`,
+        copy: `${SITE_NAME} is not liable for information provided on this Site, including recommendations regarding supplements for health purposes. Product and nutrient claims have not been evaluated by the United States Food and Drug Administration. Products are not intended to diagnose, treat, prevent or cure disease. Consult a healthcare professional before starting any diet, supplement or exercise program. ${SITE_NAME} makes no guarantee or warranty with respect to products or services sold.`,
       },
     ],
   },
@@ -321,7 +338,7 @@ export const POLICY_REMINDERS = {
   ],
   "Shipping Policy": [
     ["Worldwide shipping", "Ships through India Post"],
-    ["Flat ₹100 delivery charge", "Tracking details are provided"],
+    ["{deliveryChargeReminder}", "Tracking details are provided"],
     ["Mobile number required", "Needed for standard shipping"],
   ],
   "Returns & Refunds": [

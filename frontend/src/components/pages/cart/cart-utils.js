@@ -2,6 +2,8 @@
  * Pure helpers shared by the cart drawer (and the checkout totals).
  */
 
+import { DEFAULT_SHIPPING_OPTIONS } from "@/lib/delivery-charge";
+
 /** Delay (ms) before the drawer pushes cart changes to the backend. */
 export const CART_SYNC_DELAY_MS = 600;
 
@@ -119,13 +121,6 @@ export function couponDiscountFor(coupon, subtotal) {
 }
 
 /**
- * Delivery charge added to every order within India. There is no
- * free-delivery threshold; the API applies the same amount when the order is
- * placed (`DOMESTIC_DELIVERY_CHARGE` in backend/src/services/pricingService.js).
- */
-export const DELIVERY_CHARGE = 100;
-
-/**
  * Shipping charge for the chosen option; free with a free-shipping coupon.
  * @param {{price?: number|string}} shippingOption
  * @param {object|null} coupon
@@ -136,13 +131,12 @@ export const shippingCostFor = (shippingOption, coupon) =>
     ? 0
     : Math.max(0, Number(shippingOption.price) || 0);
 
-/** The one delivery option within India, used in the bag and at checkout. */
-export const DOMESTIC_SHIPPING_OPTION = Object.freeze({
-  method: "standard",
-  name: "Standard Delivery",
-  price: DELIVERY_CHARGE,
-  estimatedDays: "3-5 business days",
-});
+/**
+ * The one delivery option within India, used in the bag and at checkout.
+ * Its charge is the built-in default; the storefront replaces it with the
+ * charge in force once the store data has loaded (see `useCart`).
+ */
+export const DOMESTIC_SHIPPING_OPTION = DEFAULT_SHIPPING_OPTIONS[0];
 
 /**
  * Default shipping option for a destination country (a new object per call).

@@ -294,6 +294,16 @@ export const fetchAdminReturnExchangeSetting = (token) =>
 export const saveAdminReturnExchangeSetting = (enabled, token) =>
   adminRequest("/settings/return-exchange", { token, method: "PUT", body: { enabled } });
 
+/**
+ * @returns {Promise<{currency: string, editable: boolean, deliveryCharge: number, maxCharge: number, options: object[]}>}
+ *   The store's delivery option and its charge, which an admin can change.
+ */
+export const fetchAdminShippingSettings = (token) => adminRequest("/settings/shipping", { token });
+
+/** Save the delivery charge added to every order: `{deliveryCharge}`. */
+export const saveAdminShippingSettings = (body, token) =>
+  adminRequest("/settings/shipping", { token, method: "PUT", body });
+
 /** @returns {Promise<{announcements: string[]}>} Storefront announcement bar messages. */
 export const fetchAdminAnnouncements = (token) => adminRequest("/settings/announcements", { token });
 
