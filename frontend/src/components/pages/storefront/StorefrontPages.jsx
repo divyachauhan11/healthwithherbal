@@ -84,6 +84,7 @@ export function StorefrontPages({
           navigationCategories={navigationCategories}
           featuredCategoryIds={storeData.featuredCategoryIds}
           brands={brands}
+          shippingOptions={storeData.shippingOptions}
           coupons={coupons}
           blogs={blogs}
           reviews={reviews}
@@ -117,6 +118,7 @@ export function StorefrontPages({
           product={selectedProduct}
           products={products}
           reviews={reviews}
+          shippingOptions={storeData.shippingOptions}
           onAdd={onAdd}
           added={cart.includes(selectedProduct?.id)}
           wished={wishlist}
@@ -144,6 +146,15 @@ export function StorefrontPages({
           openCatalog={openCatalog}
           contactContext={contentContext}
           shippingOptions={storeData.shippingOptions}
+          sitemap={{
+            categories: navigationCategories.length ? navigationCategories : categories,
+            brands,
+            blogs,
+            navigate,
+            openCatalog,
+            openContent,
+            openAccount: navigation.openAccount,
+          }}
         />
       )}
       {page === "checkout" && currentUser && (

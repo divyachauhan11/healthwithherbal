@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { SITE_URL } from "@/lib/store-market";
 import {
   buildCartLineItems,
   estimateDeliveryWindow,
@@ -100,7 +101,7 @@ export function useCartDrawer({
   );
 
   const shareCartUrl = useMemo(() => {
-    if (typeof window === "undefined") return "https://healthwithherbal.com";
+    if (typeof window === "undefined") return SITE_URL;
     return `${window.location.origin}${window.location.pathname}?cart=${cart.join(",")}`;
   }, [cart]);
 

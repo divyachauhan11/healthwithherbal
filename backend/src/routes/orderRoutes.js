@@ -488,9 +488,7 @@ router.post(
     const shippingChoice = storeMarket.resolveOrderShipping({
       country: data.customer.country,
       requestedMethod: data.shippingMethod,
-      priorityFee: storeMarket.IS_INTERNATIONAL
-        ? await storeMarket.getPriorityShippingFee()
-        : undefined,
+      ...(await storeMarket.getShippingCharges()),
     });
     if (shippingChoice.error) {
       return res.status(400).json({ error: shippingChoice.error });

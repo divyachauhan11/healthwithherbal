@@ -1,5 +1,5 @@
 import { RETURN_EXCHANGE_TYPES } from "@/constants/statuses";
-import { DEFAULT_COUNTRY, STORE_LOCALE, formatPhoneForDisplay } from "@/lib/store-market";
+import { CONTACT_EMAIL, DEFAULT_COUNTRY, STORE_LOCALE, formatPhoneForDisplay } from "@/lib/store-market";
 
 /**
  * Whether a return/exchange request belongs to an order line: by its stored
@@ -173,7 +173,7 @@ export const buildReturnRequestMailto = ({
 }) => {
   const subject = `${type === RETURN_EXCHANGE_TYPES[0] ? "Return" : "Exchange"} request for order ${orderNumber}`;
   const body = `Hello,\n\nI would like to request a ${type}.\nOrder: ${orderNumber}\nItem: ${itemTitle}\nQuantity: ${quantity}\nReason: ${reason || "Not provided"}\n${photoUrls.length ? `Photo links:\n${photoUrls.join("\n")}\n` : ""}\nPlease let me know the next steps.`;
-  return `mailto:healthwithherbal.sales@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 };
 
 /**

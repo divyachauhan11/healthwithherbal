@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { fetchAdminShippingSettings, saveAdminShippingSettings } from "@/lib/admin-api";
-import { MAX_PRIORITY_SHIPPING_FEE, parsePriorityShippingFee } from "./settings-utils";
+import { EDITABLE_SHIPPING_CHARGE, parseShippingCharge, shippingChargeInputValue } from "./settings-utils";
 
 /**
- * Loads the store's delivery options and saves the Priority Shipping charge
- * (international store).
+ * Loads the store's delivery options and saves the charge an admin can
+ * change: the delivery charge of the Indian store, or the Priority Shipping
+ * charge of the international store.
  * @param {string} token Admin session token.
  * @param {boolean} enabled Whether to load the settings at all.
  * @returns {{
@@ -23,10 +24,11 @@ export function useShippingSettings(token, enabled = true) {
   const [message, setMessage] = useState("");
 
   const applySettings = (data) => {
-    const fee = Number(data.priorityShippingFee);
+    const saved = data[EDITABLE_SHIPPING_CHARGE.field];
+    const fee = saved === null || saved === undefined ? NaN : Number(saved);
     setOptions(Array.isArray(data.options) ? data.options : []);
     setSavedFee(Number.isFinite(fee) ? fee : null);
-    setFeeInputValue(Number.isFinite(fee) ? fee.toFixed(2) : "");
+    setFeeInputValue(Number.isFinite(fee) ? shippingChargeInputValue(fee) : "");
   };
 
   useEffect(() => {
@@ -45,16 +47,16 @@ export function useShippingSettings(token, enabled = true) {
   };
 
   const save = async () => {
-    const fee = parsePriorityShippingFee(feeInput);
+    const fee = parseShippingCharge(feeInput);
     if (fee === null) {
-      setMessage(`Enter the charge in US dollars, from 0 to ${MAX_PRIORITY_SHIPPING_FEE}.`);
+      setMessage(`Enter the charge in ${EDITABLE_SHIPPING_CHARGE.unit}, from 0 to ${EDITABLE_SHIPPING_CHARGE.max}.`);
       return;
     }
     setSaving(true);
     setMessage("");
     try {
-      applySettings(await saveAdminShippingSettings({ priorityShippingFee: fee }, token));
-      setMessage("Priority Shipping charge saved. New orders are charged this amount.");
+      applySettings(await saveAdminShippingSettings({ [EDITABLE_SHIPPING_CHARGE.field]: fee }, token));
+      setMessage(`${EDITABLE_SHIPPING_CHARGE.name} saved. New orders are charged this amount.`);
     } catch (error) {
       setMessage(error.message || "Could not save the shipping charge.");
     } finally {
@@ -62,7 +64,7 @@ export function useShippingSettings(token, enabled = true) {
     }
   };
 
-  const parsedInput = parsePriorityShippingFee(feeInput);
+  const parsedInput = parseShippingCharge(feeInput);
   return {
     options,
     feeInput,

@@ -3,11 +3,12 @@ import { DashboardPanel } from "@/components/admin/dashboard";
 import { currencyFixed } from "@/components/admin/global/admin-utils";
 import { SettingsCardTitle } from "./SettingsCardTitle";
 import { SettingsFeedback } from "./SettingsFeedback";
-import { MAX_PRIORITY_SHIPPING_FEE } from "./settings-utils";
+import { EDITABLE_SHIPPING_CHARGE } from "./settings-utils";
 
 /**
- * "Shipping charges" settings card of the international store: the delivery
- * options customers choose between and the editable Priority Shipping charge.
+ * "Shipping charges" settings card: the store's delivery options and the
+ * charge an admin can change (the delivery charge of the Indian store, the
+ * Priority Shipping charge of the international store).
  * @param {{settings: object}} props State and actions returned by `useShippingSettings`.
  */
 export function ShippingSettingsCard({ settings }) {
@@ -16,7 +17,7 @@ export function ShippingSettingsCard({ settings }) {
   return (
     <DashboardPanel
       title={<SettingsCardTitle eyebrow={<><Truck size={13} /> CHECKOUT</>}>Shipping charges</SettingsCardTitle>}
-      description="Customers choose between these shipping methods when they place an order."
+      description={EDITABLE_SHIPPING_CHARGE.description}
       className="settings-card shipping-settings-card"
       action={<button
           type="button"
@@ -36,22 +37,22 @@ export function ShippingSettingsCard({ settings }) {
                 <strong>{option.name}</strong>
                 <p>Delivery in {option.estimatedDays}</p>
               </div>
-              {option.method === "priority" ? (
+              {option.method === EDITABLE_SHIPPING_CHARGE.method ? (
                 <label className="shipping-settings-fee">
-                  <span>Charge per order (US$)</span>
+                  <span>{EDITABLE_SHIPPING_CHARGE.inputLabel}</span>
                   <input
                     type="number"
                     inputMode="decimal"
                     min="0"
-                    max={MAX_PRIORITY_SHIPPING_FEE}
-                    step="0.01"
+                    max={EDITABLE_SHIPPING_CHARGE.max}
+                    step={EDITABLE_SHIPPING_CHARGE.step}
                     value={feeInput}
                     disabled={saving}
                     onChange={(event) => settings.setFeeInput(event.target.value)}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" && changed && !saving) settings.save();
                     }}
-                    aria-label="Priority Shipping charge per order in US dollars"
+                    aria-label={`${EDITABLE_SHIPPING_CHARGE.name} per order in ${EDITABLE_SHIPPING_CHARGE.unit}`}
                   />
                 </label>
               ) : (
@@ -63,10 +64,7 @@ export function ShippingSettingsCard({ settings }) {
           ))}
         </div>
       )}
-      <small className="announcement-help">
-        Standard Shipping is always free. The Priority Shipping charge applies to orders placed after you save it;
-        orders already placed keep the charge they were paid with.
-      </small>
+      <small className="announcement-help">{EDITABLE_SHIPPING_CHARGE.help}</small>
     </DashboardPanel>
   );
 }

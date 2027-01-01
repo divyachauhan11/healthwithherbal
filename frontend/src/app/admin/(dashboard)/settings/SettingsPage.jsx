@@ -12,17 +12,15 @@ import {
   useFeaturedCategorySettings,
   useShippingSettings,
 } from "@/components/admin/settings";
-import { IS_INTERNATIONAL_STORE } from "@/lib/store-market";
 
 /**
  * Store settings page: announcement bar, the homepage's featured parent
- * categories and, in the international store, the shipping charges, one
- * section at a time.
+ * categories and the shipping charges, one section at a time.
  */
 export default function SettingsPage({ token, user }) {
   const announcements = useAnnouncementSettings(token);
   const featuredCategories = useFeaturedCategorySettings(token);
-  const shipping = useShippingSettings(token, IS_INTERNATIONAL_STORE);
+  const shipping = useShippingSettings(token);
   const [settingsSection, setSettingsSection] = useState("announcements");
 
   return (
@@ -32,14 +30,13 @@ export default function SettingsPage({ token, user }) {
       <SettingsSectionNav
         activeSection={settingsSection}
         onSectionChange={setSettingsSection}
-        showShipping={IS_INTERNATIONAL_STORE}
       />
 
       {settingsSection === "announcements" && <AnnouncementSettingsCard settings={announcements} />}
 
       {settingsSection === "store" && <FeaturedCategoriesCard settings={featuredCategories} />}
 
-      {settingsSection === "shipping" && IS_INTERNATIONAL_STORE && <ShippingSettingsCard settings={shipping} />}
+      {settingsSection === "shipping" && <ShippingSettingsCard settings={shipping} />}
 
       <AnnouncementDeleteModal
         index={announcements.pendingDelete}

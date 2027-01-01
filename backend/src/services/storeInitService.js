@@ -43,7 +43,7 @@ async function getStoreNavigationCategories() {
  * @returns {Promise<object>}
  */
 async function buildStoreInit() {
-  const [productGroups, categories, navigationCategories, brands, coupons, blogs, reviews, announcementSetting, featuredCategorySetting, returnExchangeSetting, priorityShippingFee] =
+  const [productGroups, categories, navigationCategories, brands, coupons, blogs, reviews, announcementSetting, featuredCategorySetting, returnExchangeSetting, shippingCharges] =
     await Promise.all([
       // Bounded homepage sections; the shop loads the catalogue page by page
       // from /api/products.
@@ -74,9 +74,9 @@ async function buildStoreInit() {
       StoreSetting.findOne({ key: "announcements" }).lean(),
       StoreSetting.findOne({ key: "featuredParentCategories" }).lean(),
       StoreSetting.findOne({ key: "returnExchangeEnabled" }).lean(),
-      storeMarket.getPriorityShippingFee(),
+      storeMarket.getShippingCharges(),
     ]);
-  const shippingOptions = storeMarket.shippingOptions({ priorityFee: priorityShippingFee });
+  const shippingOptions = storeMarket.shippingOptions(shippingCharges);
 
   const blogsWithMetrics = await attachBlogMetrics(blogs);
 

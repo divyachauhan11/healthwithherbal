@@ -99,48 +99,54 @@ function registerAdminSettingsRoutes({
     }),
   );
 
-  // Delivery options of this store. Only the international store's priority
-  // shipping fee can be changed; the other charges are fixed.
+  // Shipping charges of this store. An admin can change one of them: the
+  // delivery charge of the Indian store, or the Priority Shipping fee of the
+  // international store (its Standard Shipping is always free).
+  const shippingSettings = (charges) => ({
+    market: config.storeMarket,
+    currency: storeMarket.CURRENCY,
+    editable: true,
+    priorityShippingFee: storeMarket.IS_INTERNATIONAL ? charges.priorityFee : null,
+    deliveryCharge: storeMarket.IS_INTERNATIONAL ? null : charges.deliveryCharge,
+    maxCharge: storeMarket.IS_INTERNATIONAL
+      ? storeMarket.MAX_PRIORITY_SHIPPING_FEE
+      : storeMarket.MAX_DELIVERY_CHARGE,
+    options: storeMarket.shippingOptions(charges),
+  });
+
   router.get(
     "/settings/shipping",
     asyncHandler(async (_req, res) => {
-      const priorityFee = await storeMarket.getPriorityShippingFee();
-      res.json({
-        market: config.storeMarket,
-        currency: storeMarket.CURRENCY,
-        editable: storeMarket.IS_INTERNATIONAL,
-        priorityShippingFee: storeMarket.IS_INTERNATIONAL ? priorityFee : null,
-        options: storeMarket.shippingOptions({ priorityFee }),
-      });
+      res.json(shippingSettings(await storeMarket.getShippingCharges()));
     }),
   );
 
   router.put(
     "/settings/shipping",
     asyncHandler(async (req, res) => {
-      if (!storeMarket.IS_INTERNATIONAL) {
-        return res.status(400).json({ error: "This store has one fixed delivery charge." });
-      }
-      const priorityFee = storeMarket.parsePriorityShippingFee(req.body?.priorityShippingFee);
-      if (priorityFee === null) {
+      const charges = storeMarket.IS_INTERNATIONAL
+        ? { priorityFee: storeMarket.parsePriorityShippingFee(req.body?.priorityShippingFee) }
+        : { deliveryCharge: storeMarket.parseDeliveryCharge(req.body?.deliveryCharge) };
+      const [charge] = Object.values(charges);
+      if (charge === null) {
         return res.status(400).json({
-          error: `Enter the Priority Shipping charge in US dollars, from 0 to ${storeMarket.MAX_PRIORITY_SHIPPING_FEE}.`,
+          error: storeMarket.IS_INTERNATIONAL
+            ? `Enter the Priority Shipping charge in US dollars, from 0 to ${storeMarket.MAX_PRIORITY_SHIPPING_FEE}.`
+            : `Enter the delivery charge in rupees, from 0 to ${storeMarket.MAX_DELIVERY_CHARGE}.`,
         });
       }
       await StoreSetting.findOneAndUpdate(
-        { key: storeMarket.PRIORITY_SHIPPING_FEE_KEY },
-        { $set: { value: priorityFee } },
+        {
+          key: storeMarket.IS_INTERNATIONAL
+            ? storeMarket.PRIORITY_SHIPPING_FEE_KEY
+            : storeMarket.DELIVERY_CHARGE_KEY,
+        },
+        { $set: { value: charge } },
         { upsert: true, new: true, setDefaultsOnInsert: true },
       );
       // The store payload is rebuilt after every admin write (see app.js), so
       // shoppers see the new charge straight away.
-      res.json({
-        market: config.storeMarket,
-        currency: storeMarket.CURRENCY,
-        editable: true,
-        priorityShippingFee: priorityFee,
-        options: storeMarket.shippingOptions({ priorityFee }),
-      });
+      res.json(shippingSettings(charges));
     }),
   );
 

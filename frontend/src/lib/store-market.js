@@ -45,13 +45,24 @@ export const CONTACT_EMAIL = IS_INTERNATIONAL_STORE
   ? "healthwithherbalindia@gmail.com"
   : "healthwithherbal.sales@gmail.com";
 
+/** Domain this store is served from, as written in its policies. */
+export const SITE_DOMAIN = IS_INTERNATIONAL_STORE ? "healthwithherbal.com" : "healthwithherbal.in";
+
+/**
+ * Public address of this store, without a trailing slash; used by the
+ * sitemap and robots.txt. `NEXT_PUBLIC_SITE_URL` replaces the default when a
+ * store is served from another address (a staging site, for example).
+ */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || `https://${SITE_DOMAIN}`).replace(/\/+$/, "");
+
 /** Country of an address form before the customer picks one. */
 export const DEFAULT_COUNTRY = IS_INTERNATIONAL_STORE ? "" : "India";
 
 /**
  * Delivery options shown until the API's `/store/init` answer arrives, which
- * carries the charges in force (the priority fee is set in the admin
- * portal). The API always works out the charge itself when an order is placed.
+ * carries the charges in force (the Indian store's delivery charge and the
+ * international store's priority fee are set in the admin portal). The API
+ * always works out the charge itself when an order is placed.
  */
 export const DEFAULT_SHIPPING_OPTIONS = Object.freeze(
   IS_INTERNATIONAL_STORE

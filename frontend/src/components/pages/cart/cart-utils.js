@@ -132,13 +132,6 @@ export function couponDiscountFor(coupon, subtotal) {
 }
 
 /**
- * Delivery charge added to every order within India. There is no
- * free-delivery threshold; the API applies the same amount when the order is
- * placed (`DOMESTIC_DELIVERY_CHARGE` in backend/src/services/pricingService.js).
- */
-export const DELIVERY_CHARGE = 100;
-
-/**
  * Shipping charge for the chosen option; free with a free-shipping coupon.
  * @param {{price?: number|string}} shippingOption
  * @param {object|null} coupon
@@ -149,21 +142,13 @@ export const shippingCostFor = (shippingOption, coupon) =>
     ? 0
     : Math.max(0, Number(shippingOption.price) || 0);
 
-/** The one delivery option within India, used in the bag and at checkout. */
-export const DOMESTIC_SHIPPING_OPTION = Object.freeze({
-  method: "standard",
-  name: "Standard Delivery",
-  price: DELIVERY_CHARGE,
-  estimatedDays: "3-5 business days",
-});
-
 /**
  * Delivery option a bag starts with: the Indian store's only option, or the
- * international store's free Standard Shipping.
+ * international store's free Standard Shipping. Its charge is the built-in
+ * default; the storefront replaces it with the charge in force once the
+ * store data has loaded (see `useCart`).
  */
-export const DEFAULT_SHIPPING_OPTION = IS_INTERNATIONAL_STORE
-  ? DEFAULT_SHIPPING_OPTIONS[0]
-  : DOMESTIC_SHIPPING_OPTION;
+export const DEFAULT_SHIPPING_OPTION = DEFAULT_SHIPPING_OPTIONS[0];
 
 /**
  * Default shipping option for a destination country (a new object per call).
@@ -172,11 +157,9 @@ export const DEFAULT_SHIPPING_OPTION = IS_INTERNATIONAL_STORE
  * @returns {{method: string, name: string, price: number, estimatedDays: string}}
  */
 export const defaultShippingOptionFor = (country) =>
-  IS_INTERNATIONAL_STORE
-    ? { ...DEFAULT_SHIPPING_OPTIONS[0] }
-    : country === "India"
-      ? { ...DOMESTIC_SHIPPING_OPTION }
-      : { method: "international_express", name: "International Express", price: 450, estimatedDays: "7-10 business days" };
+  IS_INTERNATIONAL_STORE || country === "India"
+    ? { ...DEFAULT_SHIPPING_OPTION }
+    : { method: "international_express", name: "International Express", price: 450, estimatedDays: "7-10 business days" };
 
 /**
  * Estimated delivery shown under a bag item. The Indian store shows a window

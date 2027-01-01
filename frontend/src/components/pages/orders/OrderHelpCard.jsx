@@ -1,4 +1,5 @@
 import { Clock } from "lucide-react";
+import { CONTACT_EMAIL } from "@/lib/store-market";
 
 /**
  * Support card telling the customer how to reach the care team about the order.
@@ -12,7 +13,7 @@ export function OrderHelpCard({ orderNumber }) {
       <div>
         <strong>Questions or changes?</strong>
         <p>
-          Email us at <em>healthwithherbal.sales@gmail.com</em> with your order
+          Email us at <em>{CONTACT_EMAIL}</em> with your order
           reference <strong>{orderNumber}</strong>.
         </p>
       </div>

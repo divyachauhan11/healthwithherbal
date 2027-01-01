@@ -1,16 +1,17 @@
 "use client";
 import { Leaf, PackageCheck, ShieldCheck, Truck } from "lucide-react";
-import { DELIVERY_CHARGE } from "@/components/pages/cart/cart-utils";
 import { TrustStripItem } from "./TrustStripItem";
+import { deliveryChargeCopy } from "@/lib/delivery-charge";
 import { DELIVERY_COPY, IS_INTERNATIONAL_STORE } from "@/lib/store-market";
 
 /**
  * Home strip of store promises (delivery, guarantee, sourcing, packing).
+ * @param {{shippingOptions?: object[]}} props Delivery options of the store, for the delivery charge.
  */
-export function TrustStrip() {
+export function TrustStrip({ shippingOptions }) {
   const deliveryCaption = IS_INTERNATIONAL_STORE
     ? "Free standard shipping on every order"
-    : `Flat ₹${DELIVERY_CHARGE} on every order`;
+    : deliveryChargeCopy(shippingOptions).strip;
   return (
     <section className="trust-strip">
       <div className="page-width">

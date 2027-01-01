@@ -1,12 +1,13 @@
 "use client";
 import { Clock3, Truck } from "lucide-react";
-import { DELIVERY_CHARGE } from "@/components/pages/cart/cart-utils";
+import { deliveryChargeCopy } from "@/lib/delivery-charge";
 import { DELIVERY_COPY, IS_INTERNATIONAL_STORE } from "@/lib/store-market";
 
 /**
  * Delivery and dispatch notes on the product page.
+ * @param {{shippingOptions?: object[]}} props Delivery options of the store, for the delivery charge.
  */
-export function ProductDeliveryNotes() {
+export function ProductDeliveryNotes({ shippingOptions }) {
   return (
     <div className="delivery-notes">
       <span>
@@ -16,7 +17,7 @@ export function ProductDeliveryNotes() {
           <small>
             {IS_INTERNATIONAL_STORE
               ? "10–25 business days · Priority Shipping available at checkout"
-              : `Flat ₹${DELIVERY_CHARGE} delivery charge per order`}
+              : deliveryChargeCopy(shippingOptions).product}
           </small>
         </p>
       </span>

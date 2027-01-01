@@ -26,6 +26,13 @@ const DEFAULT_PRIORITY_SHIPPING_FEE = 12.99;
 /** Highest fee the admin portal accepts, to catch a slipped decimal point. */
 const MAX_PRIORITY_SHIPPING_FEE = 500;
 
+/** `store_settings` key holding the Indian store's delivery charge set in the admin portal. */
+const DELIVERY_CHARGE_KEY = "deliveryCharge";
+/** Delivery charge (INR) of an order within India until an admin sets another one. */
+const DEFAULT_DELIVERY_CHARGE = pricingService.DOMESTIC_DELIVERY_CHARGE;
+/** Highest delivery charge the admin portal accepts, to catch a mistyped amount. */
+const MAX_DELIVERY_CHARGE = 5000;
+
 /** `store_settings` key recording which store a database belongs to. */
 const DATABASE_MARKET_KEY = "storeMarket";
 
@@ -33,16 +40,32 @@ const roundMoney = (amount) => Number((Number(amount) || 0).toFixed(2));
 const sameText = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
 
 /**
+ * A shipping charge as entered in the admin portal.
+ * @param {*} value
+ * @param {number} max Highest amount accepted.
+ * @returns {number|null} The charge rounded to two decimals, or null when it is not a valid amount.
+ */
+function parseCharge(value, max) {
+  if (value === null || value === undefined || String(value).trim() === "") return null;
+  if (typeof value !== "number" && typeof value !== "string") return null;
+  const charge = Number(value);
+  if (!Number.isFinite(charge) || charge < 0 || charge > max) return null;
+  return roundMoney(charge);
+}
+
+/**
  * A priority shipping fee as entered in the admin portal.
  * @param {*} value
  * @returns {number|null} The fee rounded to cents, or null when it is not a valid amount.
  */
-function parsePriorityShippingFee(value) {
-  if (value === null || value === undefined || String(value).trim() === "") return null;
-  const fee = Number(value);
-  if (!Number.isFinite(fee) || fee < 0 || fee > MAX_PRIORITY_SHIPPING_FEE) return null;
-  return roundMoney(fee);
-}
+const parsePriorityShippingFee = (value) => parseCharge(value, MAX_PRIORITY_SHIPPING_FEE);
+
+/**
+ * The Indian store's delivery charge as entered in the admin portal (0 makes delivery free).
+ * @param {*} value
+ * @returns {number|null} The charge rounded to paise, or null when it is not a valid amount.
+ */
+const parseDeliveryCharge = (value) => parseCharge(value, MAX_DELIVERY_CHARGE);
 
 /**
  * @returns {Promise<number>} The priority shipping fee in force: the one saved
@@ -54,19 +77,44 @@ async function getPriorityShippingFee() {
 }
 
 /**
+ * @returns {Promise<number>} The Indian store's delivery charge in force: the
+ *   one saved in the admin portal, otherwise the default.
+ */
+async function getDeliveryCharge() {
+  const setting = await StoreSetting.findOne({ key: DELIVERY_CHARGE_KEY }).lean();
+  return parseDeliveryCharge(setting?.value) ?? DEFAULT_DELIVERY_CHARGE;
+}
+
+/**
+ * The charge an admin can change in this store, as the options that
+ * {@link shippingOptions} and {@link resolveOrderShipping} take: the delivery
+ * charge in the Indian store, the priority shipping fee in the international one.
+ * @returns {Promise<{deliveryCharge: number}|{priorityFee: number}>}
+ */
+async function getShippingCharges() {
+  return IS_INTERNATIONAL
+    ? { priorityFee: await getPriorityShippingFee() }
+    : { deliveryCharge: await getDeliveryCharge() };
+}
+
+/**
  * Delivery options of this store, cheapest first, as shown to shoppers and
  * charged on orders.
  * @param {object} [options]
  * @param {number} [options.priorityFee] Priority shipping fee (international store).
+ * @param {number} [options.deliveryCharge] Delivery charge within India (Indian store).
  * @returns {Array<{method: string, name: string, price: number, estimatedDays: string, currency: string}>}
  */
-function shippingOptions({ priorityFee = DEFAULT_PRIORITY_SHIPPING_FEE } = {}) {
+function shippingOptions({
+  priorityFee = DEFAULT_PRIORITY_SHIPPING_FEE,
+  deliveryCharge = DEFAULT_DELIVERY_CHARGE,
+} = {}) {
   if (!IS_INTERNATIONAL) {
     return [
       {
         method: "standard",
         name: "Standard Delivery",
-        price: pricingService.DOMESTIC_DELIVERY_CHARGE,
+        price: roundMoney(deliveryCharge),
         estimatedDays: "3-5 business days",
         currency: CURRENCY,
       },
@@ -108,14 +156,18 @@ function deliversTo(country) {
  * @param {string} options.country Destination country.
  * @param {string} [options.requestedMethod] Method chosen by the shopper.
  * @param {number} [options.priorityFee] Priority shipping fee (international store).
+ * @param {number} [options.deliveryCharge] Delivery charge within India (Indian store).
  * @returns {{method: string, fee: number}|{error: string}}
  */
-function resolveOrderShipping({ country, requestedMethod, priorityFee }) {
+function resolveOrderShipping({ country, requestedMethod, priorityFee, deliveryCharge }) {
   if (!IS_INTERNATIONAL) {
     const isDomestic = sameText(country, "India");
     const method = pricingService.resolveShippingMethod({ requestedMethod, isDomestic });
     if (!method) return { error: "Choose a delivery option that matches the shipping destination." };
-    return { method, fee: pricingService.deliveryChargeFor({ isDomestic }) };
+    const fee = isDomestic
+      ? shippingOptions({ deliveryCharge })[0].price
+      : pricingService.deliveryChargeFor({ isDomestic });
+    return { method, fee };
   }
   if (!deliversTo(country)) {
     return {
@@ -278,9 +330,15 @@ module.exports = {
   PRIORITY_SHIPPING_FEE_KEY,
   DEFAULT_PRIORITY_SHIPPING_FEE,
   MAX_PRIORITY_SHIPPING_FEE,
+  DELIVERY_CHARGE_KEY,
+  DEFAULT_DELIVERY_CHARGE,
+  MAX_DELIVERY_CHARGE,
   PHONE_HINT,
   parsePriorityShippingFee,
+  parseDeliveryCharge,
   getPriorityShippingFee,
+  getDeliveryCharge,
+  getShippingCharges,
   shippingOptions,
   deliversTo,
   resolveOrderShipping,

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Footer "About" links: brand content pages and the blog.
+ * Footer "About" links: brand content pages, the blog and the sitemap.
  * @param {object} props
  * @param {(page: string) => void} props.openContent
  * @param {(page: string) => void} props.navigate
@@ -22,6 +22,9 @@ export function FooterAboutLinks({ openContent, navigate }) {
       )}
       <button type="button" onClick={() => navigate("blog")}>
         Blog
+      </button>
+      <button type="button" onClick={() => openContent("Sitemap")}>
+        Sitemap
       </button>
     </>
   );

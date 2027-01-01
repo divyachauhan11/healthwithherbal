@@ -120,13 +120,21 @@ the store. Design, admin portal and features are the same; this differs:
 | --- | --- | --- |
 | Currency | Rupees (INR) | US dollars (USD) |
 | Delivers to | India | Every country except India |
-| Shipping | One option, flat ₹100 | **Standard Shipping**, free, 10-25 business days, or **Priority Shipping**, 3-7 business days, US$12.99 unless changed in the admin portal |
+| Shipping | One option, flat ₹100 unless changed in the admin portal | **Standard Shipping**, free, 10-25 business days, or **Priority Shipping**, 3-7 business days, US$12.99 unless changed in the admin portal |
 | Address form | Indian state list, 6-digit PIN, Indian mobile number | Country list, optional state/province, postal/ZIP code, mobile number with country code (required) |
 | Contact inbox (default) | `healthwithherbal.sales@gmail.com` | `healthwithherbalindia@gmail.com` |
+| Site address (sitemap, policies) | `healthwithherbal.in` | `healthwithherbal.com` |
 
-The Priority Shipping charge is edited in the admin portal under
-**Settings → Shipping charges** and applies to orders placed after it is saved.
-The shipping policy page quotes the charge in force.
+Each store has one shipping charge that is edited in the admin portal under
+**Settings → Shipping charges**: the delivery charge of the Indian store
+(0 makes delivery free) and the Priority Shipping charge of the international
+store. A new charge applies to orders placed after it is saved, and the bag,
+checkout, home page, product pages and shipping policy show the charge in force.
+
+Each store publishes `/sitemap.xml` (fixed pages, every product on sale and
+every published article), `/robots.txt` and a Sitemap page at
+`/pages/sitemap`, all under its own address. Set `NEXT_PUBLIC_SITE_URL` in the
+storefront build only when a store is served from another address.
 
 **Nothing is shared between the two stores.** The international store is a
 second deployment (its own API process and its own storefront build) with its

@@ -43,6 +43,7 @@ function HomeProductsSkeleton({ soft = false }) {
  * @param {Array<object>} [props.navigationCategories]
  * @param {Array<string>} [props.featuredCategoryIds]
  * @param {Array<object>} [props.brands]
+ * @param {object[]} [props.shippingOptions] Delivery options of the store.
  */
 export function HomePage({
   openCatalog,
@@ -59,6 +60,7 @@ export function HomePage({
   navigationCategories = [],
   featuredCategoryIds = [],
   brands = [],
+  shippingOptions,
 }) {
   const {
     shelf,
@@ -75,7 +77,7 @@ export function HomePage({
     <main>
       <HomeHero openCatalog={openCatalog} openContent={openContent} />
 
-      <TrustStrip />
+      <TrustStrip shippingOptions={shippingOptions} />
 
       {loading ? (
         // Store data has not arrived yet: hold the shape of the product rows.

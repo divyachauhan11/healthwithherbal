@@ -26,6 +26,7 @@ import { ProductPurchaseRow } from "./ProductPurchaseRow";
  * @param {(id: string|number, quantity: number) => void} props.onAdd
  * @param {Array<string|number>} props.wished
  * @param {(id: string|number) => void} props.onWish
+ * @param {object[]} [props.shippingOptions] Delivery options of the store.
  */
 export function ProductSummary({
   product,
@@ -38,6 +39,7 @@ export function ProductSummary({
   onAdd,
   wished,
   onWish,
+  shippingOptions,
 }) {
   const [descriptionOpen, setDescriptionOpen] = useState(false);
   // Whether the collapsed description is cut short, i.e. "Read more" has more to show.
@@ -80,7 +82,7 @@ export function ProductSummary({
         onWish={onWish}
       />
 
-      <ProductDeliveryNotes />
+      <ProductDeliveryNotes shippingOptions={shippingOptions} />
 
       <ProductFeatureList />
 

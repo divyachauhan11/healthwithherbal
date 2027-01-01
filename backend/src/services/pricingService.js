@@ -1,8 +1,9 @@
 /**
- * Delivery charge added to every order shipped within India. There is one
- * delivery option and no free-delivery threshold; only a free-shipping coupon
- * created in the admin panel waives it. The storefront shows the same amount
- * (`DELIVERY_CHARGE` in frontend/src/components/pages/cart/cart-utils.js).
+ * Delivery charge added to every order shipped within India until an admin
+ * sets another amount under Settings > Shipping charges (see
+ * `getDeliveryCharge` in ./storeMarket.js). There is one delivery option and
+ * no free-delivery threshold; only a free-shipping coupon created in the
+ * admin panel waives the charge.
  */
 const DOMESTIC_DELIVERY_CHARGE = 100;
 

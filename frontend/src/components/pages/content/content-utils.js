@@ -9,6 +9,7 @@ import {
   POLICY_PAGES,
   POLICY_REMINDERS,
 } from "./content-data";
+import { deliveryChargeCopy } from "@/lib/delivery-charge";
 import { money } from "@/lib/money";
 import { DEFAULT_SHIPPING_OPTIONS } from "@/lib/store-market";
 
@@ -29,31 +30,49 @@ export function resolveContentPage(page) {
   return hasOwn(CONTENT_PAGE_ALIASES, page) ? CONTENT_PAGE_ALIASES[page] : DEFAULT_CONTENT_PAGE;
 }
 
-/** Replace `{priorityFee}` in every text of a content value. */
-function fillPriorityFee(value, feeLabel) {
-  if (typeof value === "string") return value.replaceAll("{priorityFee}", feeLabel);
-  if (Array.isArray(value)) return value.map((item) => fillPriorityFee(item, feeLabel));
+/**
+ * Replace the `{name}` placeholders in every text of a content value.
+ * @param {*} value A text, or an array or object holding texts.
+ * @param {Record<string, string>} texts Text for each placeholder name.
+ * @returns {*}
+ */
+function fillPlaceholders(value, texts) {
+  if (typeof value === "string") {
+    return value.replace(/\{(\w+)\}/g, (placeholder, name) => (hasOwn(texts, name) ? texts[name] : placeholder));
+  }
+  if (Array.isArray(value)) return value.map((item) => fillPlaceholders(item, texts));
   if (value && typeof value === "object") {
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, fillPriorityFee(item, feeLabel)]));
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, fillPlaceholders(item, texts)]));
   }
   return value;
 }
 
-/** Priority Shipping charge among the store's delivery options, as money. */
-function priorityFeeLabel(shippingOptions) {
+/**
+ * Texts for the shipping charge placeholders, from the store's delivery
+ * options: the Priority Shipping charge and the Indian store's delivery charge.
+ * @param {object[]} [shippingOptions] Delivery options from the store data.
+ * @returns {Record<string, string>}
+ */
+function shippingChargeTexts(shippingOptions) {
   const options = Array.isArray(shippingOptions) && shippingOptions.length ? shippingOptions : DEFAULT_SHIPPING_OPTIONS;
   const priority = options.find((option) => option.method === "priority");
-  return money(priority ? priority.price : 0);
+  const delivery = deliveryChargeCopy(options);
+  return {
+    priorityFee: money(priority ? priority.price : 0),
+    deliveryChargeSummary: delivery.summary,
+    deliveryChargeDetail: delivery.detail,
+    deliveryChargeReminder: delivery.reminder,
+  };
 }
 
 /**
- * Copy of a content page, with the Priority Shipping charge in force.
+ * Copy of a content page, with the shipping charges in force.
  * @param {string} page A key of `CONTENT_PAGES` (see {@link resolveContentPage}).
  * @param {object[]} [shippingOptions] Delivery options from the store data.
  * @returns {object}
  */
 export function getContentPage(page, shippingOptions) {
-  return fillPriorityFee(CONTENT_PAGES[page], priorityFeeLabel(shippingOptions));
+  return fillPlaceholders(CONTENT_PAGES[page], shippingChargeTexts(shippingOptions));
 }
 
 /**
@@ -64,6 +83,7 @@ export function getContentPage(page, shippingOptions) {
  *   heroClassName: string,
  *   isStoryPage: boolean,
  *   isContactPage: boolean,
+ *   isSitemapPage: boolean,
  *   isPolicyPage: boolean,
  *   showPolicyBreadcrumb: boolean,
  *   reminders: Array<[string, string]>|null,
@@ -77,9 +97,10 @@ export function getContentPageLayout(page, shippingOptions) {
     heroImageSrc: hasOwn(CONTENT_HERO_IMAGES, page) ? CONTENT_HERO_IMAGES[page] : null,
     isStoryPage: page === "Our Story",
     isContactPage: page === "Contact Us",
+    isSitemapPage: page === "Sitemap",
     isPolicyPage,
     showPolicyBreadcrumb: POLICY_BREADCRUMB_PAGES.includes(page),
-    reminders: isPolicyPage ? fillPriorityFee(POLICY_REMINDERS[page], priorityFeeLabel(shippingOptions)) : null,
+    reminders: isPolicyPage ? fillPlaceholders(POLICY_REMINDERS[page], shippingChargeTexts(shippingOptions)) : null,
     showReturnContactLink: page === "Returns & Refunds",
   };
 }

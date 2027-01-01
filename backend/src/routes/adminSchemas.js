@@ -77,7 +77,7 @@ const blogSchema = z.object({
   title: z.string().trim().min(4).max(180),
   slug: z.string().trim().min(2).max(120),
   author: z.string().trim().min(2).max(100),
-  readTime: z.string().trim().min(2).max(30),
+  readTime: z.string().trim().min(1).max(30),
   category: z.string().trim().min(2).max(60).optional(),
   excerpt: z.string().max(500).optional().default(""),
   content: z.string().min(20).max(50000),

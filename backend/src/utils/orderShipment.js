@@ -3,7 +3,7 @@ const { ORDER_STATUSES } = require("../constants/statuses");
 /** Longest courier name stored for an order. */
 const COURIER_NAME_MAX_LENGTH = 60;
 /** Longest tracking number stored for an order. */
-const TRACKING_ID_MAX_LENGTH = 40;
+const TRACKING_ID_MAX_LENGTH = 60;
 
 /** Courier names: letters of any script, digits, spaces and simple punctuation. */
 const COURIER_NAME_PATTERN = /^[\p{L}\p{M}\p{N} .&'’()/-]*$/u;

@@ -6,7 +6,7 @@
 import { shippingOptionsFrom } from "@/lib/store-market";
 
 /** Content pages served under `/pages/<slug>`. */
-export const CONTENT_PAGES = ["Our Story", "Contact Us", "Shipping Policy", "Returns & Refunds", "Privacy Policy", "Terms & Conditions", "Disclaimer"];
+export const CONTENT_PAGES = ["Our Story", "Contact Us", "Shipping Policy", "Returns & Refunds", "Privacy Policy", "Terms & Conditions", "Disclaimer", "Sitemap"];
 
 /**
  * URL slug for a content page title ("Returns & Refunds" -> "returns-and-refunds").

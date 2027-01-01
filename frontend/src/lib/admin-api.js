@@ -295,12 +295,14 @@ export const saveAdminReturnExchangeSetting = (enabled, token) =>
   adminRequest("/settings/return-exchange", { token, method: "PUT", body: { enabled } });
 
 /**
- * @returns {Promise<{market: string, currency: string, editable: boolean, priorityShippingFee: number|null, options: object[]}>}
- *   Delivery options of this store and its Priority Shipping charge.
+ * @returns {Promise<{market: string, currency: string, editable: boolean, priorityShippingFee: number|null,
+ *   deliveryCharge: number|null, maxCharge: number, options: object[]}>}
+ *   Delivery options of this store and the charge an admin can change: `deliveryCharge` in the
+ *   Indian store, `priorityShippingFee` in the international store (the other one is null).
  */
 export const fetchAdminShippingSettings = (token) => adminRequest("/settings/shipping", { token });
 
-/** Set the Priority Shipping charge (international store). */
+/** Save the store's editable shipping charge: `{deliveryCharge}` (Indian store) or `{priorityShippingFee}` (international store). */
 export const saveAdminShippingSettings = (body, token) =>
   adminRequest("/settings/shipping", { token, method: "PUT", body });
 

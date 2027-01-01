@@ -43,8 +43,8 @@ export function buildBlogSchema({ isEditing }) {
         type: "text",
         required: true,
         maxLength: 30,
-        placeholder: "e.g. 5 min read",
-        help: "Shown beside the author and date on the article page.",
+        placeholder: "e.g. 5 or 5 min read",
+        help: "Shown beside the author and date on the article page. A number alone, such as 5, is shown as \"5 min read\".",
       },
       {
         name: "status",

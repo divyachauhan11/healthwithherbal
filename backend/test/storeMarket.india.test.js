@@ -7,6 +7,7 @@ delete process.env.STORE_MARKET;
 delete process.env.CONTACT_EMAIL;
 const config = require("../src/config");
 const market = require("../src/services/storeMarket");
+const StoreSetting = require("../src/models/StoreSetting");
 
 test("the Indian store is the default and sells in rupees", () => {
   assert.equal(config.storeMarket, "india");
@@ -32,6 +33,42 @@ test("orders within India are charged the flat delivery charge", () => {
     method: "standard",
     fee: 100,
   });
+});
+
+test("the delivery charge set in the admin portal is charged on orders within India", () => {
+  assert.deepEqual(market.shippingOptions({ deliveryCharge: 80 }), [
+    { method: "standard", name: "Standard Delivery", price: 80, estimatedDays: "3-5 business days", currency: "INR" },
+  ]);
+  assert.deepEqual(market.resolveOrderShipping({ country: "India", deliveryCharge: 80 }), {
+    method: "standard",
+    fee: 80,
+  });
+  assert.deepEqual(market.resolveOrderShipping({ country: "India", deliveryCharge: 0 }), {
+    method: "standard",
+    fee: 0,
+  });
+});
+
+test("the delivery charge is validated", () => {
+  assert.equal(market.parseDeliveryCharge("120"), 120);
+  assert.equal(market.parseDeliveryCharge(0), 0);
+  assert.equal(market.parseDeliveryCharge("49.999"), 50);
+  for (const bad of ["", " ", null, undefined, "abc", -1, 5001, Infinity, true, [80]]) {
+    assert.equal(market.parseDeliveryCharge(bad), null);
+  }
+});
+
+test("the saved delivery charge is used, otherwise the default", async (t) => {
+  const stored = { value: undefined };
+  t.mock.method(StoreSetting, "findOne", () => ({ lean: async () => (stored.value === undefined ? null : stored) }));
+  assert.equal(await market.getDeliveryCharge(), 100);
+  assert.deepEqual(await market.getShippingCharges(), { deliveryCharge: 100 });
+  stored.value = 60;
+  assert.deepEqual(await market.getShippingCharges(), { deliveryCharge: 60 });
+  stored.value = 0;
+  assert.equal(await market.getDeliveryCharge(), 0);
+  stored.value = "not a number";
+  assert.equal(await market.getDeliveryCharge(), 100);
 });
 
 test("Indian phone numbers are kept as ten digits", () => {
