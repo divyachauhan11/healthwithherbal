@@ -25,7 +25,7 @@ const PAYMENT_MODE_LABELS = Object.freeze({
 });
 
 const SHIPPING_METHOD_LABELS = Object.freeze({
-  standard: "Standard delivery",
+  standard: "Delivery",
   express: "Express delivery",
   international_express: "International express",
 });

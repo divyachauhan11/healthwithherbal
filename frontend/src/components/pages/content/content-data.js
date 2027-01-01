@@ -31,8 +31,8 @@ export const CONTENT_PAGES = {
       {
         title: "Mobile number required",
         summary:
-          "Please provide your mobile number when you make payment; it is mandatory for standard shipping services.",
-        copy: "Kindly provide your mobile number whenever you make payment because it is mandatory for standard shipping services to ship the article.",
+          "Please provide your mobile number when you make payment; it is mandatory for shipping services.",
+        copy: "Kindly provide your mobile number whenever you make payment because it is mandatory for shipping services to ship the article.",
       },
       {
         title: "Shipping charges and tracking",
@@ -41,16 +41,10 @@ export const CONTENT_PAGES = {
         copy: "{deliveryChargeDetail} Once your order is shipped, the courier name and tracking number are shown on your order page so that you can track the shipment.",
       },
       {
-        title: "Standard shipping method",
-        summary:
-          "Most orders are sent by Airmail and take 10 to 25 business days to arrive.",
-        copy: "Most orders are shipped via Airmail Shipping, which could take between 10 to 25 business days for parcels to reach your doorstep.",
-      },
-      {
         title: "Dispatch schedule and delivery times",
         summary:
-          "Dispatch timing depends on the order day; transit estimates vary by shipping method.",
-        copy: "Most orders are shipped the next day if the order is placed Monday to Friday. Orders placed on Saturday and Sunday will be shipped on Monday. Orders placed before a public holiday will be shipped by the next business day. For example, if you place an order on 24 December, it will be shipped on 26 December if that day is not a Sunday. Typical delivery times from the shipping date are 3 to 7 days with Priority Shipping and 10 to 25 days with Standard Airmail Shipping. If a product is back-ordered or we expect an unusual shipping delay of more than 4 days, we will promptly notify you by email.",
+          "Dispatch timing depends on the order day.",
+        copy: "Most orders are shipped the next day if the order is placed Monday to Friday. Orders placed on Saturday and Sunday will be shipped on Monday. Orders placed before a public holiday will be shipped by the next business day. For example, if you place an order on 24 December, it will be shipped on 26 December if that day is not a Sunday. If a product is back-ordered or we expect an unusual shipping delay of more than 4 days, we will promptly notify you by email.",
       },
       {
         title: "General delivery estimates by destination",
@@ -302,6 +296,7 @@ export const CONTENT_HERO_MODIFIERS = {
   "Returns & Refunds": " returns-hero",
   "Contact Us": " contact-hero",
   "Our Story": " story-hero",
+  Sitemap: " sitemap-hero",
 };
 
 /** Hero background image path for each content page. */
@@ -312,6 +307,7 @@ export const CONTENT_HERO_IMAGES = {
   "Returns & Refunds": "/images/returns-hero-bg-v2.webp",
   "Contact Us": "/images/contact-hero-bg.jpg",
   "Our Story": "/images/about-story-bg.jpg",
+  Sitemap: "/images/why-health-bg.jpg",
 };
 
 /** Policy pages rendered as numbered accordions with reminder highlights. */
@@ -339,7 +335,7 @@ export const POLICY_REMINDERS = {
   "Shipping Policy": [
     ["Worldwide shipping", "Ships through India Post"],
     ["{deliveryChargeReminder}", "Tracking details are provided"],
-    ["Mobile number required", "Needed for standard shipping"],
+    ["Mobile number required", "Needed for delivery"],
   ],
   "Returns & Refunds": [
     ["10-day return window", "For eligible unopened products"],

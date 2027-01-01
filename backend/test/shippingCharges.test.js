@@ -7,7 +7,7 @@ const shippingCharges = require("../src/services/shippingCharges");
 
 test("the store has one delivery option at the flat charge", () => {
   assert.deepEqual(shippingCharges.shippingOptions(), [
-    { method: "standard", name: "Standard Delivery", price: 100, estimatedDays: "3-5 business days", currency: "INR" },
+    { method: "standard", name: "Delivery", price: 100, estimatedDays: "3-5 business days", currency: "INR" },
   ]);
 });
 

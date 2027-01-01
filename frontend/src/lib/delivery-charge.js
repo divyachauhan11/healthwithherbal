@@ -7,7 +7,7 @@
 
 /** Delivery options shown until the store data arrives with the charge in force. */
 export const DEFAULT_SHIPPING_OPTIONS = Object.freeze([
-  Object.freeze({ method: "standard", name: "Standard Delivery", price: 100, estimatedDays: "3-5 business days" }),
+  Object.freeze({ method: "standard", name: "Delivery", price: 100, estimatedDays: "3-5 business days" }),
 ]);
 
 /**
