@@ -103,6 +103,36 @@
   margin: 0;
 }
 
+/* Sitemap page banner: centred title over a photo, like the policy pages. */
+.sitemap-hero .page-width {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.content-hero.sitemap-hero {
+  background-color: var(--forest-deep);
+}
+
+.content-hero.sitemap-hero::before {
+  background: linear-gradient(rgba(36,19,14,0.46), rgba(36,19,14,0.46));
+}
+
+.content-hero.sitemap-hero .content-hero-bg-img {
+  object-position: center 38%;
+}
+
+.app-shell .sitemap-hero .eyebrow.light,
+.app-shell .sitemap-hero p {
+  font-size: 18px !important;
+}
+
+.sitemap-hero p {
+  max-width: 800px;
+  margin-inline: auto;
+}
+
 /* Sitemap page: one titled list of links per part of the store. */
 .content-body.sitemap-body {
   max-width: 1080px;

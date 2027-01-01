@@ -25,7 +25,8 @@ const PAYMENT_MODE_LABELS = Object.freeze({
 });
 
 const SHIPPING_METHOD_LABELS = Object.freeze({
-  standard: config.isInternationalStore ? "Standard shipping" : "Standard delivery",
+  // The Indian store has one delivery option, so it is not called "standard".
+  standard: config.isInternationalStore ? "Standard shipping" : "Delivery",
   priority: "Priority shipping",
   express: "Express delivery",
   international_express: "International express",

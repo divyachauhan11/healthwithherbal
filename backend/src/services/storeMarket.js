@@ -113,7 +113,7 @@ function shippingOptions({
     return [
       {
         method: "standard",
-        name: "Standard Delivery",
+        name: "Delivery",
         price: roundMoney(deliveryCharge),
         estimatedDays: "3-5 business days",
         currency: CURRENCY,

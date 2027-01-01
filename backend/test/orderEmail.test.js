@@ -74,7 +74,8 @@ test("the email lists the order, its items, the amounts and the address", () => 
     assert.match(body, /₹198\.00/);
     assert.match(body, /Discount \(WELCOME10\)/);
     assert.match(body, /- ₹49\.00/);
-    assert.match(body, /Standard delivery/);
+    assert.match(body, /Delivery/);
+    assert.doesNotMatch(body, /Standard delivery/);
     assert.match(body, /₹541\.00/);
     assert.match(body, /Paid online · UPI/);
     assert.match(body, /12 MG Road/);
@@ -87,7 +88,7 @@ test("the email lists the order, its items, the amounts and the address", () => 
 
 test("free delivery and no discount are shown plainly", () => {
   const text = buildOrderConfirmationText(order({ discount: 0, couponCode: "", shipping: 0, total: 490, paymentMode: "" }));
-  assert.match(text, /Standard delivery: Free/);
+  assert.match(text, /^Delivery: Free$/m);
   assert.doesNotMatch(text, /Discount/);
   assert.match(text, /Payment: Paid online\n/);
 });

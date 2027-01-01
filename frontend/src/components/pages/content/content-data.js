@@ -18,6 +18,29 @@ import { CONTACT_EMAIL, IS_INTERNATIONAL_STORE, SITE_DOMAIN } from "@/lib/store-
 /** The store's web address as the policies name it, e.g. "Healthwithherbal.in". */
 const SITE_NAME = `Healthwithherbal.${SITE_DOMAIN.split(".").pop()}`;
 
+/**
+ * Words for the shipping service in the shipping policy. The Indian store has
+ * one delivery option, so its policy does not speak of standard shipping.
+ */
+const SHIPPING_SERVICES = IS_INTERNATIONAL_STORE ? "standard shipping services" : "shipping services";
+
+/** Delivery times by shipping method; only the international store offers a choice of method. */
+const TRANSIT_TIMES = IS_INTERNATIONAL_STORE
+  ? " Typical delivery times from the shipping date are 3 to 7 days with Priority Shipping and 10 to 25 days with Standard Airmail Shipping."
+  : "";
+
+/** "Standard shipping method" section of the shipping policy (international store only). */
+const STANDARD_SHIPPING_SECTIONS = IS_INTERNATIONAL_STORE
+  ? [
+      {
+        title: "Standard shipping method",
+        summary:
+          "Most orders are sent by Airmail and take 10 to 25 business days to arrive.",
+        copy: "Most orders are shipped via Airmail Shipping, which could take between 10 to 25 business days for parcels to reach your doorstep.",
+      },
+    ]
+  : [];
+
 /** "Shipping charges" section of the shipping policy, per store. */
 const SHIPPING_CHARGES_SECTION = IS_INTERNATIONAL_STORE
   ? {
@@ -53,21 +76,18 @@ export const CONTENT_PAGES = {
       {
         title: "Mobile number required",
         summary:
-          "Please provide your mobile number when you make payment; it is mandatory for standard shipping services.",
-        copy: "Kindly provide your mobile number whenever you make payment because it is mandatory for standard shipping services to ship the article.",
+          `Please provide your mobile number when you make payment; it is mandatory for ${SHIPPING_SERVICES}.`,
+        copy: `Kindly provide your mobile number whenever you make payment because it is mandatory for ${SHIPPING_SERVICES} to ship the article.`,
       },
       SHIPPING_CHARGES_SECTION,
-      {
-        title: "Standard shipping method",
-        summary:
-          "Most orders are sent by Airmail and take 10 to 25 business days to arrive.",
-        copy: "Most orders are shipped via Airmail Shipping, which could take between 10 to 25 business days for parcels to reach your doorstep.",
-      },
+      ...STANDARD_SHIPPING_SECTIONS,
       {
         title: "Dispatch schedule and delivery times",
         summary:
-          "Dispatch timing depends on the order day; transit estimates vary by shipping method.",
-        copy: "Most orders are shipped the next day if the order is placed Monday to Friday. Orders placed on Saturday and Sunday will be shipped on Monday. Orders placed before a public holiday will be shipped by the next business day. For example, if you place an order on 24 December, it will be shipped on 26 December if that day is not a Sunday. Typical delivery times from the shipping date are 3 to 7 days with Priority Shipping and 10 to 25 days with Standard Airmail Shipping. If a product is back-ordered or we expect an unusual shipping delay of more than 4 days, we will promptly notify you by email.",
+          IS_INTERNATIONAL_STORE
+            ? "Dispatch timing depends on the order day; transit estimates vary by shipping method."
+            : "Dispatch timing depends on the order day.",
+        copy: `Most orders are shipped the next day if the order is placed Monday to Friday. Orders placed on Saturday and Sunday will be shipped on Monday. Orders placed before a public holiday will be shipped by the next business day. For example, if you place an order on 24 December, it will be shipped on 26 December if that day is not a Sunday.${TRANSIT_TIMES} If a product is back-ordered or we expect an unusual shipping delay of more than 4 days, we will promptly notify you by email.`,
       },
       {
         title: "General delivery estimates by destination",
@@ -319,6 +339,7 @@ export const CONTENT_HERO_MODIFIERS = {
   "Returns & Refunds": " returns-hero",
   "Contact Us": " contact-hero",
   "Our Story": " story-hero",
+  Sitemap: " sitemap-hero",
 };
 
 /** Hero background image path for each content page. */
@@ -329,6 +350,7 @@ export const CONTENT_HERO_IMAGES = {
   "Returns & Refunds": "/images/returns-hero-bg-v2.webp",
   "Contact Us": "/images/contact-hero-bg.jpg",
   "Our Story": "/images/about-story-bg.jpg",
+  Sitemap: "/images/why-health-bg.jpg",
 };
 
 /** Policy pages rendered as numbered accordions with reminder highlights. */
@@ -358,7 +380,7 @@ export const POLICY_REMINDERS = {
     IS_INTERNATIONAL_STORE
       ? ["Free standard shipping", "Priority Shipping is {priorityFee} per order"]
       : ["{deliveryChargeReminder}", "Tracking details are provided"],
-    ["Mobile number required", "Needed for standard shipping"],
+    ["Mobile number required", IS_INTERNATIONAL_STORE ? "Needed for standard shipping" : "Needed for delivery"],
   ],
   "Returns & Refunds": [
     ["10-day return window", "For eligible unopened products"],

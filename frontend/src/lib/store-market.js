@@ -71,7 +71,7 @@ export const DEFAULT_SHIPPING_OPTIONS = Object.freeze(
         Object.freeze({ method: "priority", name: "Priority Shipping", price: 12.99, estimatedDays: "3-7 business days" }),
       ]
     : [
-        Object.freeze({ method: "standard", name: "Standard Delivery", price: 100, estimatedDays: "3-5 business days" }),
+        Object.freeze({ method: "standard", name: "Delivery", price: 100, estimatedDays: "3-5 business days" }),
       ],
 );
 
@@ -96,7 +96,7 @@ export function shippingOptionsFrom(shippingConfig) {
 }
 
 const SHIPPING_METHOD_NAMES = Object.freeze({
-  standard: IS_INTERNATIONAL_STORE ? "Standard Shipping" : "Standard Delivery",
+  standard: IS_INTERNATIONAL_STORE ? "Standard Shipping" : "Delivery",
   priority: "Priority Shipping",
   express: "Express Delivery",
   international_express: "International Express",

@@ -18,7 +18,7 @@ test("the Indian store is the default and sells in rupees", () => {
 
 test("the Indian store has one delivery option at the flat charge", () => {
   assert.deepEqual(market.shippingOptions({ priorityFee: 12.99 }), [
-    { method: "standard", name: "Standard Delivery", price: 100, estimatedDays: "3-5 business days", currency: "INR" },
+    { method: "standard", name: "Delivery", price: 100, estimatedDays: "3-5 business days", currency: "INR" },
   ]);
 });
 
@@ -37,7 +37,7 @@ test("orders within India are charged the flat delivery charge", () => {
 
 test("the delivery charge set in the admin portal is charged on orders within India", () => {
   assert.deepEqual(market.shippingOptions({ deliveryCharge: 80 }), [
-    { method: "standard", name: "Standard Delivery", price: 80, estimatedDays: "3-5 business days", currency: "INR" },
+    { method: "standard", name: "Delivery", price: 80, estimatedDays: "3-5 business days", currency: "INR" },
   ]);
   assert.deepEqual(market.resolveOrderShipping({ country: "India", deliveryCharge: 80 }), {
     method: "standard",
