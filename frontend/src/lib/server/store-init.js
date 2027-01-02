@@ -8,9 +8,7 @@
  */
 
 import { STORE_MARKET, isOtherStoreData } from "@/lib/store-market";
-
-/** Same API the `/api/*` rewrite proxies to (see next.config.ts). */
-const API_SERVER_URL = (process.env.API_SERVER_URL || "http://127.0.0.1:4000/api").replace(/\/+$/, "");
+import { API_SERVER_URL } from "./api-server-url";
 
 /** How long page rendering may wait for the API before going on without it. */
 const STORE_INIT_TIMEOUT_MS = 2500;

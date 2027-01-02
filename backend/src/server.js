@@ -15,6 +15,7 @@ const { warmStoreInit } = require("./services/storeInitService");
 const { assertDatabaseMatchesMarket } = require("./services/storeMarket");
 const Order = require("./models/Order");
 const Payment = require("./models/Payment");
+const { startPendingPaymentChecks } = require("./services/payuSettlement");
 
 /** Time open requests get to finish before the process exits anyway. */
 const SHUTDOWN_GRACE_MS = 10000;
@@ -41,6 +42,9 @@ async function start() {
   syncAllProductRatings()
     .catch((error) => console.error("Initial ratings sync failed:", error.message))
     .then(warmStoreInit);
+
+  // A paid order must not stay pending because PayU's notification was lost.
+  startPendingPaymentChecks();
 
   let shuttingDown = false;
   const shutdown = (signal, exitCode = 0) => {

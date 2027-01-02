@@ -61,7 +61,7 @@ production. **Never commit a real key.**
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Creating the first admin (`npm run admin:create`). | Choose them; password 12+ characters. Can be removed once the admin exists. |
 | `PAYU_KEY`, `PAYU_SALT` | Online payment. Without them checkout reports payment as unavailable. | PayU dashboard → Payment Gateway → Integration details. |
 | `PAYU_ENVIRONMENT` | `test` (sandbox) or `production`. | Switch to `production` only with the live key and salt. |
-| `PAYU_CALLBACK_URL` | Optional; defaults to `<WEB_ORIGIN>/api/orders/payu/callback`. Must be public `https`. | — |
+| `PAYU_CALLBACK_URL` | Where PayU sends the shopper after paying. Optional; defaults to `<WEB_ORIGIN>/api/orders/payu/callback` (through the storefront's `/api` proxy). Must be public `https`. When the API has its own address, set it to the API itself (e.g. `https://api.healthwithherbal.in/api/orders/payu/callback`) so the payment return does not depend on the storefront build. | — |
 | `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME` | Sign-in codes, password resets, contact and return emails. In production, sign-in codes are refused without it. | Brevo → SMTP & API → API keys. The sender must be a verified sender in Brevo. |
 | `CONTACT_EMAIL` | Inbox for contact-form and return/exchange messages. | Your support address. |
 | `GOOGLE_CLIENT_ID` | Google sign-in. | Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 Client ID (Web application). |
@@ -79,7 +79,7 @@ them is secret.
 | Setting | Needed for |
 | --- | --- |
 | `NEXT_PUBLIC_STORE_MARKET` | Which store this build is: `india` (default) or `international`. Must match the API's `STORE_MARKET`. |
-| `API_SERVER_URL` | Where `/api/*` is proxied. Defaults to `http://127.0.0.1:4000/api`; a deployed site must set it to its API (e.g. `https://api.healthwithherbal.in/api`). |
+| `API_SERVER_URL` | Where `/api/*` is proxied. Defaults to `http://127.0.0.1:4000/api`; a deployed site must set it to its API (e.g. `https://api.healthwithherbal.in/api`). An address without a path gets `/api` added. |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Shows the Google button. Must be the same client ID as the backend's `GOOGLE_CLIENT_ID`. |
 | `NEXT_PUBLIC_INSTAGRAM_URL` | Shows the Instagram icon in the footer. Empty (the default) hides it. |
 | `NEXT_PUBLIC_FACEBOOK_URL` | Facebook icon in the footer. Empty hides it. |
@@ -93,8 +93,8 @@ These cannot be set from code:
   `http://localhost:3000` for development). A missing origin shows an error
   inside Google's popup.
 - **PayU**: set the payment webhook to
-  `https://<site>/api/orders/payu/webhook`. The webhook completes orders whose
-  browser return failed (closed tab, network drop).
+  `https://<api address>/api/orders/payu/webhook`. The webhook completes orders
+  whose browser return failed (closed tab, network drop).
 - **Brevo**: verify the sender address or domain, otherwise emails are rejected.
 - **MongoDB Atlas**: allow the server's IP under Network Access.
 
@@ -185,7 +185,11 @@ be charged as rupees.
   verifies it with PayU server-to-server, creates the order once, deducts stock
   once and redirects the shopper to `/order-confirmation`. The redirect carries
   a 24-hour receipt so the shopper can see that order even in a browser where
-  they are not signed in.
+  they are not signed in. A payment that is still pending is asked about again
+  at PayU (`backend/src/services/payuSettlement.js`): on every read of the
+  confirmation page, and in the background once a minute for payments due a
+  check (first after two minutes, then at growing intervals for seven days).
+  So a lost return or a bank that confirms late still ends in a paid order.
 
 ## Known gaps
 
