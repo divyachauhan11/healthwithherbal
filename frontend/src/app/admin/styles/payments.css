@@ -195,6 +195,15 @@
   white-space: nowrap;
 }
 
+.payment-order-status {
+  text-transform: capitalize;
+}
+
+.payment-order-status.cancelled, .payment-order-status.refunded, .payment-order-status.returned {
+  color: var(--danger);
+  font-weight: 600;
+}
+
 .payment-status-chip.paid {
   background: var(--success-soft);
   color: var(--success);

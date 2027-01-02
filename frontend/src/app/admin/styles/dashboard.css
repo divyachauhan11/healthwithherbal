@@ -102,9 +102,16 @@
 
 .admin-shell .panel-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 10px 16px;
   padding: 18px 19px 10px;
+}
+
+.admin-shell .panel-head > div:first-child {
+  flex: 1 1 200px;
+  min-width: 0;
 }
 
 .admin-shell .panel-head h2 {
@@ -302,6 +309,27 @@
   min-width: 0;
 }
 
+/* Side by side (desktop): the low-stock card takes the height of the orders
+   card next to it and scrolls its list. A long list used to stretch the row
+   and leave the orders card half empty. */
+@media (min-width: 1101px) {
+  .admin-shell .dashboard-grid > .recent {
+    min-height: 420px;
+  }
+  .admin-shell .dashboard-grid > .stock {
+    display: flex;
+    flex-direction: column;
+    height: 0;
+    min-height: 100%;
+  }
+  .admin-shell .dashboard-grid > .stock .stock-items-container {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
 .admin-shell .stock-row {
   display: grid;
   grid-template-columns: 36px 1fr auto;
@@ -441,13 +469,15 @@
   box-shadow: 0 0 0 2px rgba(73,107,76,0.14);
 }
 
+/* Label and badge share a row; the badge drops below a long label on a
+   narrow card instead of covering it. */
 .admin-shell .page-stats .stat-top {
-  position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
+  gap: 4px 8px;
   margin-bottom: 6px;
-  padding-right: 42%;
 }
 
 .admin-shell .page-stats .stat-label {
@@ -459,10 +489,8 @@
 }
 
 .admin-shell .page-stats .stat-badge {
-  position: absolute;
-  top: 0;
-  right: 0;
-  max-width: 40%;
+  flex: none;
+  max-width: 100%;
   font-size: 10px;
   line-height: 1.2;
   font-weight: 600;
@@ -485,6 +513,8 @@
 }
 
 .admin-shell .page-stats .stat-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 26px;
   font-weight: 700;
   line-height: 1.15;
@@ -510,8 +540,10 @@
 
 .admin-shell .page-stats .stat-bottom {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 4px 8px;
   margin-top: 6px;
   padding-top: 8px;
   border-top: 1px dashed rgba(225,218,206,0.8);
@@ -783,6 +815,32 @@
   z-index: 20;
 }
 
+/* The first and last days keep their tooltip inside the chart. */
+.admin-shell .chart-bar-column:first-child .chart-bar-tooltip {
+  left: 0;
+  transform: translateY(4px);
+}
+
+.admin-shell .chart-bar-column:last-child .chart-bar-tooltip {
+  left: auto;
+  right: 0;
+  transform: translateY(4px);
+}
+
+.admin-shell .chart-bar-column:first-child :is(.chart-bar-fill, .chart-bar-zero):is(:hover, :focus) .chart-bar-tooltip,
+.admin-shell .chart-bar-column:last-child :is(.chart-bar-fill, .chart-bar-zero):is(:hover, :focus) .chart-bar-tooltip {
+  transform: translateY(0);
+}
+
+.admin-shell .chart-bar-column:first-child .chart-bar-tooltip::after {
+  left: 14px;
+}
+
+.admin-shell .chart-bar-column:last-child .chart-bar-tooltip::after {
+  left: auto;
+  right: 4px;
+}
+
 .admin-shell .chart-bar-tooltip::after {
   content: "";
   position: absolute;
@@ -972,6 +1030,18 @@
     flex-direction: column;
   }
   .admin-shell .page-stats {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  /* Two cards per row on a phone: smaller figures so an amount stays on one line. */
+  .admin-shell .page-stats .stat-value {
+    font-size: 21px;
+    overflow-wrap: normal;
+  }
+  .admin-shell .page-stats .mini-stat-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .admin-shell .admin-updated {
+    white-space: nowrap;
   }
 }

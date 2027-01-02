@@ -1,17 +1,19 @@
 "use client";
 import { Clock3, Truck } from "lucide-react";
+import { deliveryChargeCopy } from "@/lib/delivery-charge";
 
 /**
  * Delivery and dispatch notes on the product page.
+ * @param {{shippingOptions?: object[]}} props Delivery options of the store, for the delivery charge.
  */
-export function ProductDeliveryNotes() {
+export function ProductDeliveryNotes({ shippingOptions }) {
   return (
     <div className="delivery-notes">
       <span>
         <Truck />
         <p>
-          <strong>Free delivery</strong>
-          <small>On orders over ₹75</small>
+          <strong>Delivery across India</strong>
+          <small>{deliveryChargeCopy(shippingOptions).product}</small>
         </p>
       </span>
       <span>

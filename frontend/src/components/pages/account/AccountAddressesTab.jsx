@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 import { AccountAddressList } from "./AccountAddressList";
-import { AccountLoadingState } from "./AccountLoadingState";
+import { CardListSkeleton } from "@/components/shared/Skeleton";
 import { AccountPageHeader } from "./AccountPageHeader";
 import { AddressFormModal } from "./AddressFormModal";
 import { NoSavedAddresses } from "./NoSavedAddresses";
@@ -32,7 +32,7 @@ export function AccountAddressesTab({ addresses, loading, currentUser, addressBo
 
       {/* Addresses List */}
       {loading ? (
-        <AccountLoadingState message="Loading saved addresses from database..." />
+        <CardListSkeleton count={2} label="Loading your addresses" thumbnail={false} />
       ) : addresses.length === 0 ? (
         <NoSavedAddresses onAddAddress={addressBook.openAddAddress} />
       ) : (

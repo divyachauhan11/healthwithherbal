@@ -14,8 +14,8 @@ export default function Page() {
   return (
     <ForgotPasswordPage
       onSubmit={requestReset}
-      onBackToLogin={() => router.push("/admin")}
-      loginHref="/admin"
+      onBackToLogin={() => router.push("/admin/login")}
+      loginHref="/admin/login"
       brandLogo="/admin-login-logo-clean.png"
       title="Reset your password"
       subtitle="Enter your admin or employee email address and we’ll send a reset link if the account is eligible."

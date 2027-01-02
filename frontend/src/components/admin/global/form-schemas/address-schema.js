@@ -1,6 +1,16 @@
+import { INDIAN_STATES } from "@/constants/indian-states";
+
+/*
+ * The `pattern` values below mirror the checks the API makes (see
+ * `validateAddressInput` in backend/src/routes/userRoutes.js). Browsers compile
+ * them with the regex `v` flag, where "-" and "/" inside [...] must be escaped;
+ * unescaped, the whole pattern is ignored and the field is not checked at all.
+ */
+
 /**
  * Shipping address form fields for `FormModal entity="address"` (storefront
- * checkout and account pages).
+ * checkout and account pages). The store delivers within India only, so
+ * there is no country field and the state is chosen from a list.
  * @param {{isEditing: boolean}} context
  * @returns {{title: string, subtitle: string, fields: Array<object>}}
  */
@@ -18,7 +28,7 @@ export function buildAddressSchema({ isEditing }) {
         required: true,
         minLength: 2,
         maxLength: 100,
-        pattern: "(?=.*[A-Za-z])[A-Za-z .'-]+",
+        pattern: "(?=.*\\p{L})[\\p{L}\\p{M} .'’\\-]+",
         title: "Enter a name using letters, spaces, apostrophes, periods, or hyphens.",
         placeholder: "Recipient Full Name (e.g. Aarav Sharma)",
       },
@@ -29,7 +39,7 @@ export function buildAddressSchema({ isEditing }) {
         required: true,
         inputMode: "tel",
         maxLength: 16,
-        pattern: "(?:\\+?91[ -]?)?[6-9][0-9]{9}",
+        pattern: "(?:\\+?91[ \\-]?)?[6-9][0-9]{9}",
         title: "Enter a valid 10-digit Indian mobile number, optionally with +91.",
         placeholder: "10-digit mobile number",
       },
@@ -45,21 +55,6 @@ export function buildAddressSchema({ isEditing }) {
         ],
       },
       {
-        name: "country",
-        label: "Country",
-        type: "select",
-        required: true,
-        defaultValue: "India",
-        options: [
-          { value: "India", label: "India" },
-          { value: "United States", label: "United States" },
-          { value: "United Kingdom", label: "United Kingdom" },
-          { value: "Canada", label: "Canada" },
-          { value: "Australia", label: "Australia" },
-          { value: "United Arab Emirates", label: "United Arab Emirates" },
-        ],
-      },
-      {
         name: "line1",
         label: "Street Address Line 1",
         type: "text",
@@ -67,7 +62,7 @@ export function buildAddressSchema({ isEditing }) {
         required: true,
         minLength: 5,
         maxLength: 200,
-        pattern: "(?=.*[A-Za-z0-9])[A-Za-z0-9 .,#/'-]+",
+        pattern: "(?=.*[\\p{L}\\p{N}])[\\p{L}\\p{M}\\p{N} .,#\\/'’\\-]+",
         title: "Enter a valid street address using letters, numbers, and common punctuation.",
         placeholder: "House / Flat No., Apartment, Building, Street",
       },
@@ -77,7 +72,7 @@ export function buildAddressSchema({ isEditing }) {
         type: "text",
         span: "wide",
         maxLength: 200,
-        pattern: "(?=.*[A-Za-z0-9])[A-Za-z0-9 .,#/'-]+",
+        pattern: "(?=.*[\\p{L}\\p{N}])[\\p{L}\\p{M}\\p{N} .,#\\/'’\\-]+",
         title: "Enter a valid address using letters, numbers, and common punctuation.",
         placeholder: "Area, Landmark, Sector, Colony",
       },
@@ -88,19 +83,17 @@ export function buildAddressSchema({ isEditing }) {
         required: true,
         minLength: 2,
         maxLength: 80,
-        pattern: "(?=.*[A-Za-z])[A-Za-z .'-]+",
+        pattern: "(?=.*\\p{L})[\\p{L}\\p{M} .'’\\-]+",
         title: "Enter a city using letters, spaces, apostrophes, periods, or hyphens.",
         placeholder: "City / District",
       },
       {
         name: "state",
-        label: "State / Province",
-        type: "text",
-        minLength: 2,
-        maxLength: 80,
-        pattern: "(?=.*[A-Za-z])[A-Za-z .'-]+",
-        title: "Enter a state using letters, spaces, apostrophes, periods, or hyphens.",
-        placeholder: "State / Province",
+        label: "State",
+        type: "select",
+        required: true,
+        placeholder: "Select state",
+        options: INDIAN_STATES,
       },
       {
         name: "postalCode",
@@ -108,11 +101,9 @@ export function buildAddressSchema({ isEditing }) {
         type: "text",
         required: true,
         inputMode: "numeric",
-        maxLength: 10,
-        pattern: (form) => form.country === "India"
-          ? "[1-9][0-9]{5}"
-          : "[A-Za-z0-9][A-Za-z0-9 -]{1,9}",
-        title: "Enter a 6-digit PIN code for India, or a valid postal code for the selected country.",
+        maxLength: 6,
+        pattern: "[1-9][0-9]{5}",
+        title: "Enter a valid 6-digit PIN code.",
         placeholder: "e.g. 110001",
       },
       {
@@ -139,7 +130,7 @@ export function normalizeAddressPayload(payload) {
   if (payload.state) payload.state = String(payload.state).trim();
   if (payload.postalCode)
     payload.postalCode = String(payload.postalCode).trim();
-  if (payload.country) payload.country = String(payload.country).trim();
+  payload.country = "India";
   if (payload.tag) payload.tag = String(payload.tag).trim();
   if (payload.isDefault !== undefined)
     payload.isDefault = Boolean(payload.isDefault);

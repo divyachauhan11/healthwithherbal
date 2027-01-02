@@ -89,7 +89,7 @@ export function formatExactPct(pct) {
 }
 
 /**
- * Short rupee amount: ₹1.2Cr, ₹3.4L, ₹12k or the full value below 1,000.
+ * Short rupee amount: ₹1.2Cr, ₹3.4L, ₹1.7k or the full value below 1,000.
  * @param {number} amount
  * @returns {string}
  */
@@ -98,7 +98,8 @@ export const formatCompactAmount = (amount) => {
   if (val >= 10000000)
     return `${CURRENCY_SYMBOL}${(val / 10000000).toFixed(1)}Cr`;
   if (val >= 100000) return `${CURRENCY_SYMBOL}${(val / 100000).toFixed(1)}L`;
-  if (val >= 1000) return `${CURRENCY_SYMBOL}${Math.round(val / 1000)}k`;
+  // One decimal, so ₹1,690 reads ₹1.7k rather than rounding up to ₹2k.
+  if (val >= 1000) return `${CURRENCY_SYMBOL}${Number((val / 1000).toFixed(1))}k`;
   return `${CURRENCY_SYMBOL}${val.toLocaleString("en-IN")}`;
 };
 

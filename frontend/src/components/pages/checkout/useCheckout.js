@@ -54,7 +54,7 @@ function submitPayuForm(payment) {
  * @returns {{
  *   step: "address"|"payment", backToAddress: () => void, error: string, submitting: boolean,
  *   lineItems: object[],
- *   totals: {totalMrp: number, mrpSavings: number, discountAmount: number, shippingFee: number, finalTotal: number},
+ *   totals: {subtotal: number, totalMrp: number, mrpSavings: number, discountAmount: number, shippingFee: number, finalTotal: number},
  *   coupon: ReturnType<typeof useCheckoutCoupon>, addresses: ReturnType<typeof useCheckoutAddresses>,
  *   payment: {method: string, payuAvailable: boolean, selectCashOnDelivery: () => void, payWithPayu: () => void},
  *   placeOrder: (event: Event) => Promise<void>, submitDisabled: boolean, submitStep: () => void,
@@ -179,7 +179,7 @@ export function useCheckout({ cart, products, currentUser, shippingOption, initi
     error,
     submitting,
     lineItems,
-    totals: { totalMrp, mrpSavings, discountAmount, shippingFee, finalTotal },
+    totals: { subtotal: rawSubtotal, totalMrp, mrpSavings, discountAmount, shippingFee, finalTotal },
     shippingOption: deliveryShippingOption,
     coupon,
     addresses,

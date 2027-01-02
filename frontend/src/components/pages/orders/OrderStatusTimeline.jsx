@@ -1,11 +1,10 @@
-import { ORDER_STATUSES } from "@/constants/statuses";
-import { OrderCancelledNotice } from "./OrderCancelledNotice";
+import { CLOSED_ORDER_STATUSES, OrderCancelledNotice } from "./OrderCancelledNotice";
 import { OrderStageSteps } from "./OrderStageSteps";
 import { ReturnExchangeProgressSection } from "./ReturnExchangeProgressSection";
 
 /**
  * "Order Status & Dispatch Timeline" card: live status indicator, the delivery
- * timeline (or a cancellation notice) and the progress of any return/exchange
+ * timeline (or a cancelled / returned / refunded notice) and the progress of any return/exchange
  * requests.
  * @param {object} props
  * @param {string} props.status Lower-cased live order status.
@@ -26,8 +25,8 @@ export function OrderStatusTimeline({ status, returnExchangeRequests }) {
         </div>
       </div>
 
-      {status === ORDER_STATUSES[4] ? (
-        <OrderCancelledNotice />
+      {CLOSED_ORDER_STATUSES.includes(status) ? (
+        <OrderCancelledNotice status={status} />
       ) : (
         <OrderStageSteps status={status} />
       )}

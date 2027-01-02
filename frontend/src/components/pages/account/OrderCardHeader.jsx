@@ -10,13 +10,14 @@ import { formatOrderCardDate } from "./account-utils";
  * @param {boolean} props.isExpanded Card is expanded.
  * @param {() => void} props.onToggle Expands or collapses the card.
  * @param {string} props.defaultStatus Status class used when the order has none.
+ * @param {(id: string|number) => void} [props.onOpenProduct] Opens a product page.
  */
-export function OrderCardHeader({ order, isExpanded, onToggle, defaultStatus }) {
+export function OrderCardHeader({ order, isExpanded, onToggle, defaultStatus, onOpenProduct }) {
   return (
     <div className="order-card-header">
       <div className="order-meta-info">
         {!isExpanded ? (
-          <OrderCollapsedProduct item={order.items?.[0]} />
+          <OrderCollapsedProduct item={order.items?.[0]} onOpenProduct={onOpenProduct} />
         ) : (
           <span className="order-num-tag">{order.orderNumber}</span>
         )}

@@ -14,11 +14,22 @@ export const parseProductBadges = (badge) =>
     .filter(Boolean);
 
 /**
- * Whether a product has a known stock quantity of zero or less.
- * @param {{stockQty?: number|string|null}} product
+ * Units of a product that can be bought, or `null` when there is no limit:
+ * the store does not track its stock (`trackStock: false`) or no quantity is
+ * known. Never negative.
+ * @param {{stockQty?: number|string|null, trackStock?: boolean}|null|undefined} product
+ * @returns {number|null}
+ */
+export function productStockLimit(product) {
+  if (!product || product.trackStock === false) return null;
+  if (product.stockQty === undefined || product.stockQty === null) return null;
+  const stock = Number(product.stockQty);
+  return Number.isFinite(stock) ? Math.max(0, stock) : null;
+}
+
+/**
+ * Whether a product has a tracked stock quantity of zero.
+ * @param {{stockQty?: number|string|null, trackStock?: boolean}} product
  * @returns {boolean}
  */
-export const isProductOutOfStock = (product) =>
-  product.stockQty !== undefined &&
-  product.stockQty !== null &&
-  Number(product.stockQty) <= 0;
+export const isProductOutOfStock = (product) => productStockLimit(product) === 0;

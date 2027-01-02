@@ -40,7 +40,9 @@ export function getProductColumns({ onEdit, onDelete, onToggleStatus }) {
       key: "stockQty",
       label: "Stock",
       sortable: true,
-      render: (product) => product.stockQty ?? 0,
+      render: (product) => product.trackStock === false
+        ? <span className="stock-not-tracked" title="Stock is not tracked: customers can always order this product">Not tracked</span>
+        : product.stockQty ?? 0,
     },
     {
       key: "price",

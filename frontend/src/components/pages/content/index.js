@@ -11,6 +11,7 @@ export { PolicyAccordion } from "./PolicyAccordion";
 export { PolicyAccordionItem } from "./PolicyAccordionItem";
 export { ReturnPolicyContactLink } from "./ReturnPolicyContactLink";
 export { ShippingEstimateTable } from "./ShippingEstimateTable";
+export { SitemapSections } from "./SitemapSections";
 export { StoryCommitmentCard } from "./StoryCommitmentCard";
 export { StoryCommitments } from "./StoryCommitments";
 export { StoryHeroArt } from "./StoryHeroArt";

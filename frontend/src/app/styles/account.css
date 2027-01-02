@@ -165,7 +165,7 @@
 
 /* Account Dashboard Shell & Sidebar */
 .account-page-wrapper { padding-block: 36px 70px; }
-.account-layout-grid { display: grid; grid-template-columns: 310px 1fr; gap: 28px; align-items: start; }
+.account-layout-grid { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 28px; align-items: start; }
 .account-sidebar { display: flex; flex-direction: column; gap: 18px; }
 
 .account-user-card { padding: 22px 20px; }
@@ -280,14 +280,17 @@
   .account-form { padding: 50px 35px; }
 }
 @media (max-width: 900px) {
-  .account-layout-grid, .form-row-2, .form-row-3 { grid-template-columns: 1fr; }
+  .account-layout-grid, .form-row-2, .form-row-3 { grid-template-columns: minmax(0, 1fr); }
   .account-layout-grid { gap: 20px; }
   .account-main-content { padding: 22px 18px; }
 }
 @media (max-width: 680px) {
   .wishlist-page { padding: 0 14px 40px; }
-  .product-detail, .account-page, .checkout-page, .editorial { grid-template-columns: 1fr; }
+  .product-detail, .account-page, .checkout-page, .editorial { grid-template-columns: minmax(0, 1fr); }
   .account-page { padding-top: 25px; }
   .account-visual { min-height: 380px; padding: 30px; }
   .account-form { padding: 40px 25px; }
+  /* A heading with a long note drops its button onto the next line instead of squeezing the text. */
+  .account-section-header, .form-box-header { flex-wrap: wrap; gap: 10px 14px; }
+  .account-section-header > :first-child, .form-box-header > :first-child { flex: 1 1 auto; min-width: 0; }
 }

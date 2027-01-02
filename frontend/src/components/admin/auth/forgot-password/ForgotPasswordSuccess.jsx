@@ -18,7 +18,7 @@ export function ForgotPasswordSuccess({ email, secondsLeft, cooldownSeconds, loa
       <span className="fp-eyebrow">ACCOUNT RECOVERY</span>
       <h1 className="fp-title">Check your email</h1>
       <p className="fp-subtitle">
-        If an account exists for this address, we’ve sent a secure reset link.
+        We’ve sent a secure password reset link to this address.
       </p>
       <div className="fp-email-chip"><Mail size={17} aria-hidden="true" /><strong>{email}</strong></div>
       <p className="fp-delivery-note">Check your inbox and spam folder. The link expires in 30 minutes.</p>

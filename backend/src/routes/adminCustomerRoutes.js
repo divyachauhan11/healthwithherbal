@@ -1,5 +1,5 @@
 const { USER_ROLES } = require("../constants/roles");
-const { PAYMENT_STATUSES } = require("../constants/statuses");
+const { ORDER_STATUSES, PAYMENT_STATUSES } = require("../constants/statuses");
 const { validateObjectId } = require("../middleware/validateObjectId");
 
 function registerAdminCustomerRoutes({ router, asyncHandler, Order, User, Payment, Address }) {
@@ -62,8 +62,15 @@ function registerAdminCustomerRoutes({ router, asyncHandler, Order, User, Paymen
   router.get(
     "/customers",
     asyncHandler(async (_req, res) => {
+      // Count only orders whose payment was collected, and leave cancelled
+      // and refunded orders out of what the customer spent.
+      const settledOrderIds = await Payment.distinct("orderId", {
+        status: { $in: [PAYMENT_STATUSES[2], PAYMENT_STATUSES[4]] },
+        orderId: { $ne: null },
+      });
       const [orderCustomers, customerAccounts] = await Promise.all([
         Order.aggregate([
+          { $match: { _id: { $in: settledOrderIds } } },
           {
             $group: {
               _id: { $toLower: { $ifNull: ["$customer.email", ""] } },
@@ -73,7 +80,11 @@ function registerAdminCustomerRoutes({ router, asyncHandler, Order, User, Paymen
                 },
               },
               orders: { $sum: 1 },
-              spent: { $sum: "$total" },
+              spent: {
+                $sum: {
+                  $cond: [{ $in: ["$status", [ORDER_STATUSES[4], ORDER_STATUSES[6]]] }, 0, "$total"],
+                },
+              },
               lastOrder: { $max: "$createdAt" },
             },
           },

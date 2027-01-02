@@ -1,5 +1,6 @@
 const pagination = require("../utils/pagination");
 const escapeRegex = require("../utils/escapeRegex");
+const { productSearchFilter } = require("../utils/productSearch");
 const { slugify } = require("../utils/string");
 const { validate } = require("../middleware/validate");
 const { validateObjectId } = require("../middleware/validateObjectId");
@@ -41,8 +42,8 @@ function registerAdminProductRoutes({
         // Keep category-link matching inside MongoDB instead of downloading
         // every matching product ID before paginating.
         const scopedPipeline = [
-          { $match: q ? { $text: { $search: q } } : {} },
-          { $project: { description: 0 } },
+          { $match: productSearchFilter(q) || {} },
+          { $project: { description: 0, benefits: 0, ingredientsDirections: 0 } },
           { $lookup: {
             from: ProductCategory.collection.name, localField: "_id", foreignField: "productId",
             pipeline: [{ $match: { categoryId: { $in: childCategoryIds } } }, { $limit: 1 }, { $project: { _id: 1 } }],
@@ -60,9 +61,9 @@ function registerAdminProductRoutes({
         const total = counts[0]?.total || 0;
         return res.json({ items, total, page, limit, pages: Math.ceil(total / limit) });
       }
-      const filter = q ? { $text: { $search: q } } : {};
+      const filter = productSearchFilter(q) || {};
       const products = await Product.find(filter)
-        .select("-description").sort(adminSort(req.query, { createdAt: -1, _id: -1 })).skip(skip).limit(limit)
+        .select("-description -benefits -ingredientsDirections").sort(adminSort(req.query, { createdAt: -1, _id: -1 })).skip(skip).limit(limit)
         .lean();
       const total = await Product.countDocuments(filter);
       res.json({ items: products, total, page, limit, pages: Math.ceil(total / limit) });
@@ -75,12 +76,12 @@ function registerAdminProductRoutes({
       const { page, limit, skip } = pagination(req.query, 25, 50);
       const q = String(req.query.q || "").slice(0, 100);
       const filter = lowStockProductFilter();
-      if (q) filter.$text = { $search: q };
+      Object.assign(filter, productSearchFilter(q));
       const summaryFilter = { ...filter };
       const bands = { out: { $lte: 0 }, critical: { $gt: 0, $lte: 4 }, warning: { $gte: 5, $lt: 10 } };
       if (bands[req.query.stock]) filter.stockQty = bands[req.query.stock];
       const products = await Product.find(filter)
-        .select("-description").sort(adminSort(req.query, { stockQty: 1, title: 1, _id: 1 })).skip(skip).limit(limit)
+        .select("-description -benefits -ingredientsDirections").sort(adminSort(req.query, { stockQty: 1, title: 1, _id: 1 })).skip(skip).limit(limit)
         .lean();
       const [total, counts] = await Promise.all([
         Product.countDocuments(filter),
@@ -219,6 +220,8 @@ function registerAdminProductRoutes({
         brandId: brand?._id,
       };
       if (updateData.badge === undefined) delete updateData.badge;
+      // An untracked product may be saved without a quantity: keep the stored one.
+      if (updateData.stockQty === undefined) delete updateData.stockQty;
       if (primaryImage) updateData.image = primaryImage;
       if (images.length) updateData.images = images;
       const product = await Product.findByIdAndUpdate(req.params.id, updateData, {

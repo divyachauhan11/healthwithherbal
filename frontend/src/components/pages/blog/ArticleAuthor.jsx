@@ -19,9 +19,9 @@ export function ArticleAuthor({ article }) {
       <span>
         <strong>{article.author}</strong>
         <small>
-          <Calendar size={13} /> {article.date}
+          <span className="article-author-fact"><Calendar size={13} /> {article.date}</span>
           <i>·</i>
-          <Clock3 size={13} /> {article.readTime}
+          <span className="article-author-fact"><Clock3 size={13} /> {article.readTime}</span>
         </small>
       </span>
     </div>

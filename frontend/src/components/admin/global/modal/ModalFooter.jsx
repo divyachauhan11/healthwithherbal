@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
  * button that shows a spinner while busy.
  * @param {object} props
  * @param {import("react").ReactNode} [props.footer] Replaces the default buttons.
+ * @param {import("react").ReactNode} [props.extra] Extra control before Cancel.
  * @param {boolean} props.busy
  * @param {() => void} [props.onClose]
  * @param {string} props.cancelLabel
@@ -13,6 +14,7 @@ import { Loader2 } from "lucide-react";
  */
 export function ModalFooter({
   footer,
+  extra,
   busy,
   onClose,
   cancelLabel,
@@ -25,6 +27,7 @@ export function ModalFooter({
         footer
       ) : (
         <>
+          {extra}
           <button
             type="button"
             className="outline"

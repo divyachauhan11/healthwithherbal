@@ -64,7 +64,7 @@ export function NewPasswordForm({ form }) {
           {status === "loading" ? <><LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> Updating…</> : "Reset password"}
         </button>
       </form>
-      <div className="fp-footer"><Link href="/admin" className="fp-back text-sm">Back to login</Link></div>
+      <div className="fp-footer"><Link href="/admin/login" className="fp-back text-sm">Back to login</Link></div>
     </>
   );
 }

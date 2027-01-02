@@ -218,6 +218,10 @@ export async function adminUploadRequest(files, { token } = {}) {
 export const updateAdminOrderStatus = (orderId, status, token) =>
   adminRequest(apiPath`/orders/${orderId}`, { token, method: "PATCH", body: { status } });
 
+/** Save (or, with both values empty, remove) an order's courier name and tracking number. */
+export const updateAdminOrderShipment = (orderId, { courierName = "", trackingId = "" }, token) =>
+  adminRequest(apiPath`/orders/${orderId}/shipment`, { token, method: "PATCH", body: { courierName, trackingId } });
+
 /** Update a payment record (status, method, reference). */
 export const updateAdminPayment = (paymentId, body, token) =>
   adminRequest(apiPath`/payments/${paymentId}`, { token, method: "PATCH", body });
@@ -289,6 +293,16 @@ export const fetchAdminReturnExchangeSetting = (token) =>
 /** Enable or disable customer return/exchange requests. */
 export const saveAdminReturnExchangeSetting = (enabled, token) =>
   adminRequest("/settings/return-exchange", { token, method: "PUT", body: { enabled } });
+
+/**
+ * @returns {Promise<{currency: string, editable: boolean, deliveryCharge: number, maxCharge: number, options: object[]}>}
+ *   The store's delivery option and its charge, which an admin can change.
+ */
+export const fetchAdminShippingSettings = (token) => adminRequest("/settings/shipping", { token });
+
+/** Save the delivery charge added to every order: `{deliveryCharge}`. */
+export const saveAdminShippingSettings = (body, token) =>
+  adminRequest("/settings/shipping", { token, method: "PUT", body });
 
 /** @returns {Promise<{announcements: string[]}>} Storefront announcement bar messages. */
 export const fetchAdminAnnouncements = (token) => adminRequest("/settings/announcements", { token });

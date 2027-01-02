@@ -8,6 +8,32 @@ const { validate } = require("../middleware/validate");
 const { requirePageAccess } = require("../middleware/adminPageAccess");
 const createForgotPasswordController = require("../controllers/forgotPasswordController");
 const createResetPasswordController = require("../controllers/resetPasswordController");
+const { rateLimit } = require("express-rate-limit");
+
+// The sign-in and password-reset forms say when an email has no staff
+// account (requested by the store owner, so staff see what to correct). The
+// limiters below are what keep the forms from being used to try many emails
+// or passwords.
+const NOT_REGISTERED_MESSAGE = "No admin or employee account is registered with this email address.";
+const WRONG_PASSWORD_MESSAGE = "The password is incorrect. Try again or use “Forgot password”.";
+
+// Failed sign-ins per IP. Successful ones do not count, so a busy office
+// behind one address is not locked out.
+const loginLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many sign-in attempts. Please try again in 15 minutes." },
+});
+const passwordResetLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many password reset requests. Please try again in 15 minutes." },
+});
 
 function registerAdminAuthRoutes({
   router,
@@ -19,15 +45,18 @@ function registerAdminAuthRoutes({
 }) {
   router.post(
     "/auth/forgot-password",
+    passwordResetLimit,
     asyncHandler(createForgotPasswordController({ User })),
   );
   router.post(
     "/auth/reset-password",
+    passwordResetLimit,
     asyncHandler(createResetPasswordController({ User })),
   );
 
   router.post(
     "/auth/login",
+    loginLimit,
     validate(loginSchema, { onInvalid: invalid }),
     asyncHandler(async (req, res) => {
       const data = req.validatedBody;
@@ -99,26 +128,13 @@ function registerAdminAuthRoutes({
         role: { $in: ADMIN_ROLES },
       }).select("+passwordHash");
       if (!staff) {
-        return res.status(401).json({
-          error: "No admin or employee account is registered with this email address.",
-        });
+        return res.status(404).json({ error: NOT_REGISTERED_MESSAGE, notRegistered: true });
+      }
+      if (!(await verifyPassword(data.password, staff.passwordHash))) {
+        return res.status(401).json({ error: WRONG_PASSWORD_MESSAGE });
       }
       if (!staff.isActive) {
         return res.status(401).json({ error: "This admin account is disabled." });
-      }
-
-      const [scheme, salt, expectedHash] = (staff?.passwordHash || "").split("$");
-      if (scheme !== "scrypt" || !salt || !/^[a-f0-9]{128}$/i.test(expectedHash || "")) {
-        return res.status(500).json({
-          error: "Password credentials for this account are not configured correctly. Ask an administrator to reset the account password.",
-        });
-      }
-      let passwordMatches = false;
-
-      passwordMatches = verifyPassword(data.password, staff.passwordHash);
-
-      if (!passwordMatches) {
-        return res.status(401).json({ error: "The password is incorrect." });
       }
 
       const claims = {

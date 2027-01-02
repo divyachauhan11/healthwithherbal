@@ -1,4 +1,6 @@
 import {
+  ORDER_STATUSES,
+  PAYMENT_STATUSES,
   REFUND_STATUSES,
   RETURN_EXCHANGE_STATUSES,
   RETURN_EXCHANGE_TYPES,
@@ -126,6 +128,45 @@ export const describePaymentRecord = (payment, order) => [
   payment.createdAt && `Recorded ${dateLabel(payment.createdAt)}`,
   payment.paidAt && `Paid ${dateLabel(payment.paidAt)}`,
 ].filter(Boolean).join(" · ") || "No gateway or transaction details";
+
+/** Admin wording for each stored payment status. */
+const PAYMENT_STATUS_LABELS = Object.freeze({
+  [PAYMENT_STATUSES[0]]: "Pending",
+  [PAYMENT_STATUSES[1]]: "Authorised",
+  [PAYMENT_STATUSES[2]]: "Paid",
+  [PAYMENT_STATUSES[3]]: "Failed",
+  [PAYMENT_STATUSES[4]]: "Refunded",
+});
+
+/**
+ * Payment status of the order linked to a request, read from its payment
+ * records (orders do not store one): a refund wins, then a completed payment,
+ * then the most recent record. Orders without records fall back to the order
+ * status, since an order only exists once it has been paid for.
+ * @param {object} order
+ * @param {Array<object>} [payments] Newest first.
+ * @returns {string}
+ */
+export const getOrderPaymentStatusLabel = (order, payments = []) => {
+  const has = (status) => payments.some((payment) => payment.status === status);
+  if (has(PAYMENT_STATUSES[4]) || order?.status === ORDER_STATUSES[6]) return PAYMENT_STATUS_LABELS[PAYMENT_STATUSES[4]];
+  if (has(PAYMENT_STATUSES[2])) return PAYMENT_STATUS_LABELS[PAYMENT_STATUSES[2]];
+  if (payments.length) return PAYMENT_STATUS_LABELS[payments[0].status] || PAYMENT_STATUS_LABELS[PAYMENT_STATUSES[0]];
+  return PAYMENT_STATUS_LABELS[PAYMENT_STATUSES[2]];
+};
+
+/**
+ * Coupon used on an order with the amount it took off, or "None used".
+ * @param {object} order
+ * @returns {string}
+ */
+export const getOrderCouponLabel = (order) => {
+  if (!order?.couponCode) return "None used";
+  const discount = Number(order.discount) || 0;
+  return discount > 0
+    ? `${order.couponCode} (−${formatOrderMoney(discount, order)})`
+    : order.couponCode;
+};
 
 /**
  * Table label for a request's refund status (missing status counts as pending).

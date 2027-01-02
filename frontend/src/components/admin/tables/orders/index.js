@@ -11,6 +11,8 @@ export { OrderDetailsTotals } from "./OrderDetailsTotals";
 export { OrderItemsCell } from "./OrderItemsCell";
 export { OrderNumberButton } from "./OrderNumberButton";
 export { OrderRowActions } from "./OrderRowActions";
+export { OrderShipmentCell } from "./OrderShipmentCell";
+export { OrderShipmentModal } from "./OrderShipmentModal";
 export { OrderStatusSelect } from "./OrderStatusSelect";
 export { OrderSummaryTile } from "./OrderSummaryTile";
 export { OrderTable } from "./OrderTable";

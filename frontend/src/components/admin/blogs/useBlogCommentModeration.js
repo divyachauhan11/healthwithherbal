@@ -6,6 +6,7 @@ import {
   fetchAdminBlogComments,
   updateAdminBlogCommentStatus,
 } from "@/lib/admin-api";
+import { confirmDialog } from "@/lib/app-dialog";
 import { BLOG_COMMENT_STATUSES } from "@/constants/statuses";
 import { useAsyncResource } from "@/hooks";
 
@@ -56,7 +57,13 @@ export function useBlogCommentModeration({ blog, token, onChanged }) {
   };
 
   const deleteComment = async (comment) => {
-    if (!window.confirm("Delete this comment permanently?")) return;
+    const confirmed = await confirmDialog({
+      title: "Delete this comment?",
+      message: "The comment will be removed permanently.",
+      confirmLabel: "Delete",
+      variant: "danger",
+    });
+    if (!confirmed) return;
     setBusyId(comment._id);
     setError("");
     try {

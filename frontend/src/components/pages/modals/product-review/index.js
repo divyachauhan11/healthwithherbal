@@ -7,5 +7,4 @@ export { ReviewModerationNote } from "./ReviewModerationNote";
 export { ReviewProductPreview } from "./ReviewProductPreview";
 export { ReviewRatingField } from "./ReviewRatingField";
 export { ReviewSuccess } from "./ReviewSuccess";
-export { ReviewerDetailsFields } from "./ReviewerDetailsFields";
 export { useProductReviewForm } from "./useProductReviewForm";

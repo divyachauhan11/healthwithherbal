@@ -1,5 +1,7 @@
 "use client";
 
+import { ErrorNotice } from "../shared/ErrorNotice";
+import { ADMIN_PAGE_IDS } from "../../constants/admin-pages";
 import {
   Login,
   PageStats,
@@ -77,8 +79,12 @@ export default function AdminPortal() {
           setQuery={setQuery}
           sidebarOpen={navigation.sidebarOpen}
           setSidebarOpen={navigation.setSidebarOpen}
-          orderCount={(pageData.data.Orders || []).length}
-          pendingReturns={countPendingReturns(pageData.data)}
+          orderCount={pageData.data.Orders ? pageData.data.Orders.length : stats.orderCount ?? 0}
+          pendingReturns={
+            pageData.data[ADMIN_PAGE_IDS.RETURNS_EXCHANGES]
+              ? countPendingReturns(pageData.data)
+              : stats.pendingReturns ?? 0
+          }
           allowedPages={getAllowedAdminPages(user)}
         />
       }
@@ -86,6 +92,9 @@ export default function AdminPortal() {
         <AdminHeader
           query={query}
           setQuery={setQuery}
+          page={page}
+          allowedPages={getAllowedAdminPages(user)}
+          onSearchIn={navigation.navigateTo}
           user={user}
           onOpenMenu={() => navigation.setSidebarOpen(true)}
           onLogout={logoutDialog.open}
@@ -130,6 +139,14 @@ export default function AdminPortal() {
         onAddCoupon={() => pageProps.setForm({ kind: "coupons", item: null })}
         onCreateArticle={() => pageProps.setForm({ kind: "blogs", item: null })}
       />
+      {pageData.loadError && !pageData.loading && (
+        <ErrorNotice
+          compact
+          title="This page could not be loaded"
+          message={pageData.loadError}
+          onRetry={() => pageData.load()}
+        />
+      )}
       {hasPageStats(page) && (
         <PageStats
           page={page}

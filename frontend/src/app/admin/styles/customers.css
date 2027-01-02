@@ -411,7 +411,7 @@
   color: var(--success);
 }
 
-.customer-order-status.cancelled, .customer-payment-status.failed, .customer-payment-status.refunded {
+.customer-order-status.cancelled, .customer-order-status.refunded, .customer-order-status.returned, .customer-payment-status.failed, .customer-payment-status.refunded {
   background: var(--admin-danger-blush);
   color: var(--danger);
 }

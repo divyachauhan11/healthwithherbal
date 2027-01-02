@@ -1,10 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { PageSkeleton } from "@/components/shared/Skeleton";
 
 const Storefront = dynamic(() => import("../../../storefront"), {
   ssr: false,
-  loading: () => <div style={{ minHeight: "100vh", background: "#fbf8f3" }} />,
+  loading: () => <PageSkeleton />,
 });
 
 export default function OrderDetailsRoute() {

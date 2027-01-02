@@ -199,12 +199,20 @@ export const formatOrderDateTime = (value) =>
   });
 
 /**
- * Hero heading and subtitle for the PayU payment result and the page mode.
+ * Hero eyebrow, heading and subtitle for the PayU payment result and the page mode.
  * @param {""|"success"|"failed"|"pending"} paymentResult
  * @param {boolean} detailMode
- * @returns {{title: string, subtitle: string}}
+ * @returns {{eyebrow: string, title: string, subtitle: string}}
  */
 export const getOrderHeroCopy = (paymentResult, detailMode) => ({
+  eyebrow:
+    paymentResult === "failed"
+      ? "PAYMENT FAILED"
+      : paymentResult === "pending"
+        ? "CONFIRMING PAYMENT"
+        : detailMode
+          ? "ORDER DETAILS"
+          : "ORDER CONFIRMED",
   title:
     paymentResult === "failed"
       ? "Payment was not completed"
@@ -217,7 +225,7 @@ export const getOrderHeroCopy = (paymentResult, detailMode) => ({
     paymentResult === "failed"
       ? "Your online payment did not complete. Return to checkout to place a new order, or contact support if your account was charged."
       : paymentResult === "pending"
-        ? "PayU is still confirming this transaction. Please check your order status again shortly."
+        ? "PayU is still confirming this transaction. This page updates by itself once the payment is confirmed; you can also check the order under your account shortly."
         : detailMode
           ? "Review the products, delivery details, payment method, and latest status for this order."
           : "Your order has been safely placed and is now being lovingly prepared by our Ayurvedic apothecarists.",

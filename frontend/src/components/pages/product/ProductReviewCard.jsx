@@ -1,33 +1,32 @@
 "use client";
-import { Rating } from "@/components/pages/shared/primitives";
+import { BadgeCheck } from "lucide-react";
+import { ReviewStars } from "./ReviewStars";
 import { formatReviewDate } from "./product-utils";
 
 /**
- * Customer review card: rating, date, title, comment and reviewer.
+ * Customer review: reviewer, date, rating, title and comment.
  * @param {object} props
  * @param {object} props.review
- * @param {string} props.productTitle Shown when the review has no product title.
  */
-export function ProductReviewCard({ review: rev, productTitle }) {
+export function ProductReviewCard({ review: rev }) {
+  const name = rev.reviewerName || rev.userName || "Verified Buyer";
   return (
-    <div className="review-card-item">
-      <div className="review-card-top">
-        <Rating value={rev.rating || 5} />
-        <span className="review-date">
-          {formatReviewDate(rev.createdAt)}
-        </span>
-      </div>
-      {rev.title && <h4 className="review-card-title">{rev.title}</h4>}
-      <p className="review-card-comment">“{rev.comment}”</p>
-      <div className="review-card-author">
-        <span className="reviewer-avatar">
-          {(rev.reviewerName || rev.userName || "V")[0].toUpperCase()}
-        </span>
-        <div>
-          <strong>{rev.reviewerName || rev.userName || "Verified Buyer"}</strong>
-          <small>Verified Buyer · {rev.productTitle || productTitle}</small>
+    <article className="review-card-item">
+      <header className="review-card-author">
+        <span className="reviewer-avatar" aria-hidden="true">{name[0].toUpperCase()}</span>
+        <div className="review-card-who">
+          <strong>{name}</strong>
+          <small><BadgeCheck size={13} aria-hidden="true" /> Verified buyer</small>
         </div>
-      </div>
-    </div>
+        {rev.createdAt && (
+          <time className="review-date" dateTime={new Date(rev.createdAt).toISOString()}>
+            {formatReviewDate(rev.createdAt)}
+          </time>
+        )}
+      </header>
+      <ReviewStars value={rev.rating || 5} />
+      {rev.title && <h4 className="review-card-title">{rev.title}</h4>}
+      {rev.comment && <p className="review-card-comment">{rev.comment}</p>}
+    </article>
   );
 }

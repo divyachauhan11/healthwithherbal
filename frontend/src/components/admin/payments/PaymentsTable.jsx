@@ -5,7 +5,20 @@ import { PaymentStatusSelect } from "./PaymentStatusSelect";
 import { getCustomerDisplayName } from "./payment-utils";
 
 /**
- * Paginated payments table with read-only statuses and a "View" row action.
+ * Status of the order a payment belongs to. A payment whose checkout never
+ * produced an order (still pending, or failed) says so instead.
+ * @param {{payment: object}} props
+ */
+function PaymentOrderStatus({ payment }) {
+  const status = String(payment.order?.status || "").toLowerCase();
+  if (!status) return <small>No order created</small>;
+  return <small className={`payment-order-status ${status}`}>Order {status}</small>;
+}
+
+/**
+ * Paginated payments table and a "View" row action. Payment statuses are
+ * read-only here: they come from PayU and from the order (marking an order
+ * "refunded" on the Orders page marks its payment refunded).
  * @param {{
  *   rows: Array<object>, hasPayments: boolean, onView: (payment: object) => void
  * }} props `hasPayments` selects the empty-state copy.
@@ -13,7 +26,7 @@ import { getCustomerDisplayName } from "./payment-utils";
 export function PaymentsTable({ rows, hasPayments, onView }) {
   const columns = [
     { key: "payment", label: "Payment", render: (payment) => <><strong>{String(payment._id || "").slice(-8).toUpperCase() || "—"}</strong><small>{payment.gatewayTxnId || "No transaction reference"}</small></> },
-    { key: "orderNumber", label: "Order", sortable: true, render: (payment) => <><strong>#{payment.orderNumber || "—"}</strong><small>{payment.orderStatus || "Status unavailable"}</small></> },
+    { key: "orderNumber", label: "Order", sortable: true, render: (payment) => <><strong>#{payment.orderNumber || "—"}</strong><PaymentOrderStatus payment={payment} /></> },
     { key: "customer", label: "Customer", render: (payment) => <><strong>{getCustomerDisplayName(payment.customer)}</strong><small>{payment.customer?.email || "—"}</small></> },
     { key: "method", label: "Method", render: (payment) => <><strong>{String(payment.method || "—").replaceAll("_", " ")}</strong><small>{payment.gateway || "—"}</small></> },
     { key: "status", label: "Status", render: (payment) => <PaymentStatusSelect payment={payment} /> },

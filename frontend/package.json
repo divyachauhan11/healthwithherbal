@@ -11,11 +11,9 @@
     "test:filters": "node --experimental-default-type=module --test test/shop-filters.test.mjs"
   },
   "dependencies": {
-    "dotenv": "^18.0.9",
     "html2canvas": "^1.4.1",
     "jspdf": "^4.2.1",
     "lucide-react": "^0.468.0",
-    "mongoose": "^9.13.6",
     "next": "^15.5.31",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

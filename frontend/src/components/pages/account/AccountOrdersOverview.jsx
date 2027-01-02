@@ -1,5 +1,5 @@
 import { Package } from "lucide-react";
-import { AccountLoadingState } from "./AccountLoadingState";
+import { CardListSkeleton } from "@/components/shared/Skeleton";
 import { AccountOrderList } from "./AccountOrderList";
 import { AccountSection } from "./AccountSection";
 import { NoSavedAddresses } from "./NoSavedAddresses";
@@ -22,7 +22,7 @@ export function AccountOrdersOverview({ orders, loading, orderListProps, onViewA
       onAction={onViewAll}
     >
       {loading ? (
-        <AccountLoadingState message="Loading past orders..." size={24} />
+        <CardListSkeleton count={2} label="Loading your orders" />
       ) : orders.length === 0 ? (
         <NoSavedAddresses
           title="No Past Orders Yet"

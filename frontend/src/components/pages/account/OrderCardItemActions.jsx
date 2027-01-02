@@ -12,7 +12,7 @@ import { CheckCircle2, RotateCcw, Star } from "lucide-react";
  */
 export function OrderCardItemActions({ item, isDelivered, hasRequest, onReview, onRequestReturnExchange }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "6px" }}>
+    <div className="order-item-actions">
       <div className="order-item-price">₹{item.lineTotal || item.unitPrice * item.quantity}</div>
       {isDelivered && (
         <>

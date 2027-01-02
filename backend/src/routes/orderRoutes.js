@@ -4,7 +4,6 @@ const mongoose = require("mongoose");
 const { z } = require("zod");
 const Product = require("../models/Product");
 const Order = require("../models/Order");
-const OrderItem = require("../models/OrderItem");
 const Payment = require("../models/Payment");
 const InventoryLog = require("../models/InventoryLog");
 const StoreSetting = require("../models/StoreSetting");
@@ -21,8 +20,17 @@ const {
 const { isCouponExpired } = require("../utils/couponExpiry");
 const config = require("../config");
 const pricingService = require("../services/pricingService");
+const shippingCharges = require("../services/shippingCharges");
 const inventoryService = require("../services/inventoryService");
 const payuService = require("../services/payuService");
+const { optionalUserSession } = require("../middleware/userSession");
+const { ownOrdersFilter } = require("../utils/ownership");
+const { createOrderReceipt, isValidOrderReceipt } = require("../utils/orderReceipt");
+const {
+  createOrderForPaidPayment,
+  markPaymentPaid,
+  recheckOrderPayment,
+} = require("../services/payuSettlement");
 const {
   ORDER_STATUSES,
   PAYMENT_STATUSES,
@@ -40,6 +48,13 @@ const orderCreateLimit = rateLimit({
   limit: 30,
   standardHeaders: "draft-7",
   legacyHeaders: false,
+});
+const orderLookupLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 300,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many requests. Please try again in a few minutes." },
 });
 const requestPhotoUpload = multer({
   storage: multer.memoryStorage(),
@@ -88,16 +103,15 @@ const createOrderSchema = z.object({
     firstName: z.string().trim().min(1).max(80),
     lastName: z.string().trim().max(80).optional().default(""),
     email: z.string().trim().email().max(254),
-    phone: z.string().trim().optional(),
+    phone: z.string().trim().max(20).optional(),
     street: z.string().trim().min(3).max(180),
     city: z.string().trim().min(1).max(100),
     state: z.string().trim().max(100).optional().default(""),
     postalCode: z.string().trim().min(2).max(20),
     country: z.string().trim().min(2).max(80),
   }),
-  phone: z.string().trim().optional(),
-  userId: z.string().trim().optional(),
-  orderNote: z.string().trim().optional(),
+  phone: z.string().trim().max(20).optional(),
+  orderNote: z.string().trim().max(1000).optional(),
   shippingMethod: z
     .enum(["standard", "express", "international_express"])
     .optional(),
@@ -110,7 +124,7 @@ const createOrderSchema = z.object({
     )
     .min(1)
     .max(30),
-  couponCode: z.string().trim().optional(),
+  couponCode: z.string().trim().max(40).optional(),
   paymentMethod: z.enum(PAYMENT_METHODS).optional(),
 });
 
@@ -388,6 +402,7 @@ router.post(
 router.post(
   "/",
   orderCreateLimit,
+  optionalUserSession,
   validate(createOrderSchema, {
     onInvalid: (res, parsed) =>
       res.status(400).json({
@@ -436,6 +451,8 @@ router.post(
     }
     for (const [productId, quantity] of requestedByProduct) {
       const product = byId.get(productId);
+      // Products whose stock is not tracked can always be ordered.
+      if (!inventoryService.isStockTracked(product)) continue;
       const available = Number(product.stockQty ?? 0);
       if (quantity > available) {
         return res.status(409).json({
@@ -462,19 +479,20 @@ router.post(
     );
     const country = data.customer.country.trim().toLowerCase();
     const isDomestic = country === "india";
-    const shippingMethod =
-      data.shippingMethod ||
-      (isDomestic ? "standard" : "international_express");
-    if (
-      (isDomestic && shippingMethod === "international_express") ||
-      (!isDomestic && shippingMethod !== "international_express")
-    ) {
+    const shippingMethod = pricingService.resolveShippingMethod({
+      requestedMethod: data.shippingMethod,
+      isDomestic,
+    });
+    if (!shippingMethod) {
       return res.status(400).json({
         error:
           "Choose a delivery option that matches the shipping destination.",
       });
     }
-    let shipping = isDomestic ? (shippingMethod === "express" ? 99 : 0) : 450;
+    // The charge is always worked out here, never taken from the request.
+    let shipping = isDomestic
+      ? await shippingCharges.getDeliveryCharge()
+      : pricingService.deliveryChargeFor({ isDomestic });
     let discount = 0;
     let couponCode = undefined;
     let reservedCouponId = null;
@@ -533,15 +551,11 @@ router.post(
     });
     const orderNumber = `HWH-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
 
-    const customerPhone =
-      req.body.phone || data.phone || data.customer.phone || "";
-    const orderUserId =
-      req.body.userId && mongoose.isValidObjectId(req.body.userId)
-        ? req.body.userId
-        : data.userId && mongoose.isValidObjectId(data.userId)
-          ? data.userId
-          : null;
-    const orderNote = req.body.orderNote || data.orderNote || "";
+    const customerPhone = data.phone || data.customer.phone || "";
+    // The order is linked to the signed-in customer, never to an id sent by
+    // the client.
+    const orderUserId = req.user?._id || null;
+    const orderNote = data.orderNote || "";
 
     const checkoutOrder = {
       orderNumber,
@@ -590,7 +604,7 @@ router.post(
     if (paymentMethod === "payu") {
       const callbackUrl =
         config.payuCallbackUrl ||
-        `${config.webOrigin.split(",")[0].trim().replace(/\/$/, "")}/api/orders/payu/callback`;
+        `${config.publicWebOrigin}/api/orders/payu/callback`;
       response.payment = payuService.buildPaymentRequest({
         config,
         order: orderResponse,
@@ -600,76 +614,6 @@ router.post(
     res.status(201).json(response);
   }),
 );
-
-async function createOrderForPaidPayment(payment, existingOrder) {
-  if (!existingOrder && !payment.checkoutData) {
-    const error = new Error("Paid checkout data is missing.");
-    error.status = 500;
-    throw error;
-  }
-
-  let order =
-    existingOrder ||
-    (await Order.findOne({ orderNumber: payment.checkoutOrderNumber }));
-  if (!order) {
-    try {
-      order = await Order.create({
-        ...payment.checkoutData,
-        paymentMode: payment.paymentMode || "",
-      });
-    } catch (error) {
-      if (error.code !== 11000) throw error;
-      order = await Order.findOne({ orderNumber: payment.checkoutOrderNumber });
-      if (!order) throw error;
-    }
-  }
-
-  if (payment.paymentMode && order.paymentMode !== payment.paymentMode) {
-    order.paymentMode = payment.paymentMode;
-    await order.save();
-  }
-
-  const hasItems = await OrderItem.exists({ orderId: order._id });
-  if (!hasItems) {
-    await OrderItem.insertMany(
-      order.items.map((item) => ({
-        orderId: order._id,
-        productId: item.product,
-        titleSnapshot: item.title,
-        unitPrice: item.unitPrice,
-        quantity: item.quantity,
-        lineTotal: item.lineTotal,
-      })),
-    );
-  }
-
-  await Payment.updateOne(
-    { _id: payment._id },
-    { $set: { orderId: order._id } },
-  );
-
-  const existingSaleLog = await InventoryLog.exists({
-    orderId: order._id,
-    type: "sale",
-  });
-  if (!existingSaleLog) {
-    await Promise.all(
-      order.items.map(async (item) => {
-        const product = await Product.findById(item.product)
-          .select("stockQty")
-          .lean();
-        return inventoryService.deductStockForPaidOrder({
-          Product,
-          InventoryLog,
-          item,
-          product,
-          order,
-        });
-      }),
-    );
-  }
-  return order;
-}
 
 async function processPayuCallback(payload) {
   if (!payuService.isPayuConfigured(config) || payload.key !== config.payuKey) {
@@ -737,27 +681,11 @@ async function processPayuCallback(payload) {
         result: "failed",
       };
     }
-    const paymentUpdate = await Payment.updateOne(
-      { _id: payment._id, status: PAYMENT_STATUSES[0] },
-      {
-        $set: {
-          status: PAYMENT_STATUSES[2],
-          gatewayTxnId: verified.mihpayid,
-          paymentMode: verified.mode || payload.mode || "",
-          paidAt: new Date(),
-        },
-      },
-    );
     // Create the order only after PayU confirms payment.
-    if (paymentUpdate.modifiedCount > 0) {
-      payment.paymentMode = verified.mode || payload.mode || "";
-      order = await createOrderForPaidPayment(payment, order);
-    } else {
-      const latestPayment = await Payment.findById(payment._id);
-      if (latestPayment?.status === PAYMENT_STATUSES[2]) {
-        order = await createOrderForPaidPayment(latestPayment, order);
-      }
-    }
+    order = await markPaymentPaid(payment, order, {
+      gatewayTxnId: verified.mihpayid,
+      paymentMode: verified.mode || payload.mode || "",
+    });
     return {
       order,
       orderNumber: order?.orderNumber || payload.txnid,
@@ -844,15 +772,40 @@ async function processPayuCallback(payload) {
   };
 }
 
-router.post(
-  "/payu/callback",
-  asyncHandler(async (req, res) => {
-    const { orderNumber, result } = await processPayuCallback(req.body || {});
-    const webOrigin = config.webOrigin.split(",")[0].trim().replace(/\/$/, "");
-    const destination = `${webOrigin}/order-confirmation?payment=${result}&order=${encodeURIComponent(orderNumber)}`;
-    return res.redirect(303, destination);
-  }),
-);
+/** Order numbers this API issues (see `POST /api/orders`). */
+const ORDER_NUMBER_PATTERN = /^HWH-[A-Z0-9]{1,16}-[A-F0-9]{6}$/;
+
+/**
+ * Storefront URL of the order confirmation page for a PayU result.
+ * @param {"success"|"failed"|"pending"} result Payment outcome to show.
+ * @param {string} [orderNumber] Included only when it is a well-formed order number.
+ * @returns {string}
+ */
+function confirmationUrl(result, orderNumber) {
+  const params = new URLSearchParams({ payment: result });
+  if (ORDER_NUMBER_PATTERN.test(String(orderNumber || ""))) {
+    params.set("order", orderNumber);
+    const receipt = createOrderReceipt(orderNumber);
+    if (receipt) params.set("receipt", receipt);
+  }
+  return `${config.publicWebOrigin}/order-confirmation?${params}`;
+}
+
+// PayU sends the shopper's browser here after payment. Whatever happens while
+// recording the result, the shopper must land on the storefront: answering
+// with an API error would leave them on a blank JSON page after paying.
+router.post("/payu/callback", async (req, res) => {
+  const payload = req.body || {};
+  try {
+    const { orderNumber, result } = await processPayuCallback(payload);
+    return res.redirect(303, confirmationUrl(result, orderNumber));
+  } catch (error) {
+    console.error(`PayU callback for "${String(payload.txnid || "").slice(0, 40)}" could not be processed:`, error);
+    // The payment state is unknown here (PayU may still confirm it through
+    // the webhook), so the page shows "confirming payment" and re-checks.
+    return res.redirect(303, confirmationUrl("pending", payload.txnid));
+  }
+});
 
 router.post(
   "/payu/webhook",
@@ -870,26 +823,43 @@ router.get("/payu/status", (_req, res) => {
 
 // -----------------------------------------------------------------------------
 // GET /api/orders/:identifier
-// Fetch current status and order details by orderNumber or MongoDB _id
+// Order details by order number or id, for the customer who placed the order
+// or the holder of the receipt issued when it was paid. Anyone else gets the
+// same 404 as for an order that does not exist.
 // -----------------------------------------------------------------------------
 router.get(
   "/:identifier",
+  orderLookupLimit,
+  optionalUserSession,
   asyncHandler(async (req, res) => {
-    const { identifier } = req.params;
-    if (!identifier) {
-      return res.status(400).json({ error: "Order identifier is required." });
-    }
+    const identifier = String(req.params.identifier || "").trim().slice(0, 64);
+    const notFound = () => res.status(404).json({ error: "Order not found." });
 
-    const query = mongoose.isValidObjectId(identifier)
+    const identity = mongoose.isValidObjectId(identifier)
       ? { $or: [{ _id: identifier }, { orderNumber: identifier }] }
       : { orderNumber: identifier };
-
-    const order = await Order.findOne(query)
-      .populate("items.product", "image images legacyId")
-      .lean();
-    if (!order) {
-      return res.status(404).json({ error: "Order not found." });
+    const findOrder = () =>
+      Order.findOne(identity).populate("items.product", "image images legacyId").lean();
+    let order = await findOrder();
+    if (!order && ORDER_NUMBER_PATTERN.test(identifier)) {
+      // No order yet for a payment that is still pending: the shopper is
+      // probably waiting on the confirmation page, so ask PayU now instead
+      // of leaving it to PayU's own notification, which can be lost.
+      const confirmed = await recheckOrderPayment(identifier).catch((error) => {
+        console.error(`Payment for ${identifier} could not be re-checked:`, error.message);
+        return null;
+      });
+      if (confirmed) order = await findOrder();
     }
+    if (!order) return notFound();
+
+    const ownsOrder = Boolean(
+      req.user && (await Order.exists({ $and: [{ _id: order._id }, ownOrdersFilter(req.user)] })),
+    );
+    if (!ownsOrder && !isValidOrderReceipt(order.orderNumber, req.query.receipt)) {
+      return notFound();
+    }
+
     const returnExchangeRequests = await ReturnExchangeRequest.find({
       orderId: order._id,
     })
@@ -924,78 +894,12 @@ router.get(
         paymentMethod: order.paymentMethod,
         paymentMode: order.paymentMode || payment?.paymentMode || "",
         paymentStatus: payment?.status || PAYMENT_STATUSES[0],
-        trackingId: order.trackingId,
+        // Always present, so removed shipment details also clear on an open order page.
+        courierName: order.courierName || "",
+        trackingId: order.trackingId || "",
         createdAt: order.createdAt,
         updatedAt: order.updatedAt,
       },
-    });
-  }),
-);
-
-// -----------------------------------------------------------------------------
-// GET /api/orders/:identifier/live
-// Real-time Server-Sent Events (SSE) stream for live status updates from admin
-// -----------------------------------------------------------------------------
-router.get(
-  "/:identifier/live",
-  asyncHandler(async (req, res) => {
-    const { identifier } = req.params;
-    if (!identifier) {
-      return res.status(400).json({ error: "Order identifier is required." });
-    }
-
-    const query = mongoose.isValidObjectId(identifier)
-      ? { $or: [{ _id: identifier }, { orderNumber: identifier }] }
-      : { orderNumber: identifier };
-
-    const initialOrder = await Order.findOne(query)
-      .select("_id orderNumber status updatedAt")
-      .lean();
-
-    if (!initialOrder) {
-      return res.status(404).json({ error: "Order not found." });
-    }
-
-    // Set SSE headers
-    res.setHeader("Content-Type", "text/event-stream");
-    res.setHeader("Cache-Control", "no-cache");
-    res.setHeader("Connection", "keep-alive");
-    res.flushHeaders?.();
-
-    // Push initial status immediately
-    res.write(
-      `data: ${JSON.stringify({
-        orderNumber: initialOrder.orderNumber,
-        status: initialOrder.status,
-        updatedAt: initialOrder.updatedAt,
-      })}\n\n`,
-    );
-
-    let lastStatus = initialOrder.status;
-
-    // Poll database every 2 seconds for status change triggered by admin
-    const intervalId = setInterval(async () => {
-      try {
-        const fresh = await Order.findById(initialOrder._id)
-          .select("status updatedAt")
-          .lean();
-        if (fresh && fresh.status !== lastStatus) {
-          lastStatus = fresh.status;
-          res.write(
-            `data: ${JSON.stringify({
-              orderNumber: initialOrder.orderNumber,
-              status: fresh.status,
-              updatedAt: fresh.updatedAt,
-            })}\n\n`,
-          );
-        }
-      } catch (e) {
-        // Suppress temporary read error
-      }
-    }, 2000);
-
-    req.on("close", () => {
-      clearInterval(intervalId);
     });
   }),
 );

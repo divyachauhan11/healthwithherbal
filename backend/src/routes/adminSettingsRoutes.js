@@ -4,6 +4,7 @@ const multer = require("multer");
 const mongoose = require("mongoose");
 const StoreSetting = require("../models/StoreSetting");
 const config = require("../config");
+const shippingCharges = require("../services/shippingCharges");
 const {
   isCloudinaryConfigured,
   uploadBufferToCloudinary,
@@ -95,6 +96,42 @@ function registerAdminSettingsRoutes({
         { upsert: true, new: true, setDefaultsOnInsert: true },
       );
       res.json({ selectedIds: ids });
+    }),
+  );
+
+  // Delivery charge added to every order; an admin can change it at any time.
+  const shippingSettings = (deliveryCharge) => ({
+    currency: "INR",
+    editable: true,
+    deliveryCharge,
+    maxCharge: shippingCharges.MAX_DELIVERY_CHARGE,
+    options: shippingCharges.shippingOptions({ deliveryCharge }),
+  });
+
+  router.get(
+    "/settings/shipping",
+    asyncHandler(async (_req, res) => {
+      res.json(shippingSettings(await shippingCharges.getDeliveryCharge()));
+    }),
+  );
+
+  router.put(
+    "/settings/shipping",
+    asyncHandler(async (req, res) => {
+      const deliveryCharge = shippingCharges.parseDeliveryCharge(req.body?.deliveryCharge);
+      if (deliveryCharge === null) {
+        return res.status(400).json({
+          error: `Enter the delivery charge in rupees, from 0 to ${shippingCharges.MAX_DELIVERY_CHARGE}.`,
+        });
+      }
+      await StoreSetting.findOneAndUpdate(
+        { key: shippingCharges.DELIVERY_CHARGE_KEY },
+        { $set: { value: deliveryCharge } },
+        { upsert: true, new: true, setDefaultsOnInsert: true },
+      );
+      // The store payload is rebuilt after every admin write (see app.js), so
+      // shoppers see the new charge straight away.
+      res.json(shippingSettings(deliveryCharge));
     }),
   );
 

@@ -59,16 +59,21 @@ async function syncAllProductRatings() {
       ]),
     );
 
-    const products = await Product.find().select("_id").lean();
-    const bulkOps = products.map((p) => {
+    // Only write products whose stored figures are out of date. Rewriting the
+    // whole catalogue on every server start is slow and bumps every
+    // product's `updatedAt`.
+    const products = await Product.find().select("_id rating reviews").lean();
+    const bulkOps = [];
+    for (const p of products) {
       const st = statsMap.get(String(p._id)) || { rating: 0, reviews: 0 };
-      return {
+      if ((Number(p.rating) || 0) === st.rating && (Number(p.reviews) || 0) === st.reviews) continue;
+      bulkOps.push({
         updateOne: {
           filter: { _id: p._id },
           update: { $set: { rating: st.rating, reviews: st.reviews } },
         },
-      };
-    });
+      });
+    }
 
     if (bulkOps.length > 0) {
       await Product.bulkWrite(bulkOps);

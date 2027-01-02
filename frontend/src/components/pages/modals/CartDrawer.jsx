@@ -12,6 +12,7 @@ import {
   CartToolbar,
   useCartDrawer,
 } from "@/components/pages/cart";
+import { DOMESTIC_SHIPPING_OPTION } from "@/components/pages/cart/cart-utils";
 
 /**
  * Cart drawer: line items, cart tools (share, order note, shipping estimate,
@@ -29,8 +30,8 @@ import {
  * @param {(id: string|number) => void} [props.openProduct] Opens a product page.
  * @param {(message: string) => void} [props.notify] Shows a toast.
  * @param {object|null} [props.currentUser] Signed-in customer.
- * @param {object} [props.shippingOption] Selected shipping option.
- * @param {(option: object) => void} [props.onSelectShipping] Selects a shipping option.
+ * @param {object} [props.shippingOption] Delivery option charged on the bag.
+ * @param {(option: object) => void} [props.onSelectShipping] Sets the delivery option for the estimated destination.
  */
 export function CartDrawer({
   cart = [],
@@ -45,7 +46,7 @@ export function CartDrawer({
   onAdd,
   notify,
   currentUser,
-  shippingOption = { method: "standard", name: "Standard Shipping", price: 0 },
+  shippingOption = DOMESTIC_SHIPPING_OPTION,
   onSelectShipping = () => {},
   initialCoupon = null,
   onCouponChange,
@@ -148,8 +149,6 @@ export function CartDrawer({
           <CartShippingPanel
             showSavedAddresses={Boolean(currentUser)}
             estimate={shipping}
-            selectedMethod={shippingOption.method}
-            onSelectShipping={onSelectShipping}
             onClose={closeModal}
           />
         )}

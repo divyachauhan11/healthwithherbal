@@ -7,17 +7,20 @@ import {
   FeaturedCategoriesCard,
   SettingsHeaderBanner,
   SettingsSectionNav,
+  ShippingSettingsCard,
   useAnnouncementSettings,
   useFeaturedCategorySettings,
+  useShippingSettings,
 } from "@/components/admin/settings";
 
 /**
- * Store settings page: announcement bar, return/exchange availability and the
- * homepage's featured parent categories, one section at a time.
+ * Store settings page: announcement bar, the homepage's featured parent
+ * categories and the shipping charges, one section at a time.
  */
 export default function SettingsPage({ token, user }) {
   const announcements = useAnnouncementSettings(token);
   const featuredCategories = useFeaturedCategorySettings(token);
+  const shipping = useShippingSettings(token);
   const [settingsSection, setSettingsSection] = useState("announcements");
 
   return (
@@ -29,6 +32,8 @@ export default function SettingsPage({ token, user }) {
       {settingsSection === "announcements" && <AnnouncementSettingsCard settings={announcements} />}
 
       {settingsSection === "store" && <FeaturedCategoriesCard settings={featuredCategories} />}
+
+      {settingsSection === "shipping" && <ShippingSettingsCard settings={shipping} />}
 
       <AnnouncementDeleteModal
         index={announcements.pendingDelete}

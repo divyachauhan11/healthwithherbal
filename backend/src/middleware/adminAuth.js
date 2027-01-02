@@ -8,6 +8,7 @@ function createAdminToken(email, secret, claims = {}) {
     JSON.stringify({
       email,
       ...claims,
+      typ: "admin",
       exp: Date.now() + 8 * 60 * 60 * 1000,
     }),
   ).toString("base64url");
@@ -35,7 +36,13 @@ async function requireAdmin(req, res, next) {
   }
   try {
     const session = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    if (!session.email || session.exp < Date.now()) {
+    // Customer tokens share the signing secret and must never open the portal.
+    if (session.typ && session.typ !== "admin") {
+      return res
+        .status(401)
+        .json({ error: "Your admin session is invalid. Please sign in again." });
+    }
+    if (!session.email || !(session.exp > Date.now())) {
       return res
         .status(401)
         .json({ error: "Your admin session has expired. Please sign in again." });

@@ -11,7 +11,7 @@ import { CheckoutTermsNote } from "./CheckoutTermsNote";
  * @param {object} props
  * @param {number} props.itemCount Units in the cart.
  * @param {{product: object, quantity: number}[]} props.lineItems Order line items.
- * @param {object[]} [props.coupons] Store coupons offered as chips.
+ * @param {object[]} [props.coupons] Store coupons listed as offers.
  * @param {ReturnType<import("./useCheckoutCoupon").useCheckoutCoupon>} props.coupon Coupon state.
  * @param {object} props.totals Order totals (see `useCheckout`).
  * @param {string} [props.shippingLabel] Shipping option name.
@@ -56,7 +56,7 @@ export function CheckoutOrderSummary({
         ))}
       </div>
 
-      <CheckoutCouponCard coupons={coupons} coupon={coupon} />
+      <CheckoutCouponCard coupons={coupons} subtotal={totals.subtotal} coupon={coupon} />
 
       {orderNote?.trim() && (
         <div className="checkout-order-note">

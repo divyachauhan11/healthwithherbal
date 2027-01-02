@@ -2,6 +2,7 @@ export { FacetDirectory } from "./FacetDirectory";
 export { ProductPagination } from "./ProductPagination";
 export { FilterGroup } from "./FilterGroup";
 export { FilterOption } from "./FilterOption";
+export { PriceFilter } from "./PriceFilter";
 export { ShopEmptyState } from "./ShopEmptyState";
 export { ShopFilters } from "./ShopFilters";
 export { ShopResultsToolbar } from "./ShopResultsToolbar";

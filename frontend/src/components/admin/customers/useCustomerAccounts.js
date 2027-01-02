@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { setAdminCustomerActive } from "@/lib/admin-api";
+import { alertDialog, confirmDialog } from "@/lib/app-dialog";
 
 /**
  * Owns the customers page actions: the customer shown in the details dialog and
@@ -14,13 +15,24 @@ export function useCustomerAccounts({ token, onRefresh }) {
 
   const updateCustomerStatus = async (customer) => {
     const isActive = customer.isActive === false;
-    if (!isActive && !window.confirm(`Suspend ${customer.name || customer.email}? They will no longer be able to sign in.`)) return;
+    if (
+      !isActive &&
+      !(await confirmDialog({
+        title: `Suspend ${customer.name || customer.email}?`,
+        message: "They will no longer be able to sign in.",
+        confirmLabel: "Suspend",
+        variant: "danger",
+      }))
+    ) return;
 
     try {
       await setAdminCustomerActive(customer.email, isActive, token);
       onRefresh?.();
     } catch (error) {
-      window.alert(error.message || "Could not update the customer account.");
+      await alertDialog({
+        title: "Account not updated",
+        message: error.message || "Could not update the customer account.",
+      });
     }
   };
 

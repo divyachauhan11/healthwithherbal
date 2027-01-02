@@ -447,6 +447,17 @@
   font-style: normal;
 }
 
+.article-author-fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.article-author-fact svg {
+  flex-shrink: 0;
+}
+
 .article-share-button {
   display: inline-flex;
   align-items: center;
@@ -930,25 +941,37 @@
     font-size: 34px;
     margin-bottom: 30px;
   }
+  /* Author details take the full width; the share button sits underneath. */
   .article-author-row {
     align-items: flex-start;
-    gap: 20px;
+    flex-wrap: wrap;
+    gap: 14px;
   }
   .article-author {
-    gap: 10px;
+    flex: 1 1 100%;
+    min-width: 0;
+    gap: 12px;
+  }
+  .article-author > span:last-child {
+    min-width: 0;
   }
   .article-author-mark {
-    width: 78px;
+    width: 64px;
     height: 44px;
   }
   .article-author strong {
-    font-size: 10px;
+    font-size: 13px;
     letter-spacing: .07em;
   }
   .article-author small {
     flex-wrap: wrap;
     font-size: 10px;
-    gap: 5px;
+    gap: 3px 6px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .article-author small svg {
+    flex-shrink: 0;
   }
   .article-share-button {
     min-width: auto;

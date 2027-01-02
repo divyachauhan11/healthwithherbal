@@ -7,7 +7,7 @@ import { formatPrice } from "./cart-utils";
  * @param {number} props.itemSavings MRP minus selling total.
  * @param {object|null} props.appliedCoupon Applied coupon, if any.
  * @param {number} props.couponDiscount Coupon discount amount.
- * @param {number} props.shippingCost Shipping charge (0 shows "FREE").
+ * @param {number} props.shippingCost Delivery charge (0, with a free-shipping coupon, shows "FREE").
  */
 export function CartPriceBreakdown({
   rawMrpTotal,
@@ -35,7 +35,7 @@ export function CartPriceBreakdown({
         </div>
       )}
       <div className="cart-breakdown-row">
-        <span>Shipping</span>
+        <span>Delivery charge</span>
         <span>
           {shippingCost === 0
             ? "FREE"

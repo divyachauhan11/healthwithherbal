@@ -12,6 +12,7 @@ import "./styles/account.css";
 import "./styles/orders.css";
 import "./styles/modals.css";
 import "./styles/admin-compat.css";
+import { DialogHost } from "@/components/shared/DialogHost";
 
 export const metadata = {
   title: "Healthwithherbal | Natural Wellness, Rooted in Tradition",
@@ -24,7 +25,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        {children}
+        <DialogHost />
+      </body>
     </html>
   );
 }

@@ -26,6 +26,48 @@ export const returnRequestMatchesItem = (request, item, itemIndex) => {
  * @param {object} [item] Order line.
  * @returns {string|undefined}
  */
+/**
+ * Id that opens the product of an order line (the product's database id,
+ * else its legacy number), or "" when the line carries none.
+ * @param {object} [item] Order line.
+ * @returns {string|number}
+ */
+export const orderItemProductId = (item) => {
+  const product = item?.product;
+  const reference =
+    product?._id || product?.id || product?.legacyId || item?.productId ||
+    (typeof product === "string" || typeof product === "number" ? product : null) ||
+    item?.legacyId;
+  return typeof reference === "number" ? reference : String(reference || "");
+};
+
+/**
+ * Props that make an element open a product like a link (click, Enter or
+ * Space), leaving clicks on the buttons inside it alone. Empty when the
+ * product cannot be opened.
+ * @param {object} [item] Order line.
+ * @param {(id: string|number) => void} [onOpenProduct]
+ * @returns {object}
+ */
+export const productLinkProps = (item, onOpenProduct) => {
+  const productId = orderItemProductId(item);
+  if (!productId || !onOpenProduct) return {};
+  return {
+    role: "link",
+    tabIndex: 0,
+    "aria-label": `View ${item?.title || "ordered product"}`,
+    onClick: (event) => {
+      if (event.target.closest("button, a, input, select, textarea")) return;
+      onOpenProduct(productId);
+    },
+    onKeyDown: (event) => {
+      if (event.target !== event.currentTarget || !["Enter", " "].includes(event.key)) return;
+      event.preventDefault();
+      onOpenProduct(productId);
+    },
+  };
+};
+
 export const orderItemImage = (item) =>
   item?.image || item?.product?.image || item?.product?.images?.[0];
 

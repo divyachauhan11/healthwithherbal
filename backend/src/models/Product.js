@@ -18,11 +18,19 @@ const productSchema = new mongoose.Schema(
     currency: { type: String, default: "INR", uppercase: true },
     weightG: { type: Number, min: 0, default: 0 },
     stockQty: { type: Number, min: 0, default: 0 },
+    // False = the store does not count stock for this product: it can always
+    // be ordered, never shows as out of stock and its quantity is left alone.
+    // Products saved before this field existed are tracked.
+    trackStock: { type: Boolean, default: true },
     lowStockThreshold: { type: Number, min: 0, default: 5 },
     image: { type: String, default: "" },
     images: { type: [String], default: [] },
     badge: { type: String, default: null },
     description: { type: String, required: true },
+    // Shown on the product page under "Why you'll love it" and
+    // "Ingredients & directions". Empty hides that section.
+    benefits: { type: String, default: "" },
+    ingredientsDirections: { type: String, default: "" },
     active: { type: Boolean, default: true, index: true },
     avgRating: { type: Number, min: 0, max: 5, default: 0 },
   },

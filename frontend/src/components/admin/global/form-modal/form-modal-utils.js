@@ -47,6 +47,11 @@ export function getInitialFieldValues(fields, initial) {
   const initialValues = {};
   fields.forEach((field) => {
     if (isImageField(field)) return;
+    // A field that is not stored under its own name works its value out of the record.
+    if (typeof field.initialValue === "function") {
+      initialValues[field.name] = field.initialValue(initial);
+      return;
+    }
     const rawVal = initial?.[field.name];
     if (rawVal !== undefined && rawVal !== null) {
       if (field.type === "date" && rawVal) {

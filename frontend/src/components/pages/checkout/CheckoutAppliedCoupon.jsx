@@ -17,6 +17,9 @@ export function CheckoutAppliedCoupon({ coupon, onRemove }) {
         <span className="checkout-applied-desc">
           {appliedCouponLabel(coupon)}
         </span>
+        {coupon.description && (
+          <span className="checkout-applied-note">{coupon.description}</span>
+        )}
       </div>
       <button
         type="button"

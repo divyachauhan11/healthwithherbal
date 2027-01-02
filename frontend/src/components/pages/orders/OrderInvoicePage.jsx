@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { alertDialog } from "@/lib/app-dialog";
 import { downloadInvoicePdf } from "./downloadInvoicePdf";
 import { InvoiceCustomerDetails } from "./InvoiceCustomerDetails";
 import { InvoiceFooter } from "./InvoiceFooter";
@@ -40,7 +41,10 @@ export function OrderInvoicePage({ order, navigate, autoPrint = false, autoDownl
         if (active) onOutputComplete?.();
       } catch (downloadError) {
         if (active) {
-          window.alert(downloadError.message || "Could not create the invoice PDF.");
+          await alertDialog({
+            title: "Invoice not downloaded",
+            message: downloadError.message || "Could not create the invoice PDF.",
+          });
           onOutputComplete?.();
         }
       }

@@ -1,9 +1,10 @@
 "use client";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 
 /**
  * Product search form, used for the desktop header search and the mobile
- * search bar.
+ * search bar. Submitting (Enter or the search button) opens the shop with the
+ * matching products; the × empties the box.
  * @param {object} props
  * @param {string} props.className Form class ("header-search" or "mobile-searchbar").
  * @param {string} props.placeholder
@@ -23,14 +24,29 @@ export function HeaderSearchForm({
   children,
 }) {
   return (
-    <form className={className} onSubmit={onSubmit}>
+    <form className={className} onSubmit={onSubmit} role="search">
       <Search size={18} />
       <input
+        type="search"
+        name="q"
         autoFocus={autoFocus}
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}
         placeholder={placeholder}
+        aria-label="Search products"
+        autoComplete="off"
+        enterKeyHint="search"
       />
+      {query && (
+        <button
+          type="button"
+          className="search-clear"
+          aria-label="Clear search"
+          onClick={() => onQueryChange("")}
+        >
+          <X size={15} />
+        </button>
+      )}
       {children}
     </form>
   );

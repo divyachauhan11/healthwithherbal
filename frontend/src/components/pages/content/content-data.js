@@ -5,7 +5,16 @@
  *
  * Each entry: `{ eyebrow, title, intro, purpose?, sections: [{ title, summary?,
  * copy, destinations?, note?, steps? }] }`.
+ *
+ * The delivery charge is set in the admin portal, so the texts carry the
+ * placeholders `{deliveryChargeSummary}`, `{deliveryChargeDetail}` and
+ * `{deliveryChargeReminder}`, which `getContentPage` fills in.
  */
+
+import { SITE_DOMAIN } from "@/lib/site";
+
+/** The store's web address as the policies name it, e.g. "Healthwithherbal.in". */
+const SITE_NAME = `Healthwithherbal.${SITE_DOMAIN.split(".").pop()}`;
 export const CONTENT_PAGES = {
   "Shipping Policy": {
     eyebrow: "Delivery information",
@@ -22,26 +31,20 @@ export const CONTENT_PAGES = {
       {
         title: "Mobile number required",
         summary:
-          "Please provide your mobile number when you make payment; it is mandatory for standard shipping services.",
-        copy: "Kindly provide your mobile number whenever you make payment because it is mandatory for standard shipping services to ship the article.",
+          "Please provide your mobile number when you make payment; it is mandatory for shipping services.",
+        copy: "Kindly provide your mobile number whenever you make payment because it is mandatory for shipping services to ship the article.",
       },
       {
         title: "Shipping charges and tracking",
         summary:
-          "Standard Airmail is free; Priority Shipping is $12.99 per order.",
-        copy: "Standard Airmail shipping is free for all orders. You can track the shipment with the tracking information provided to you. Priority Shipping is available if required; the charge is $12.99 per order, and you can track the shipment with the tracking information provided to you.",
-      },
-      {
-        title: "Standard shipping method",
-        summary:
-          "Most orders are sent by Airmail and take 10 to 25 business days to arrive.",
-        copy: "Most orders are shipped via Airmail Shipping, which could take between 10 to 25 business days for parcels to reach your doorstep.",
+          "{deliveryChargeSummary}",
+        copy: "{deliveryChargeDetail} Once your order is shipped, the courier name and tracking number are shown on your order page so that you can track the shipment.",
       },
       {
         title: "Dispatch schedule and delivery times",
         summary:
-          "Dispatch timing depends on the order day; transit estimates vary by shipping method.",
-        copy: "Most orders are shipped the next day if the order is placed Monday to Friday. Orders placed on Saturday and Sunday will be shipped on Monday. Orders placed before a public holiday will be shipped by the next business day. For example, if you place an order on 24 December, it will be shipped on 26 December if that day is not a Sunday. Typical delivery times from the shipping date are 3 to 7 days with Priority Shipping and 10 to 25 days with Standard Airmail Shipping. If a product is back-ordered or we expect an unusual shipping delay of more than 4 days, we will promptly notify you by email.",
+          "Dispatch timing depends on the order day.",
+        copy: "Most orders are shipped the next day if the order is placed Monday to Friday. Orders placed on Saturday and Sunday will be shipped on Monday. Orders placed before a public holiday will be shipped by the next business day. For example, if you place an order on 24 December, it will be shipped on 26 December if that day is not a Sunday. If a product is back-ordered or we expect an unusual shipping delay of more than 4 days, we will promptly notify you by email.",
       },
       {
         title: "General delivery estimates by destination",
@@ -173,6 +176,14 @@ export const CONTENT_PAGES = {
       },
     ],
   },
+  // The Sitemap page lists links instead of sections (see `buildSitemapGroups`).
+  Sitemap: {
+    eyebrow: "Find your way",
+    title: "Sitemap",
+    intro:
+      "Every part of the store on one page: shop categories, brands, articles, customer care and our policies.",
+    sections: [],
+  },
   "Contact Us": {
     eyebrow: "We are here to help",
     title: "Contact Us",
@@ -257,8 +268,8 @@ export const CONTENT_PAGES = {
       {
         title: "Liability and product claims",
         summary:
-          "HealthWithHerbal.com makes no guarantee or warranty regarding products or services sold.",
-        copy: "Healthwithherbal.com is not liable for information provided on this Site, including recommendations regarding supplements for health purposes. Product and nutrient claims have not been evaluated by the United States Food and Drug Administration. Products are not intended to diagnose, treat, prevent or cure disease. Consult a healthcare professional before starting any diet, supplement or exercise program. Healthwithherbal.com makes no guarantee or warranty with respect to products or services sold.",
+          `${SITE_NAME} makes no guarantee or warranty regarding products or services sold.`,
+        copy: `${SITE_NAME} is not liable for information provided on this Site, including recommendations regarding supplements for health purposes. Product and nutrient claims have not been evaluated by the United States Food and Drug Administration. Products are not intended to diagnose, treat, prevent or cure disease. Consult a healthcare professional before starting any diet, supplement or exercise program. ${SITE_NAME} makes no guarantee or warranty with respect to products or services sold.`,
       },
     ],
   },
@@ -285,6 +296,7 @@ export const CONTENT_HERO_MODIFIERS = {
   "Returns & Refunds": " returns-hero",
   "Contact Us": " contact-hero",
   "Our Story": " story-hero",
+  Sitemap: " sitemap-hero",
 };
 
 /** Hero background image path for each content page. */
@@ -292,9 +304,10 @@ export const CONTENT_HERO_IMAGES = {
   Disclaimer: "/images/disclaimer-hero-bg.jpg",
   "Privacy Policy": "/images/privacy-hero-bg.jpg",
   "Shipping Policy": "/images/shipping-hero-bg.webp",
-  "Returns & Refunds": "/images/returns-hero-bg.webp",
+  "Returns & Refunds": "/images/returns-hero-bg-v2.webp",
   "Contact Us": "/images/contact-hero-bg.jpg",
   "Our Story": "/images/about-story-bg.jpg",
+  Sitemap: "/images/why-health-bg.jpg",
 };
 
 /** Policy pages rendered as numbered accordions with reminder highlights. */
@@ -321,8 +334,8 @@ export const POLICY_REMINDERS = {
   ],
   "Shipping Policy": [
     ["Worldwide shipping", "Ships through India Post"],
-    ["Free Standard Airmail", "Tracking details are provided"],
-    ["Mobile number required", "Needed for standard shipping"],
+    ["{deliveryChargeReminder}", "Tracking details are provided"],
+    ["Mobile number required", "Needed for delivery"],
   ],
   "Returns & Refunds": [
     ["10-day return window", "For eligible unopened products"],

@@ -7,6 +7,7 @@
  * - JSON / FormData request bodies
  * - bearer-token injection (`auth: "customer" | "admin"` or an explicit `token`)
  * - request timeouts (`timeout`; reads default to {@link DEFAULT_TIMEOUT_MS})
+ * - repeating a read that failed in passing (connection dropped, API restarting)
  * - response parsing that reports malformed JSON instead of hiding it
  * - normalising every failure into an {@link ApiError}
  *
@@ -40,6 +41,23 @@ export const API_ERROR_CODES = Object.freeze({
   /** The server did not answer within the timeout. */
   TIMEOUT: "TIMEOUT",
 });
+
+/** Waits (ms) before a failed read (GET/HEAD) is tried again. */
+export const READ_RETRY_DELAYS_MS = Object.freeze([400, 1200]);
+
+/**
+ * Whether a failed request is worth repeating: the server was not reached, a
+ * gateway reported the API as unavailable (502/503/504), or a proxy answered
+ * 5xx with a non-JSON page. An error the API itself reported is not retried.
+ * @param {unknown} error
+ * @returns {boolean}
+ */
+export function isTransientFailure(error) {
+  if (!(error instanceof ApiError)) return false;
+  if (error.code === API_ERROR_CODES.NETWORK_ERROR) return true;
+  if ([502, 503, 504].includes(error.status)) return true;
+  return error.code === API_ERROR_CODES.INVALID_JSON && error.status >= 500;
+}
 
 const NETWORK_ERROR_MESSAGE =
   "Unable to reach the server. Check your internet connection and try again.";
@@ -231,6 +249,8 @@ function serializeBody(body, headers) {
  * @param {Record<string, unknown>|URLSearchParams|string} [options.query] Query parameters.
  * @param {"customer"|"admin"} [options.auth] Attach the stored session token.
  * @param {string} [options.token] Explicit bearer token (takes precedence over `auth`).
+ * @param {number[]} [options.retries] Waits (ms) before each repeat of a failed read;
+ *   defaults to {@link READ_RETRY_DELAYS_MS}, `[]` disables. Ignored for writes.
  * @param {number} [options.timeout] Milliseconds before failing with `TIMEOUT`; 0 disables.
  *   Defaults to {@link DEFAULT_TIMEOUT_MS} for GET/HEAD and to no timeout for writes.
  * @returns {Promise<*>} Parsed response body (`null` for empty responses).
@@ -245,6 +265,7 @@ export async function apiRequest(path, options = {}) {
     auth,
     token,
     timeout: requestedTimeout,
+    retries = READ_RETRY_DELAYS_MS,
     signal,
     ...fetchOptions
   } = options;
@@ -274,29 +295,47 @@ export async function apiRequest(path, options = {}) {
     else signal.addEventListener("abort", abortFromCaller, { once: true });
   }
 
-  try {
-    const response = await fetch(buildApiUrl(path, query), {
-      ...fetchOptions,
-      headers: requestHeaders,
-      body: requestBody,
-      signal: controller.signal,
-    });
-    const data = await parseResponse(response);
-    if (!response.ok) throw toHttpError(response, data);
-    return data;
-  } catch (error) {
-    if (error instanceof ApiError) throw error;
-    if (timedOut) {
-      throw new ApiError(TIMEOUT_ERROR_MESSAGE, {
-        code: API_ERROR_CODES.TIMEOUT,
+  const attempt = async () => {
+    try {
+      const response = await fetch(buildApiUrl(path, query), {
+        ...fetchOptions,
+        headers: requestHeaders,
+        body: requestBody,
+        signal: controller.signal,
+      });
+      const data = await parseResponse(response);
+      if (!response.ok) throw toHttpError(response, data);
+      return data;
+    } catch (error) {
+      if (error instanceof ApiError) throw error;
+      if (timedOut) {
+        throw new ApiError(TIMEOUT_ERROR_MESSAGE, {
+          code: API_ERROR_CODES.TIMEOUT,
+          cause: error,
+        });
+      }
+      if (signal?.aborted) throw error;
+      throw new ApiError(NETWORK_ERROR_MESSAGE, {
+        code: API_ERROR_CODES.NETWORK_ERROR,
         cause: error,
       });
     }
-    if (signal?.aborted) throw error;
-    throw new ApiError(NETWORK_ERROR_MESSAGE, {
-      code: API_ERROR_CODES.NETWORK_ERROR,
-      cause: error,
-    });
+  };
+
+  try {
+    // Reads are repeated after a passing failure (see isTransientFailure), so
+    // a dropped connection or a restarting server does not surface as an
+    // error that "works on refresh". Writes are never repeated.
+    const retryDelays = method === "GET" || method === "HEAD" ? retries : [];
+    for (let index = 0; ; index += 1) {
+      try {
+        return await attempt();
+      } catch (error) {
+        if (index >= retryDelays.length || !isTransientFailure(error) || controller.signal.aborted) throw error;
+        await new Promise((resolve) => setTimeout(resolve, retryDelays[index]));
+        if (controller.signal.aborted) throw error;
+      }
+    }
   } finally {
     if (timer) clearTimeout(timer);
     signal?.removeEventListener("abort", abortFromCaller);

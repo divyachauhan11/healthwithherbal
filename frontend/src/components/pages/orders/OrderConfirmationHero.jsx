@@ -21,14 +21,14 @@ export function OrderConfirmationHero({
   copied,
   onCopyOrderNumber,
 }) {
-  const { title, subtitle } = getOrderHeroCopy(paymentResult, detailMode);
+  const { eyebrow, title, subtitle } = getOrderHeroCopy(paymentResult, detailMode);
 
   return (
     <div className="order-placed-hero">
       <OrderHeroMedia items={order.items} />
       <span className="order-placed-eyebrow">
         <Sparkles size={14} />{" "}
-        {detailMode ? "ORDER DETAILS" : "ORDER CONFIRMED"}
+        {eyebrow}
       </span>
       <h1 className="order-placed-title">
         {title}
