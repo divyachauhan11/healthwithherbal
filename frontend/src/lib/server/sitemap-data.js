@@ -2,9 +2,7 @@
  * Server-side load of the product and article addresses listed in
  * `/sitemap.xml`. Runs in route handlers only.
  */
-
-/** Same API the `/api/*` rewrite proxies to (see next.config.ts). */
-const API_SERVER_URL = (process.env.API_SERVER_URL || "http://127.0.0.1:4000/api").replace(/\/+$/, "");
+import { API_SERVER_URL } from "./api-server-url";
 
 /** How long the sitemap may wait for the API. */
 const SITEMAP_TIMEOUT_MS = 8000;

@@ -94,7 +94,13 @@ function verifyResponseHash(payload, config) {
   return received.length === expected.length && crypto.timingSafeEqual(received, expected);
 }
 
-async function verifyTransaction(txnid, config) {
+/**
+ * Ask PayU (`verify_payment`) what it knows about a transaction.
+ * @param {string} txnid Order number sent to PayU as `txnid`.
+ * @param {object} config API configuration.
+ * @returns {Promise<{response: Response, data: any, details: object|null}>}
+ */
+async function queryTransaction(txnid, config) {
   const credentials = getPayuConfig(config);
   const command = "verify_payment";
   const hash = sha512(`${credentials.key}|${command}|${txnid}|${credentials.salt}`);
@@ -114,16 +120,39 @@ async function verifyTransaction(txnid, config) {
     { serviceName: "PayU verify_payment", timeoutMs: 10000 },
   );
   const data = await readJsonResponse(response, "PayU verify_payment");
+  return { response, data, details: data?.transaction_details?.[txnid] || null };
+}
+
+async function verifyTransaction(txnid, config) {
+  const { response, data, details } = await queryTransaction(txnid, config);
   if (!response.ok || Number(data?.status) !== 1) {
     throw new Error(`PayU transaction verification failed (HTTP ${response.status}).`);
   }
-  return data.transaction_details?.[txnid] || null;
+  return details;
+}
+
+/**
+ * Like {@link verifyTransaction}, for a payment PayU may never have seen
+ * (the shopper left before paying): that is reported as `null`, not an error.
+ * @param {string} txnid Order number sent to PayU as `txnid`.
+ * @param {object} config API configuration.
+ * @returns {Promise<object|null>} PayU's transaction details, or null when it has none.
+ */
+async function lookupTransaction(txnid, config) {
+  const { response, data, details } = await queryTransaction(txnid, config);
+  if (!response.ok || !data || typeof data !== "object") {
+    throw new Error(`PayU transaction lookup failed (HTTP ${response.status}).`);
+  }
+  if (Number(data.status) !== 1 || !details) return null;
+  if (String(details.status || "").toLowerCase() === "not found") return null;
+  return details;
 }
 
 module.exports = {
   buildPaymentRequest,
   getPayuConfig,
   isPayuConfigured,
+  lookupTransaction,
   verifyResponseHash,
   verifyTransaction,
 };

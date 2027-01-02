@@ -4,10 +4,18 @@ import { fetchOrderDetails } from "@/lib/api";
 import { clearStoredCart, getLastOrder, saveLastOrder, saveOrderReceipt } from "@/lib/session";
 import { orderIdentifierFromPath } from "./order-utils";
 
-/** How many times the order is read while PayU has not settled the payment. */
-const PAYMENT_CONFIRMATION_ATTEMPTS = 10;
-/** Pause (ms) between those reads. */
+/**
+ * How many times the order is read while PayU has not settled the payment:
+ * about five and a half minutes in all. Each read makes the API ask PayU
+ * again, so a UPI or net-banking payment the bank confirms late still turns
+ * into an order while the shopper is looking at the page.
+ */
+const PAYMENT_CONFIRMATION_ATTEMPTS = 40;
+/** The first reads follow each other quickly… */
+const PAYMENT_CONFIRMATION_QUICK_ATTEMPTS = 10;
 const PAYMENT_CONFIRMATION_RETRY_MS = 3000;
+/** …and the later ones leave PayU more time. */
+const PAYMENT_CONFIRMATION_SLOW_RETRY_MS = 10000;
 
 const PAYU_RESULTS = ["success", "failed", "pending"];
 
@@ -113,7 +121,12 @@ export function useOrderSource({ order, detailMode }) {
         .then((paymentStatus) => {
           const settled = paymentStatus === "paid" || paymentStatus === "failed" || result === "failed";
           if (active && !settled && attempt < PAYMENT_CONFIRMATION_ATTEMPTS) {
-            retryTimer = window.setTimeout(load, PAYMENT_CONFIRMATION_RETRY_MS);
+            retryTimer = window.setTimeout(
+              load,
+              attempt < PAYMENT_CONFIRMATION_QUICK_ATTEMPTS
+                ? PAYMENT_CONFIRMATION_RETRY_MS
+                : PAYMENT_CONFIRMATION_SLOW_RETRY_MS,
+            );
           }
         });
     };

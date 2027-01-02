@@ -9,8 +9,18 @@ const DEFAULT_API_SERVER_URL = "http://127.0.0.1:4000/api";
  * Next.js evaluates rewrites when the app is built (`next build`) or the dev
  * server starts, so a deployed site must have `API_SERVER_URL` in its build
  * environment; setting it only at `next start` has no effect.
+ *
+ * Every API route lives under `/api`, so a bare address
+ * (`https://api.example.com`) is completed with it. Without this `/api/orders/…`
+ * is sent to `/orders/…`, which the API does not have, and PayU's return
+ * after a payment is lost. Keep in step with `src/lib/server/api-server-url.js`.
  */
-const apiServerUrl = (process.env.API_SERVER_URL || DEFAULT_API_SERVER_URL).replace(/\/+$/, "");
+function resolveApiServerUrl(value?: string): string {
+  const url = String(value || DEFAULT_API_SERVER_URL).trim().replace(/\/+$/, "");
+  return /^https?:\/\/[^/]+$/i.test(url) ? `${url}/api` : url;
+}
+
+const apiServerUrl = resolveApiServerUrl(process.env.API_SERVER_URL);
 
 /** Headers sent with every page. */
 const securityHeaders = [

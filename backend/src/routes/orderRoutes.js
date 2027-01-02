@@ -4,7 +4,6 @@ const mongoose = require("mongoose");
 const { z } = require("zod");
 const Product = require("../models/Product");
 const Order = require("../models/Order");
-const OrderItem = require("../models/OrderItem");
 const Payment = require("../models/Payment");
 const InventoryLog = require("../models/InventoryLog");
 const StoreSetting = require("../models/StoreSetting");
@@ -27,9 +26,11 @@ const payuService = require("../services/payuService");
 const { optionalUserSession } = require("../middleware/userSession");
 const { ownOrdersFilter } = require("../utils/ownership");
 const { createOrderReceipt, isValidOrderReceipt } = require("../utils/orderReceipt");
-const { invalidateStoreInit } = require("../services/storeInitService");
-const { clearAccountCart } = require("../services/accountCartService");
-const { sendOrderConfirmationOnce } = require("../services/orderEmailService");
+const {
+  createOrderForPaidPayment,
+  markPaymentPaid,
+  recheckOrderPayment,
+} = require("../services/payuSettlement");
 const {
   ORDER_STATUSES,
   PAYMENT_STATUSES,
@@ -614,115 +615,6 @@ router.post(
   }),
 );
 
-/**
- * Email the customer their order confirmation in the background: the shopper
- * is waiting to be sent back to the store, and a mail problem must never
- * fail a paid order.
- * @param {object} order Paid order.
- */
-function queueOrderConfirmationEmail(order) {
-  sendOrderConfirmationOnce(order).catch((error) =>
-    console.error(`Order confirmation email for ${order.orderNumber} was not sent:`, error.message),
-  );
-}
-
-async function createOrderForPaidPayment(payment, existingOrder) {
-  if (!existingOrder && !payment.checkoutData) {
-    const error = new Error("Paid checkout data is missing.");
-    error.status = 500;
-    throw error;
-  }
-
-  let order =
-    existingOrder ||
-    (await Order.findOne({ orderNumber: payment.checkoutOrderNumber }));
-  if (!order) {
-    try {
-      order = await Order.create({
-        ...payment.checkoutData,
-        paymentMode: payment.paymentMode || "",
-      });
-    } catch (error) {
-      if (error.code !== 11000) throw error;
-      order = await Order.findOne({ orderNumber: payment.checkoutOrderNumber });
-      if (!order) throw error;
-    }
-  }
-
-  if (payment.paymentMode && order.paymentMode !== payment.paymentMode) {
-    order.paymentMode = payment.paymentMode;
-    await order.save();
-  }
-
-  await Payment.updateOne(
-    { _id: payment._id },
-    { $set: { orderId: order._id } },
-  );
-
-  // PayU reports a payment twice, almost at once (browser return and
-  // webhook). Only the request that claims the order here fulfils it, so the
-  // order lines are written and the stock is deducted exactly once.
-  const claimed = await Order.findOneAndUpdate(
-    { _id: order._id, fulfilledAt: null },
-    { $set: { fulfilledAt: new Date() } },
-  )
-    .select("_id")
-    .lean();
-  if (!claimed) {
-    // Already fulfilled (or being fulfilled) by PayU's other notification.
-    // The email is tried again here in case that one could not send it.
-    queueOrderConfirmationEmail(order);
-    return order;
-  }
-
-  try {
-    // Orders created before `fulfilledAt` existed may already have these.
-    const hasItems = await OrderItem.exists({ orderId: order._id });
-    if (!hasItems) {
-      await OrderItem.insertMany(
-        order.items.map((item) => ({
-          orderId: order._id,
-          productId: item.product,
-          titleSnapshot: item.title,
-          unitPrice: item.unitPrice,
-          quantity: item.quantity,
-          lineTotal: item.lineTotal,
-        })),
-      );
-    }
-
-    const existingSaleLog = await InventoryLog.exists({
-      orderId: order._id,
-      type: "sale",
-    });
-    if (!existingSaleLog) {
-      await Promise.all(
-        order.items.map((item) =>
-          inventoryService.deductStockForPaidOrder({
-            Product,
-            InventoryLog,
-            item,
-            order,
-          }),
-        ),
-      );
-      // Stock changed: let the storefront see it without waiting for the cache.
-      invalidateStoreInit();
-    }
-  } catch (error) {
-    // Release the claim so PayU's next notification can finish the job.
-    await Order.updateOne({ _id: order._id }, { $set: { fulfilledAt: null } }).catch(() => {});
-    throw error;
-  }
-  // The bag saved on the customer's account has been bought: empty it so it
-  // does not come back on their other devices. Never fail a paid order on it.
-  await clearAccountCart(order.userId).catch((error) =>
-    console.error("Could not empty the account cart after payment:", error.message),
-  );
-  queueOrderConfirmationEmail(order);
-  return order;
-}
-
 async function processPayuCallback(payload) {
   if (!payuService.isPayuConfigured(config) || payload.key !== config.payuKey) {
     const error = new Error("PayU callback credentials are invalid.");
@@ -789,27 +681,11 @@ async function processPayuCallback(payload) {
         result: "failed",
       };
     }
-    const paymentUpdate = await Payment.updateOne(
-      { _id: payment._id, status: PAYMENT_STATUSES[0] },
-      {
-        $set: {
-          status: PAYMENT_STATUSES[2],
-          gatewayTxnId: verified.mihpayid,
-          paymentMode: verified.mode || payload.mode || "",
-          paidAt: new Date(),
-        },
-      },
-    );
     // Create the order only after PayU confirms payment.
-    if (paymentUpdate.modifiedCount > 0) {
-      payment.paymentMode = verified.mode || payload.mode || "";
-      order = await createOrderForPaidPayment(payment, order);
-    } else {
-      const latestPayment = await Payment.findById(payment._id);
-      if (latestPayment?.status === PAYMENT_STATUSES[2]) {
-        order = await createOrderForPaidPayment(latestPayment, order);
-      }
-    }
+    order = await markPaymentPaid(payment, order, {
+      gatewayTxnId: verified.mihpayid,
+      paymentMode: verified.mode || payload.mode || "",
+    });
     return {
       order,
       orderNumber: order?.orderNumber || payload.txnid,
@@ -962,9 +838,19 @@ router.get(
     const identity = mongoose.isValidObjectId(identifier)
       ? { $or: [{ _id: identifier }, { orderNumber: identifier }] }
       : { orderNumber: identifier };
-    const order = await Order.findOne(identity)
-      .populate("items.product", "image images legacyId")
-      .lean();
+    const findOrder = () =>
+      Order.findOne(identity).populate("items.product", "image images legacyId").lean();
+    let order = await findOrder();
+    if (!order && ORDER_NUMBER_PATTERN.test(identifier)) {
+      // No order yet for a payment that is still pending: the shopper is
+      // probably waiting on the confirmation page, so ask PayU now instead
+      // of leaving it to PayU's own notification, which can be lost.
+      const confirmed = await recheckOrderPayment(identifier).catch((error) => {
+        console.error(`Payment for ${identifier} could not be re-checked:`, error.message);
+        return null;
+      });
+      if (confirmed) order = await findOrder();
+    }
     if (!order) return notFound();
 
     const ownsOrder = Boolean(
